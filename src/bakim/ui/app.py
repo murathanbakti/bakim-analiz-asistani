@@ -5,7 +5,6 @@ Demo modu: `BAKIM_UI_MOCK=1 uv run streamlit run src/bakim/ui/app.py`
 """
 
 import html
-import os
 import sys
 import time
 import uuid
@@ -14,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 KAYNAK_DIZINI = str(Path(__file__).resolve().parents[2])
 if KAYNAK_DIZINI not in sys.path:
@@ -98,6 +98,24 @@ def soru_sec(soru: str) -> None:
     st.session_state["bekleyen"] = soru
 
 
+def sayfa_sec(sayfa: str) -> None:
+    st.session_state["sayfa"] = sayfa
+
+
+@st.cache_data(show_spinner=False)
+def karar_dosyasi() -> str | None:
+    yol = Path(KAYNAK_DIZINI).parent / "docs" / "karar_dosyasi.html"
+    return yol.read_text(encoding="utf-8") if yol.exists() else None
+
+
+def karar_dosyasi_goster() -> None:
+    icerik = karar_dosyasi()
+    if icerik is None:
+        st.error("docs/karar_dosyasi.html bulunamadı.")
+        return
+    components.html(icerik, height=1100, scrolling=True)
+
+
 def sohbeti_temizle() -> None:
     st.session_state["mesajlar"] = []
 
@@ -178,10 +196,11 @@ def kenar_cubugu() -> None:
                 ikon = ":material/lock:" if "Yazma" in etiket else ":material/do_not_disturb_on:"
                 st.button(etiket, key=f"ornek_{etiket}", help=soru, icon=ikon, on_click=soru_sec, args=(soru,), width="stretch")
 
-        karar_url = os.getenv("KARAR_DOSYASI_URL")
-        if karar_url:
-            st.html('<div class="ba-etiket">Belgeler</div>')
-            st.link_button("Karar dosyası", karar_url, icon=":material/map:", width="stretch")
+        st.html('<div class="ba-etiket">Belgeler</div>')
+        if st.session_state.get("sayfa") == "karar":
+            st.button("Asistana dön", icon=":material/chat:", on_click=sayfa_sec, args=("asistan",), width="stretch")
+        else:
+            st.button("Karar dosyası", icon=":material/map:", on_click=sayfa_sec, args=("karar",), width="stretch")
         limit = demo_koruma.gunluk_limit()
         if limit and not kaynak.demo:
             kalan = max(limit - demo_koruma.bugun_kullanilan(), 0)
@@ -472,7 +491,12 @@ girdi = st.chat_input("Bakım verisiyle ilgili bir soru sorun…")
 bekleyen = st.session_state.pop("bekleyen", None)
 soru = (girdi or bekleyen or "").strip()
 
+if soru:
+    st.session_state["sayfa"] = "asistan"
 kenar_cubugu()
+if st.session_state.get("sayfa") == "karar":
+    karar_dosyasi_goster()
+    st.stop()
 ust_baslik()
 
 if not mesajlar and not soru:

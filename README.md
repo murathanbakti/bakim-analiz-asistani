@@ -83,6 +83,8 @@ Kurulum:
 3. Secrets alanına `.streamlit/secrets.toml.example` içeriğini kendi değerlerinizle yapıştırın (API anahtarı, demo şifresi, sınırlar).
 4. LLM sağlayıcısında projeye düşük bir aylık harcama sınırı koyun; asıl maliyet güvencesi budur.
 
+Karar dosyası (`docs/karar_dosyasi.html`) da kenar çubuğundaki "Karar dosyası" düğmesiyle aynı uygulamanın içinde, aynı şifrenin arkasında açılıyor; ayrı bir yayın gerekmiyor.
+
 Analiz veritabanı repoda yok; uygulama ilk açılışta `scripts/build_db.py`'yi çalıştırıp birkaç saniyede üretir. Günlük sayaç konteynerin geçici diskinde tutulduğu için uygulama yeniden başlarsa sıfırlanır; bu yüzden sağlayıcıdaki harcama sınırı ayrıca gerekli.
 
 ## Mimari
