@@ -10,6 +10,9 @@ from bakim.guard import IZINLI_NESNELER, SorguReddedildi, calistir
 
 MODELE_DONEN_MAX_SATIR = 100
 ADIMDA_SAKLANAN_MAX_SATIR = 500
+MODELE_HUCRE_MAX_KARAKTER = 500
+MODELE_OZET_MAX_KARAKTER = 20_000
+KISALTMA = " … [kısaltıldı]"
 
 SONUC_DURUMLARI = ["cevaplandi", "veri_yok", "kapsam_disi", "engellendi", "netlestirme_gerekli"]
 
@@ -139,14 +142,20 @@ def ornek_deger_sql(nesne: str, kolon: str) -> str:
     )
 
 
+def _modele_hucre(deger: Any) -> Any:
+    if isinstance(deger, str) and len(deger) > MODELE_HUCRE_MAX_KARAKTER:
+        return deger[:MODELE_HUCRE_MAX_KARAKTER] + KISALTMA
+    return deger
+
+
 def modele_ozet(adim: QueryStep, sorgu_no: int) -> str:
-    """Bir sorgu adımını modele dönecek kısa JSON metnine çevirir."""
+    """Bir sorgu adımını modele dönecek kısa JSON metnine çevirir; çıktı `MODELE_OZET_MAX_KARAKTER` ile sınırlı."""
     if adim.hata:
         return json.dumps(
             {"sorgu_no": sorgu_no, "hata": adim.hata, "ipucu": "Sorguyu düzeltip tekrar dene."},
             ensure_ascii=False,
         )
-    satirlar = adim.satirlar[:MODELE_DONEN_MAX_SATIR]
+    satirlar = [[_modele_hucre(h) for h in satir] for satir in adim.satirlar[:MODELE_DONEN_MAX_SATIR]]
     yanit: dict[str, Any] = {
         "sorgu_no": sorgu_no,
         "kolonlar": adim.kolonlar,
@@ -161,4 +170,12 @@ def modele_ozet(adim: QueryStep, sorgu_no: int) -> str:
         yanit["not"] = f"Sonuç {ADIMDA_SAKLANAN_MAX_SATIR} satırla sınırlandı."
     if adim.satir_sayisi == 0:
         yanit["not"] = "Sorgu hiç satır döndürmedi; filtre değerlerinin yazımını kontrol et."
-    return json.dumps(yanit, ensure_ascii=False, default=str)
+    metin = json.dumps(yanit, ensure_ascii=False, default=str)
+    while len(metin) > MODELE_OZET_MAX_KARAKTER and yanit["satirlar"]:
+        yanit["satirlar"] = yanit["satirlar"][: len(yanit["satirlar"]) // 2]
+        yanit["not"] = (
+            f"Sonuç çok uzun olduğu için yalnızca ilk {len(yanit['satirlar'])} satır gösterildi. "
+            "Sorguyu daha az kolon ve satır dönecek şekilde daralt."
+        )
+        metin = json.dumps(yanit, ensure_ascii=False, default=str)
+    return metin[:MODELE_OZET_MAX_KARAKTER]

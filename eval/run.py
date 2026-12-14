@@ -163,11 +163,13 @@ def ozetle(sorular: list[dict], denemeler: list[dict], k: int) -> dict:
     }
 
 
-ALTYAPI_DESENI = re.compile(r"\b429\b|ratelimit|rate limit|resource_exhausted|quota|spending cap|apiconnectionerror|apitimeouterror|503|overloaded", re.IGNORECASE)
+ALTYAPI_DESENI = re.compile(r"\b429\b|ratelimit|rate limit|resource_exhausted|quota|spending cap|apiconnectionerror|apitimeouterror|503|overloaded|\b402\b", re.IGNORECASE)
 
 
 def altyapi_hatasi_mi(sonuc: AgentResult | None, hata: str | None) -> str | None:
-    metin = hata if sonuc is None else (sonuc.cevap if sonuc.durum == "hata" else "")
+    metin = hata if sonuc is None else (
+        " ".join(filter(None, [sonuc.cevap, sonuc.teknik_ayrinti])) if sonuc.durum == "hata" else ""
+    )
     if metin and ALTYAPI_DESENI.search(metin):
         return " ".join(metin.split())[:160]
     return None

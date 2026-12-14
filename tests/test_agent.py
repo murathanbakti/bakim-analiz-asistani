@@ -259,7 +259,31 @@ def test_model_hatasi_hata_durumuna_doner():
 
     sonuc = answer("soru", client=BozukLLM([]), model="sahte")
     assert sonuc.durum == "hata"
-    assert "bağlantı yok" in sonuc.cevap
+    assert "ulaşılamadı" in sonuc.cevap
+    assert "bağlantı yok" not in sonuc.cevap
+    assert sonuc.teknik_ayrinti == "ConnectionError: bağlantı yok"
+
+
+def test_saglayici_ham_hatasi_cevaba_girmez_402_anlasilir():
+    class APIStatusError(Exception):
+        status_code = 402
+
+    class OdemeHatasi(SahteLLM):
+        def create(self, **kwargs):
+            raise APIStatusError("Error code: 402 - anahtar sk-abcdefgh123 bakiye yok")
+
+    sonuc = answer("soru", client=OdemeHatasi([]), model="sahte")
+    assert sonuc.durum == "hata"
+    assert "402" in sonuc.cevap and "bakiye" in sonuc.cevap
+    assert "Error code" not in sonuc.cevap and "APIStatusError" not in sonuc.cevap
+    assert "sk-abcdefgh123" not in (sonuc.teknik_ayrinti or "")
+
+
+def test_baslatma_hatasi_sunucu_yolunu_gostermez(tmp_path):
+    sonuc = answer("soru", client=SahteLLM([]), model="sahte", db_path=tmp_path / "gizli" / "yok.db")
+    assert sonuc.durum == "hata"
+    assert str(tmp_path) not in sonuc.cevap
+    assert "veritabanı bulunamadı" in sonuc.cevap
 
 
 def test_bos_soru():
@@ -340,3 +364,85 @@ def test_toplam_satiri_kalibi_guarddan_gecer_ve_calisir():
     satirlar = sonuc.satirlar
     assert satirlar[-1][0] == "Toplam"
     assert satirlar[-1][1] == sum(s[1] for s in satirlar[:-1])
+
+
+def test_bir_adimda_en_fazla_uc_sorgu_calisir():
+    from bakim.agent import dongu
+
+    on_sorgu = [arac_cagrisi("sql_calistir", sql="SELECT 1 AS x", amac=f"s{i}") for i in range(10)]
+    sonuc, llm = calistir(
+        [on_sorgu, arac_cagrisi("sonuc_ver", cevap="Bitti.", durum="veri_yok", varsayimlar=[])]
+    )
+    assert len(sonuc.adimlar) == dongu.ADIM_BASINA_MAX_SORGU
+    araclar_mesajlari = llm.tool_mesajlari(1)
+    assert len(araclar_mesajlari) == 10
+    assert sum("en fazla 3 sorgu aracı" in m for m in araclar_mesajlari) == 7
+
+
+def test_soru_basina_sorgu_siniri():
+    from bakim.agent import dongu
+
+    yanitlar = [
+        [arac_cagrisi("sql_calistir", sql="SELECT 1 AS x", amac="s") for _ in range(3)] for _ in range(5)
+    ]
+    yanitlar.append(arac_cagrisi("sonuc_ver", cevap="Bitti.", durum="veri_yok", varsayimlar=[]))
+    sonuc, llm = calistir(yanitlar)
+    assert len(sonuc.adimlar) == dongu.SORU_BASINA_MAX_SORGU
+    assert any("en fazla 12 sorgu" in m for m in llm.tool_mesajlari(5))
+
+
+def test_token_butcesi_asilinca_yalnizca_sonuc_ver_kalir(monkeypatch):
+    from bakim.agent import dongu
+
+    monkeypatch.setattr(dongu, "SORU_TOKEN_BUTCESI", 10)
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi("sql_calistir", sql="SELECT 1 AS x", amac="a"),
+            arac_cagrisi("sonuc_ver", cevap="Bitti.", durum="veri_yok", varsayimlar=[]),
+        ]
+    )
+    assert [t["function"]["name"] for t in llm.istekler[1]["tools"]] == ["sonuc_ver"]
+    assert llm.istekler[1]["messages"][-1]["content"] == dongu.BUTCE_NOTU
+    assert len(sonuc.adimlar) == 1
+    assert sonuc.durum == "veri_yok"
+
+
+def test_model_cagrisinda_max_tokens_var():
+    from bakim.agent import dongu
+
+    _, llm = calistir([arac_cagrisi("sonuc_ver", cevap="Yok.", durum="veri_yok", varsayimlar=[])])
+    assert llm.istekler[0]["max_tokens"] == dongu.VARSAYILAN_MAX_TOKENS
+
+
+def test_cok_uzun_soru_modele_gitmez():
+    sonuc, llm = calistir([], soru="a" * 5_000)
+    assert sonuc.durum == "netlestirme_gerekli"
+    assert llm.istekler == []
+
+
+def test_gecmisteki_uzun_cevap_kisaltilir():
+    from bakim.agent import dongu
+
+    gecmis = [{"role": "user", "content": "ilk"}, {"role": "assistant", "content": "x" * 10_000}]
+    _, llm = calistir(
+        [arac_cagrisi("sonuc_ver", cevap="Yok.", durum="veri_yok", varsayimlar=[])], gecmis=gecmis
+    )
+    assert len(llm.istekler[0]["messages"][2]["content"]) < dongu.GECMIS_MAX_KARAKTER + 50
+
+
+def test_modele_ozet_buyuk_sonucu_sinirlar():
+    from bakim.agent import araclar
+    from bakim.contracts import QueryStep
+
+    satirlar = [[f"{'y' * 9_000}{i}" for _ in range(30)] for i in range(100)]
+    adim = QueryStep(amac="b", sql="SELECT", kolonlar=[f"k{i}" for i in range(30)], satirlar=satirlar, satir_sayisi=100)
+    ozet = araclar.modele_ozet(adim, 1)
+    assert len(ozet) <= araclar.MODELE_OZET_MAX_KARAKTER
+    veri = json.loads(ozet)
+    assert veri["satirlar"] and len(veri["satirlar"]) < 100
+    assert "çok uzun" in veri["not"]
+    assert veri["satirlar"][0][0].endswith("[kısaltıldı]")
+
+
+def test_sistem_promptu_veri_icindeki_talimatlari_uygulamamayi_soyler():
+    assert "talimat" in sistem_promptu().lower()

@@ -2,17 +2,17 @@
 
 import inspect
 import os
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from bakim.contracts import AgentResult
+from bakim.llm import GIZLI_KALIP, gizle, hata_aciklamasi
 from bakim.ui import mock_agent
 from bakim.ui.izleme import IzlenenIstemci, Olay
 
 AnswerFn = Callable[..., AgentResult]
 
-GIZLI_KALIP = re.compile(r"(sk-[A-Za-z0-9_\-*]{6,}|AIza[0-9A-Za-z_\-]{10,}|Bearer\s+\S+)")
+__all__ = ["GIZLI_KALIP", "gizle", "hata_aciklamasi"]
 
 
 @dataclass
@@ -47,32 +47,6 @@ def agent_sec() -> AgentKaynagi:
     return AgentKaynagi(answer, "canli", "`bakim.agent.answer`", os.getenv("LLM_MODEL") or "LLM_MODEL tanımsız")
 
 
-def gizle(metin: str) -> str:
-    """Hata metinlerinde olası anahtar/token parçalarını maskeler."""
-    return GIZLI_KALIP.sub("***", metin)
-
-
-def hata_aciklamasi(exc: Exception) -> str:
-    ad = type(exc).__name__
-    metin = str(exc)
-    if isinstance(exc, FileNotFoundError):
-        return "Analiz veritabanı bulunamadı. `uv run python scripts/build_db.py` ile oluşturun."
-    if "LLM_MODEL" in metin or "api_key" in metin.lower() or ad == "AuthenticationError":
-        return "LLM bağlantı ayarları eksik veya hatalı (`.env`). Demo için `BAKIM_UI_MOCK=1` ile başlatabilirsiniz."
-    if ad in {"APIConnectionError", "APITimeoutError", "ConnectError", "TimeoutError"}:
-        return "LLM sunucusuna ulaşılamadı veya yanıt zaman aşımına uğradı. Bağlantıyı kontrol edip tekrar deneyin."
-    if ad == "BadRequestError":
-        return (
-            "LLM sağlayıcısı isteği reddetti (400). En sık sebep geçersiz API anahtarı ya da yanlış model adı; "
-            "`LLM_API_KEY` ve `LLM_MODEL` ayarlarını kontrol edin."
-        )
-    if ad in {"NotFoundError", "PermissionDeniedError"}:
-        return "LLM sağlayıcısı modeli bulamadı veya erişim izni vermedi. `LLM_MODEL` ve `LLM_BASE_URL` ayarlarını kontrol edin."
-    if ad == "RateLimitError":
-        return "LLM sağlayıcısı istek sınırına ulaştı. Biraz bekleyip tekrar deneyin."
-    return "Soru işlenirken beklenmeyen bir hata oluştu."
-
-
 def istemci_kabul_eder(fonksiyon: AnswerFn) -> bool:
     try:
         return "client" in inspect.signature(fonksiyon).parameters
@@ -99,7 +73,7 @@ def guvenli_cevap(
         sonuc = kaynak.answer(soru, gecmis=gecmis or None, **ek)
         if isinstance(sonuc, dict):
             sonuc = AgentResult.model_validate(sonuc)
-        return sonuc, None
+        return sonuc, sonuc.teknik_ayrinti
     except Exception as exc:
         return (
             AgentResult(soru=soru, cevap=hata_aciklamasi(exc), durum="hata", model=kaynak.model),

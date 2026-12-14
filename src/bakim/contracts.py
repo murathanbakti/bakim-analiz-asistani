@@ -38,3 +38,4 @@ class AgentResult(BaseModel):
     model: str = ""
     sure_sn: float = 0.0
     token_kullanimi: dict[str, int] = Field(default_factory=dict)
+    teknik_ayrinti: str | None = None

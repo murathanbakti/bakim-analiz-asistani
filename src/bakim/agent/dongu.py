@@ -1,5 +1,6 @@
 """Agent döngüsü: model araç çağırır, araçlar çalışır, sonuçlar modele döner; `sonuc_ver` ile biter."""
 
+import logging
 import os
 import time
 from pathlib import Path
@@ -11,16 +12,28 @@ from bakim.agent.dayanak import dayanaksiz_sayilar, kaynak_sayilari
 from bakim.agent.semantik import sistem_promptu
 from bakim.contracts import AgentResult, QueryStep, SonucTablosu
 from bakim.guard import SorguReddedildi, guvenli_baglanti
-from bakim.llm import get_client, get_model
+from bakim.llm import get_client, get_model, gizle, hata_aciklamasi
 
 MAX_ADIM = config.AGENT_MAX_ADIM
 GECMIS_MAX_MESAJ = 12
+GECMIS_MAX_KARAKTER = 2_000
+SORU_MAX_KARAKTER = 1_000
+ADIM_BASINA_MAX_SORGU = 3
+SORU_BASINA_MAX_SORGU = 12
+SORU_TOKEN_BUTCESI = 200_000
+VARSAYILAN_MAX_TOKENS = 8_000
+
+gunluk = logging.getLogger(__name__)
 
 SON_ADIM_NOTU = (
     "Adım sınırına ulaştın. Daha fazla sorgu çalıştıramazsın. Şimdiye kadarki sorgu sonuçlarıyla "
     "sonuc_ver aracını çağırarak bitir; eksik kalan kısmı cevapta açıkça belirt."
 )
 METIN_CEVAP_NOTU = "Cevabını düz metin olarak değil, sonuc_ver aracını çağırarak bildir."
+BUTCE_NOTU = (
+    "Bu soru için token bütçesi doldu. Daha fazla sorgu çalıştıramazsın. Şimdiye kadarki sorgu sonuçlarıyla "
+    "sonuc_ver aracını çağırarak bitir; eksik kalan kısmı cevapta açıkça belirt."
+)
 
 
 class _Oturum:
@@ -42,7 +55,15 @@ class _Oturum:
             if isinstance(deger, int):
                 self.token[anahtar] = self.token.get(anahtar, 0) + deger
 
+    def token_asildi(self) -> bool:
+        return self.token.get("total_tokens", 0) > SORU_TOKEN_BUTCESI
+
     def sql_calistir(self, argumanlar: dict) -> str:
+        if len(self.adimlar) >= SORU_BASINA_MAX_SORGU:
+            return (
+                f"Hata: bir soru için en fazla {SORU_BASINA_MAX_SORGU} sorgu çalıştırılabilir. "
+                "Eldeki sonuçlarla sonuc_ver aracını çağır."
+            )
         sql = str(argumanlar.get("sql") or "")
         amac = str(argumanlar.get("amac") or "")
         adim = araclar.sorgu_calistir(self.conn, sql, amac)
@@ -136,16 +157,34 @@ def _gecmis_mesajlari(gecmis: list[dict] | None) -> list[dict]:
     for mesaj in (gecmis or [])[-GECMIS_MAX_MESAJ:]:
         rol, icerik = mesaj.get("role"), mesaj.get("content")
         if rol in ("user", "assistant") and isinstance(icerik, str) and icerik.strip():
+            if len(icerik) > GECMIS_MAX_KARAKTER:
+                icerik = icerik[:GECMIS_MAX_KARAKTER] + " … [kısaltıldı]"
             mesajlar.append({"role": rol, "content": icerik})
     return mesajlar
 
 
+def _max_tokens() -> int:
+    try:
+        return int(os.getenv("LLM_MAX_TOKENS") or VARSAYILAN_MAX_TOKENS)
+    except ValueError:
+        return VARSAYILAN_MAX_TOKENS
+
+
 def _model_cagir(client, model: str, mesajlar: list[dict], araclar_listesi: list[dict]):
-    parametreler: dict[str, Any] = {"model": model, "messages": mesajlar, "tools": araclar_listesi}
+    parametreler: dict[str, Any] = {
+        "model": model,
+        "messages": mesajlar,
+        "tools": araclar_listesi,
+        "max_tokens": _max_tokens(),
+    }
     sicaklik = os.getenv("LLM_TEMPERATURE")
     if sicaklik:
         parametreler["temperature"] = float(sicaklik)
     return client.chat.completions.create(**parametreler)
+
+
+def _teknik(hata: Exception) -> str:
+    return gizle(f"{type(hata).__name__}: {hata}")[:800]
 
 
 def answer(
@@ -177,6 +216,15 @@ def answer(
 
     if not soru:
         return bitir(AgentResult(soru=soru, cevap="Lütfen bir soru yazın.", durum="netlestirme_gerekli"), None)
+    if len(soru) > SORU_MAX_KARAKTER:
+        return bitir(
+            AgentResult(
+                soru=soru[:SORU_MAX_KARAKTER],
+                cevap=f"Soru çok uzun ({len(soru)} karakter). Lütfen en fazla {SORU_MAX_KARAKTER} karakterlik bir soru yazın.",
+                durum="netlestirme_gerekli",
+            ),
+            None,
+        )
 
     try:
         model_adi = model or get_model()
@@ -184,7 +232,10 @@ def answer(
         conn = guvenli_baglanti(db_path)
         prompt = sistem_promptu(db_path)
     except Exception as hata:
-        return bitir(AgentResult(soru=soru, cevap=f"Agent başlatılamadı: {hata}", durum="hata"), None)
+        gunluk.warning("Agent başlatılamadı: %s", gizle(f"{type(hata).__name__}: {hata}"))
+        return bitir(
+            AgentResult(soru=soru, cevap=hata_aciklamasi(hata), durum="hata", teknik_ayrinti=_teknik(hata)), None
+        )
 
     oturum = _Oturum(soru, conn)
     mesajlar: list[dict] = [{"role": "system", "content": prompt}, *_gecmis_mesajlari(gecmis)]
@@ -193,9 +244,10 @@ def answer(
 
     try:
         for adim_no in range(max_adim):
-            son_adim = adim_no == max_adim - 1
+            butce_bitti = oturum.token_asildi()
+            son_adim = adim_no == max_adim - 1 or butce_bitti
             if son_adim:
-                mesajlar.append({"role": "user", "content": SON_ADIM_NOTU})
+                mesajlar.append({"role": "user", "content": BUTCE_NOTU if butce_bitti else SON_ADIM_NOTU})
                 oturum.dayanak_uyarildi = True
                 oturum.sorgusuz_uyarildi = True
             arac_listesi = [araclar.SONUC_VER] if son_adim else araclar.TUM_ARACLAR
@@ -203,8 +255,9 @@ def answer(
             try:
                 yanit = _model_cagir(client, model_adi, mesajlar, arac_listesi)
             except Exception as hata:
+                gunluk.warning("Model çağrısı başarısız: %s", gizle(f"{type(hata).__name__}: {hata}"))
                 return bitir(
-                    AgentResult(soru=soru, cevap=f"Model çağrısı başarısız: {type(hata).__name__}: {hata}", durum="hata"),
+                    AgentResult(soru=soru, cevap=hata_aciklamasi(hata), durum="hata", teknik_ayrinti=_teknik(hata)),
                     oturum,
                 )
             oturum.token_ekle(getattr(yanit, "usage", None))
@@ -219,9 +272,19 @@ def answer(
                 mesajlar.append({"role": "user", "content": METIN_CEVAP_NOTU})
                 continue
 
+            sorgu_cagrisi = 0
             for cagri in asistan["tool_calls"]:
                 fonksiyon = cagri.get("function", {})
                 ad = fonksiyon.get("name", "")
+                if ad in ("sql_calistir", "ornek_degerler"):
+                    sorgu_cagrisi += 1
+                if sorgu_cagrisi > ADIM_BASINA_MAX_SORGU and ad != "sonuc_ver":
+                    icerik = (
+                        f"Hata: bir adımda en fazla {ADIM_BASINA_MAX_SORGU} sorgu aracı çağrılabilir; bu çağrı "
+                        "çalıştırılmadı. Gerekirse sonraki adımda tekrar gönder."
+                    )
+                    mesajlar.append({"role": "tool", "tool_call_id": cagri["id"], "content": icerik})
+                    continue
                 try:
                     argumanlar = araclar.arguman_coz(fonksiyon.get("arguments"))
                 except ValueError as hata:
