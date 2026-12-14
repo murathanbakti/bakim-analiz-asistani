@@ -27,6 +27,8 @@ Sunumda "nereden başladın, neden bu sırayla" sorusu gelirse anlatılacak sır
 
 **9. Yayın.** Şifreli canlı demo (Streamlit Community Cloud), günlük ve oturum başına soru sınırı, karar dosyası aynı uygulamanın içinde. Canlıya alma planı (`docs/URETIME_ALMA.md`) aynı kodun on-prem vLLM'e yalnızca `LLM_BASE_URL` değiştirilerek taşınmasına dayanıyor.
 
+**10. Canlı demodan çıkan düzeltme.** Demoyu denerken basit bir "ilk 5 ekipman" sorusunun 4 sorgu, 32 saniye ve 96 bin token sürdüğünü gördüm. Cevap ilk sorguda hazırdı: model aynı sorguyu pay eklemek için yeniden yazıyor, kolon açıklamasındaki "planlı işlerde genelde 0" ifadesindeki "genelde" yüzünden bunu sorgulayarak kontrol ediyordu. Kurallara liste ve sıralama sorularında tek sorgunun yettiğini yazdım (`semantik.py` KURALLAR 4), açıklamayı "her zaman 0" yaptım; analiz sorularındaki "birkaç açıdan bak" kuralına dokunmadım. Maliyet yüzünden tam eval yerine 8 soruyu birer kez koştum: 7 basit soruda ortalama adım 3,2 → 1,7, süre 21 → 14 sn, token 32 bin → 19,5 bin; analiz sorusu B7 yine 4 sorgu attı ve geçti (`reports/eval_raporu_tek_sorgu_kurali.md`).
+
 Bu sıranın mantığı: önce problemi doğru tanımla, sonra veriyi ve tanımları sabitle, sonra güvenliği kodla garanti et, sonra ölç ve ölçümün söylediğiyle düzelt.
 
 ## 1. Bir soru sistemin içinden nasıl geçiyor
@@ -238,7 +240,7 @@ Bilinçli bir ayrım: kapanışın müdahaleden önce olduğu 15 kayıt karantin
 ## 5. Sunumda gelebilecek sorular
 
 **"Eval'de bu kadar yüksek başarı şüpheli değil mi?"**
-Soru seti kontrollü ve veri sentetik; bunu açıkça söylüyorum. Bu yüzden 6 zor soru ekledim, her soruyu 3 kez koştum ve geçen sorularda bile süreç sinyallerine baktım. İlk k=3 koşusu 75/75 geçti ama 14 SQL hatası gösterdi: 13'ü "Toplam" satırı eklemek için SQLite'ın desteklemediği kalıplar (MySQL `WITH ROLLUP`, UNION + ifadeli ORDER BY). Prompt'a doğru kalıbı ekledim, yeniden koştum: SQL hatası 0, ortalama süre 35 → 22 sn. Kaybedilen tek deneme (B8) doğru bir cevabı anahtar kelimeli rubriğin yakalayamaması; rubriği sonradan değiştirmedim. Bu, eval'in "geç/kal"dan fazlası olduğunu gösteren hikâye: sinyal → kök neden → düzeltme → yeniden ölçüm.
+Soru seti kontrollü ve veri sentetik; bunu açıkça söylüyorum. Bu yüzden 6 zor soru ekledim, her soruyu 3 kez koştum ve geçen sorularda bile süreç sinyallerine baktım. İlk k=3 koşusu 75/75 geçti ama 14 SQL hatası gösterdi: 13'ü "Toplam" satırı eklemek için SQLite'ın desteklemediği kalıplar (MySQL `WITH ROLLUP`, UNION + ifadeli ORDER BY). Prompt'a doğru kalıbı ekledim, yeniden koştum: SQL hatası 0, ortalama süre 35 → 22 sn. Kaybedilen tek deneme (B8) doğru bir cevabı anahtar kelimeli rubriğin yakalayamaması; rubriği sonradan değiştirmedim. Bu, eval'in "geç/kal"dan fazlası olduğunu gösteren hikâye: sinyal → kök neden → düzeltme → yeniden ölçüm. Aynı döngüyü canlı demoda bir kez daha yaşadım: basit sorularda fazladan sorgu atıyordu, tek sorgu kuralıyla 7 basit soruda adım 3,2 → 1,7, süre 21 → 14 sn oldu (8 soruluk kontrol koşusu).
 
 **"Model yanlış SQL yazarsa ne olur?"**
 Üç savunma var. Sözdizimi ya da şema hatasında hata mesajı modele döner, model düzeltir. Mantık hatası (yanlış filtre, yanlış tanım) için tanımlar prompt'ta sabit ve her cevap SQL'iyle birlikte gösteriliyor; mühendis doğrulayabiliyor. Sistematik hataları da eval seti yakalıyor.
@@ -292,6 +294,7 @@ Bkz. §4. Bu boyutta düz bir döngü daha okunur ve daha kolay test edilir.
 | Stok | Dişli seti stok 2, son 6 ayda 133 kullanım; 6312 rulman stok 10, 361 kullanım |
 | Arıza kodu | 3.324 etiketli, 1.403 not, 51 çekirdek ifade; few-shot macro-F1 1,000; eşik 0,6 |
 | Eval | 25 soru × 3: 74/75; SQL hatası 14 → 0, ortalama süre 35 → 22 sn, medyan token 38 bin → 32 bin |
+| Tek sorgu kuralı (8 soru × 1) | 8/8; 7 basit soruda adım 3,2 → 1,7, süre 21 → 14 sn, token 32 bin → 19,5 bin; B7 yine 4 sorgu |
 | Testler | 301 otomatik test; 42 saldırı × 2 katman + 13 doğrudan authorizer |
 | Veri kalitesi | 29 kural; Temmuz partisi: 254 iş emri, 12 karantina, 4 otomatik düzeltme, 3 onay kuyruğu |
 
