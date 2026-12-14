@@ -32,6 +32,10 @@ pre,.scroll{overflow-x:auto}
 .hero .facts div{border-top:2px solid var(--onmint);padding-top:8px;font-size:14px}
 .hero .facts b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif}
 .hero svg{width:100%;height:auto;display:block}
+.demo-kutu{margin-top:20px;padding:12px 14px;border:2px solid var(--onmint);border-radius:8px;font-size:15px;line-height:1.5}
+.demo-kutu b{font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.demo-kutu a{color:inherit;font-weight:600}
+.demo-kutu code{font-weight:700}
 nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
 nav.scroll a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px}
 nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel)}
@@ -156,6 +160,7 @@ footer{padding:32px max(5vw,16px);font-size:14px;color:var(--mute)}
 <div>
 <h1>Bakım Analiz Asistanı: neyi, neden böyle kurduk</h1>
 <p class="lead" style="margin-top:16px">Mühendis Türkçe soruyor, asistan temizlenmiş veride birkaç adımda SQL çalıştırıyor ve cevabı, dayandığı her sorgu ve varsayımla birlikte veriyor. Yazma imkânsız, uydurma sayı kodla yakalanıyor, her karar bir eval setiyle ölçülüyor. Hazır ürünler yerine ince ve şeffaf bir katman seçtik; çünkü şart şirket içi, açık model ve Türkçe, verinin bugün durduğu yer de Excel ve BI.</p>
+<div class="demo-kutu"><b>Canlı demo</b> <a href="https://kolac-analysis-test.streamlit.app/" target="_blank" rel="noopener">kolac-analysis-test.streamlit.app</a> · Şifre: <code>Admin123!</code><br>Giriş yapıp kendi sorunuzu sorabilirsiniz; her cevabın SQL'i ve varsayımları yanında görünür.</div>
 <div class="facts">
 <div><b>74 / 75</b>eval denemesi (25 soru × 3) gerçek modelle geçti, veri hiç değişmedi</div>
 <div><b>1,000</b>arıza kodu few-shot macro-F1, görülmemiş not kalıplarında</div>

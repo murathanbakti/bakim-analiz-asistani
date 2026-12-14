@@ -1,6 +1,33 @@
 # Kod Rehberi
 
-Bu doküman sunuma hazırlık için: kodun her parçasının ne yaptığını, neden öyle yapıldığını ve sunumda gelebilecek soruları bir arada tutuyor. Okuma sırası önerisi: önce §1 ve §2, sonra kodu §3'teki sırayla aç.
+Bu doküman sunuma hazırlık için: kodun her parçasının ne yaptığını, neden öyle yapıldığını ve sunumda gelebilecek soruları bir arada tutuyor. Okuma sırası önerisi: önce §0 (nasıl ilerlediğim), sonra §1 ve §2, ardından kodu §3'teki sırayla aç.
+
+## 0. Nasıl ilerledim
+
+Sunumda "nereden başladın, neden bu sırayla" sorusu gelirse anlatılacak sıra bu. Her adımın sonunda bir sonrakini belirleyen bir bulgu var.
+
+**1. Case'i ve veriyi okumak, kod yazmadan önce.** Case dokümanını, `SORU_SETI.md`'yi ve `bakim.db`'yi inceledim. Veride bilerek bırakılmış hatalar var: mükerrer iş emirleri, ters zaman damgaları, boş arıza kodları, ekip adı yazım farkları. Müdürün "duruşlar arttı" cümlesini veriyle sınadım: toplamda artmıyor, artış Sıcak Haddehane'de rulmanda. Bu bulgu çözümün ne olması gerektiğini değiştirdi. Sabit bir dashboard yerine, "neden" sorusunu kırılımlara inerek cevaplayabilen bir asistan gerekiyordu (`docs/PROBLEM_TANIMI.md`).
+
+**2. Temel: tek doğruluk kaynağı.** Kodun geri kalanından önce üç şeyi sabitledim:
+- Temiz view katmanı (`sql/views.sql`): veri kalitesi kararları bir kez ve görünür biçimde veriliyor.
+- KPI tanımları (`docs/ARCHITECTURE.md` §5): MTTR, MTBF, duruş ve odak skoru tek yerde tanımlı. Prompt, eval ve dokümanlar aynı tabloyu kullanıyor.
+- Arayüz sözleşmesi (`src/bakim/contracts.py`): agent'ın girdi ve çıktısı. Arayüz, CLI ve eval agent'ı bu sözleşme üzerinden çağırdığı için modüller birbirinden bağımsız geliştirilip test edilebildi.
+
+**3. Önce güvenlik, sonra agent.** `guard.py` agent'tan önce yazıldı ve testleri saldırı listesiyle başladı. Sebebi: salt okunurluk prompt'a bırakılamaz; agent hangi SQL'i üretirse üretsin, veritabanı katmanı yazmayı reddetmeli. Agent döngüsü bu güvenli `calistir` fonksiyonunun üzerine kuruldu.
+
+**4. Arıza kodu: ilk sonuç yanıltıcıydı.** Rastgele bölmede TF-IDF %100 verdi. Notları normalize edince 1.403 farklı notun 51 çekirdek ifadeye indiğini gördüm; model notu anlamıyor, ezberliyordu. Ölçümü çekirdek ifadeye göre gruplu bölmeye çevirdim ve yöntemleri ona göre karşılaştırdım. Bu, raporun ana mesajı oldu.
+
+**5. Eval: altın cevaplar elle değil, SQL'den.** Her sorunun altın cevabı bir altın SQL'den deterministik üretiliyor. Veri ya da tanım değişirse altın cevaplar da yeniden üretiliyor ve elle yazılmış bir rakam eskimiyor.
+
+**6. Ölçüm bir hatayı yakaladı: odak skoru.** B7 için odak skorunda trend bileşeni ilk sürümde normalize edilmemişti. Ölçeği diğer bileşenlerden büyük olduğu için sıralamayı tek başına belirliyordu: Redüktör 8 ilk sıradaydı (1,494). Trendi de diğer bileşenler gibi en büyük değere bölerek normalize ettim; ilk sıraya Redüktör 4 geçti (0,771). B7 rubriği de buna göre güncellendi.
+
+**7. Eval'den çıkan düzeltme.** İlk 3 tekrarlı koşu 75/75 geçti, ama süreç sinyalleri 14 SQLite hatası gösterdi. 13'ü aynı alışkanlıktan geliyordu: model sonuca "Toplam" satırı eklemek için SQLite'ın desteklemediği kalıpları deniyordu. Prompt'a doğru kalıbı ekledim, dayanak kontrolünün yılları sayı saymasını düzelttim ve yeniden ölçtüm. SQL hatası 0'a, ortalama süre 35 saniyeden 22 saniyeye indi. Kaybedilen tek deneme (B8) doğru bir cevaptı; rubriği sonradan değiştirmedim.
+
+**8. Ürünleştirme: sürekli veri.** Ürün her ay yeni veriyle çalışacağı için tek seferlik temizliği 29 kurallık bir kontrol hattına çevirdim (`src/bakim/veri_kalitesi/`). Kurallar kaydı düzeltiyor, karantinaya alıyor ya da işaretliyor; ham veri hiç değişmiyor. Mevcut veride sonuçlar birebir aynı kaldı: 4.800 iş emri, 25 altın cevap değişmedi.
+
+**9. Yayın.** Şifreli canlı demo (Streamlit Community Cloud), günlük ve oturum başına soru sınırı, karar dosyası aynı uygulamanın içinde. Canlıya alma planı (`docs/URETIME_ALMA.md`) aynı kodun on-prem vLLM'e yalnızca `LLM_BASE_URL` değiştirilerek taşınmasına dayanıyor.
+
+Bu sıranın mantığı: önce problemi doğru tanımla, sonra veriyi ve tanımları sabitle, sonra güvenliği kodla garanti et, sonra ölç ve ölçümün söylediğiyle düzelt.
 
 ## 1. Bir soru sistemin içinden nasıl geçiyor
 
@@ -269,7 +296,7 @@ Bkz. §4. Bu boyutta düz bir döngü daha okunur ve daha kolay test edilir.
 
 ## 7. Canlı demo senaryosu
 
-1. Arayüzü aç: `uv run streamlit run src/bakim/ui/app.py`. Kenar çubuğunda veri kapsamını ve veri kalitesi özetini göster.
+1. Arayüzü aç: canlı demo [kolac-analysis-test.streamlit.app](https://kolac-analysis-test.streamlit.app/) (şifre `Admin123!`), yedek olarak yerelde `uv run streamlit run src/bakim/ui/app.py`. Kenar çubuğunda veri kapsamını ve veri kalitesi özetini göster.
 2. A1 (Sıcak Haddehane duruş ilk 5): basit soru; cevap, tablo, grafik ve "Analiz adımları"nda SQL.
 3. B8 (rulman eğilimi): agent'ın birden fazla sorguyla kırılıma indiğini göster.
 4. B7 (odak 3 ekipman): odak skoru tablosu ve varsayımlar kutusundaki formül.

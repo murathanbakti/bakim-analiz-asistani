@@ -4,6 +4,8 @@
 
 Bakım Müdürü'nün talebi şuydu: duruşlar artmış gibi görünüyor, kaynak kısıtlı, mühendisler her soru için IT'ye gitmeden veriden cevap alabilmeli. Bu repo o talebe verdiğim cevap: problem tanımı, çalışan prototip, eksik arıza kodlarının tahmini, ölçme ve şirket içinde canlıya alma planı.
 
+**Canlı demo:** [kolac-analysis-test.streamlit.app](https://kolac-analysis-test.streamlit.app/) · şifre `Admin123!`. Giriş yapıp kendi sorunuzu sorabilirsiniz; demo günlük soru sınırıyla çalışıyor.
+
 ## Teslimler nerede
 
 | Case'in istediği | Dosya |
@@ -74,7 +76,7 @@ uv run pytest
 
 ## Canlı demo
 
-Uygulama şifreli bir demo olarak Streamlit Community Cloud'a kurulabilir. Herkese açık bir bağlantıda maliyeti ve kötüye kullanımı sınırlamak için `src/bakim/ui/demo_koruma.py` üç koruma ekliyor: giriş şifresi, bütün ziyaretçiler için günlük soru sınırı ve oturum başına soru sınırı. Ayarlar boşsa uygulama yerelde olduğu gibi korumasız çalışır.
+Uygulama şifreli bir demo olarak Streamlit Community Cloud'da çalışıyor: [kolac-analysis-test.streamlit.app](https://kolac-analysis-test.streamlit.app/), şifre `Admin123!`. Herkese açık bir bağlantıda maliyeti ve kötüye kullanımı sınırlamak için `src/bakim/ui/demo_koruma.py` üç koruma ekliyor: giriş şifresi, bütün ziyaretçiler için günlük soru sınırı ve oturum başına soru sınırı. Ayarlar boşsa uygulama yerelde olduğu gibi korumasız çalışır.
 
 Kurulum:
 
