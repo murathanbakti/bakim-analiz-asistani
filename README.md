@@ -29,6 +29,8 @@ Agent'ı 25 soruluk bir setle ölçtüm: case'teki sorular, benim eklediğim mü
 
 İlk koşu da 75/75 geçmişti, ama loglarda 14 SQL hatası vardı. Model, sonuca "Toplam" satırı eklemek için SQLite'ın desteklemediği kalıplar deniyor, hata alınca da düzeltip yeniden deniyordu. Prompt'a doğru kalıbı ekledim, sayı kontrolünün yılları rakam sanmasını da düzelttim. Yeniden koşunca SQL hatası sıfıra indi ve ortalama süre 35 saniyeden 22'ye düştü. İki rapor da repoda: [önce](reports/eval_raporu_iyilestirme_oncesi.md), [sonra](reports/eval_raporu.md).
 
+Canlı demoyu denerken basit bir "ilk 5 ekipman" sorusunun 4 sorgu ve 32 saniye sürdüğünü gördüm. Cevap ilk sorguda hazırdı. Model aynı sorguyu pay eklemek için yeniden yazıyor, dokümanda zaten yazan bir bilgiyi de sorgulayarak kontrol ediyordu. Prompt'a liste ve sıralama sorularında tek sorgunun yettiğini yazdım. Maliyet yüzünden bu sefer tam eval yerine 8 soruyu birer kez koştum: 7 basit soruda ortalama adım 3,2'den 1,7'ye, süre 21 saniyeden 14'e, token 32 binden 19,5 bine indi. Analiz sorusu B7 yine 4 sorgu attı ve geçti, yani derin analiz kısalmadı. Rapor: [reports/eval_raporu_tek_sorgu_kurali.md](reports/eval_raporu_tek_sorgu_kurali.md).
+
 Arıza kodu tahmininde, rastgele bölünmüş testte basit bir TF-IDF modeli bile %100 çıkıyordu. Sebebi notların az sayıda kalıp cümleden üretilmiş olması: model ezberliyordu. Aynı cümlenin hem eğitimde hem testte olmaması için gruplu doğrulama yaptım. Bu şekilde ölçünce macro-F1 TF-IDF'te 0,80, benzer geçmiş notları örnek veren LLM'de 1,00 çıktı. 25 eksik kodun hepsi güven eşiğinin üstünde kaldı; eşiğin altında kalanlar insana gidecek şekilde tasarlandı.
 
 `uv run pytest` 301 test koşuyor, LLM gerektirmiyor ve 13 saniye kadar sürüyor. Bunların 115'i SQL güvenliği için.

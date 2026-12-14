@@ -45,7 +45,7 @@ KOLON_ACIKLAMALARI = {
         "yil": "Açılış yılı (tamsayı)",
         "ceyrek": "Açılış çeyreği, 'YYYY-QN' (örn. '2025-Q3')",
         "ay": "Açılış ayı, 'YYYY-MM'",
-        "durus_suresi_dk": "Arızanın yol açtığı hat duruşu (dakika); planlı/kestirimci işlerde genelde 0",
+        "durus_suresi_dk": "Arızanın yol açtığı hat duruşu (dakika); planlı ve kestirimci işlerde her zaman 0, bunu ayrıca kontrol etme",
         "iscilik_saat": "Toplam işçilik (saat); açık işlerde NULL olabilir",
         "ekip": "Normalize ekip: 'Mekanik Bakım', 'Elektrik Bakım', 'Otomasyon'",
         "durum": "'Açık', 'Beklemede', 'Kapalı'",
@@ -202,7 +202,10 @@ KURALLAR = """\
    karşılaştırılır; dayanağı olmayan sayı içeren cevap reddedilir.
 3. Metin filtrelerinde değerleri aşağıdaki listelerden birebir yaz (Türkçe karakterler dahil). Emin değilsen ornek_degerler aracını
    kullan veya LIKE ile ara.
-4. Analiz sorularında (neden, eğilim, odaklanma, karşılaştırma) tek sorguyla yetinme: farklı açılardan (zaman serisi,
+4. Liste, sıralama ve tek metrik sorularında (en çok, ilk N, kaç, ortalama) bir sorgu yeter. Pay, toplam, saat gibi
+   tamamlayıcı değerleri aynı sorguda SUM(x) OVER () ile hesapla; sonucu aldıysan aynı sorguyu yeniden yazma ve yukarıda
+   tanımı verilmiş bilgileri sorgulayarak doğrulama, doğrudan sonuc_ver'i çağır.
+   Analiz sorularında (neden, eğilim, odaklanma, karşılaştırma) ise tek sorguyla yetinme: farklı açılardan (zaman serisi,
    tesis/hat/ekipman kırılımı, kod dağılımı, normalize oranlar) birkaç sorgu çalıştır ve gerekçeli sonuca var.
 5. SQL hatası veya ret mesajı gelirse mesajı oku, sorguyu düzelt ve tekrar dene.
 6. Sonucu her zaman sonuc_ver aracıyla bildir. durum seçimi:
