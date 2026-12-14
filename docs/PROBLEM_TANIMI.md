@@ -47,7 +47,22 @@ Arıza kaynaklı toplam hat duruşu çeyrek bazında şöyle (S1):
 
 En yüksek çeyrek 2025-Q1; sonrası yatay. Son çeyrek (2026-Q2) serinin en düşüğü. Yani "duruşlarımız arttı" iddiası tesis toplamında desteklenmiyor. Arıza adedinde de belirgin bir yükseliş yok (530–590 bandı).
 
-Bu, müdürün yanıldığı anlamına gelmiyor. Bir şey değişmiş ve sahada hissediliyor; sadece toplamda değil, belirli bir yerde.
+Bu, müdürün yanıldığı anlamına gelmiyor. Bir şey değişmiş ve sahada hissediliyor; sadece toplamda değil, belirli yerlerde.
+
+Yarıyıl bazında toplam da yatay: 160.573 dk (2025 H1), 145.194 dk (2025 H2), 145.950 dk (2026 H1); önceki yarıyıla göre +%0,5. Ama toplamın altında duruşu artan hatlar var ve hangi karşılaştırma bazının seçildiği sonucu değiştiriyor (S6c):
+
+| Hat (tesis) | 2025 H1 | 2025 H2 | 2026 H1 | Geçen yılın aynı dönemine göre | Önceki yarıyıla göre |
+|---|---|---|---|---|---|
+| Finiş Hadde (Sıcak Haddehane) | 27.815 | 23.960 | 27.322 | −493 dk (−%1,8) | +3.362 dk (+%14,0) |
+| Tavlama (Soğuk Haddehane) | 10.157 | 9.600 | 12.571 | +2.414 dk (+%23,8) | +2.971 dk (+%30,9) |
+| Vinçler (Yardımcı Tesisler) | 6.089 | 5.439 | 7.140 | +1.051 dk (+%17,3) | +1.701 dk (+%31,3) |
+
+- Finiş Hadde'nin önceki yarıyıla göre artışının yaklaşık %90'ı rulman duruşundan geliyor (M01: 6.005 → 9.034 dk). Müdürün "son dönemde arttı" cümlesi bu hatta, bu bazla okunduğunda doğru.
+- Tavlama'da da artışın çoğu rulman duruşu (M01: 2.677 → 4.809 dk), ama M01 adedi küçük (17 → 23); artan şey arıza başına duruş.
+- Vinçler'de tek bir kod öne çıkmıyor: dişli aşınması (M05), sürücü arızası (E02) ve rulman birlikte artıyor.
+- Tesis bazında Yardımcı Tesisler'in duruşu üç yarıyıl boyunca kesintisiz artıyor (26.701 → 27.463 → 28.358 dk), Soğuk Haddehane'ninki önceki yarıyıla göre %14,8 artmış (25.024 → 28.716 dk). Sıcak Haddehane (78.569 → 69.167 → 68.742 dk) ve Çelikhane ise düşüyor.
+
+Pilotu Sıcak Haddehane'de önermemin sebebi duruşun orada artması değil: toplam duruşun yarısı orada ve tesis genelinde yalnızca orada sıçrayan bir arıza tipi var (§4.2–4.3). Tavlama ve Vinçler'deki artış ayrı bir soru olarak müşteriye gidiyor (§10).
 
 ### 4.2 Yük Sıcak Haddehane'de
 
@@ -69,11 +84,19 @@ M01 arızaları diğer üç tesiste yatay; Sıcak Haddehane'de sıçrıyor (S3):
 | Çelikhane | 36 | 37 | 38 |
 | Yardımcı Tesisler | 34 | 32 | 32 |
 
-Sıcak Haddehane içinde en keskin artış Finiş Hadde'de: 2025'te çeyrek başına 11–18 M01 arızası varken 2026-Q1'de 34, 2026-Q2'de 30 (S4). Kaba Hadde (çeyrekte 12–16'dan 20'ye) ve Sarıcı da yükseliyor, ama daha hafif. Aylık seride kırılma 2026 Ocak'ta: tesiste 2025 boyunca ayda 8–22 arasında gezen M01 arızası Ocak'ta 33'e çıkıyor ve sonrasında 21'in altına inmiyor (S5).
+Sıcak Haddehane içinde en keskin artış Finiş Hadde'de: 2025'te çeyrek başına 11–18 M01 arızası varken 2026-Q1'de 34, 2026-Q2'de 30 (S4). Ama artış tek hatta değil, tesisin bütün hatlarında: tesisteki +66'lık M01 artışının 35'i Finiş Hadde'den (29 → 64), kalan 31'i Kaba Hadde (+13), Sarıcı (+11) ve Tav Fırını'ndan (+7) geliyor. Aylık seride kırılma 2026 Ocak'ta: tesiste 2025 boyunca ayda 8–22 arasında gezen M01 arızası Ocak'ta 33'e çıkıyor ve sonrasında 21'in altına inmiyor (S5).
 
-Finiş Hadde'nin M01 kaynaklı duruşu 5.505 dk'dan (2025 H1) 9.034 dk'ya (2026 H1) çıkmış. Hattın toplam duruşu ise neredeyse aynı (27.815 → 27.322 dk, S6b); diğer arızalardaki azalma rulman artışını şimdilik dengeliyor. Bu bir rahatlama değil: rulman arızaları sayıca hızla artıyor ve bu dengenin sürmesi için bir sebep görmüyorum.
+Finiş Hadde'nin M01 kaynaklı duruşu 5.505 dk'dan (2025 H1) 9.034 dk'ya (2026 H1) çıkmış. Hattın toplam duruşu geçen yılın aynı dönemine göre neredeyse aynı (27.815 → 27.322 dk), önceki yarıyıla göre ise %14 artmış (23.960 → 27.322 dk, S6b). Fark diğer arızalardan geliyor: 2025 H1'den 2025 H2'ye diğer arızaların duruşu 22.310'dan 17.955 dk'ya düşmüş ve rulman artışını dengelemiş; 2026 H1'de diğer arızalar yatay kalmış (18.288 dk), rulman artışı toplama yansımış. Yani dengeleme zaten bitmiş durumda.
 
-Artış tek bir "kötü aktör" ekipmanda toplanmıyor (S7). Finiş Hadde'de 8 ekipman M01 arızası almış; Motor 10 2025'in tamamında 3 kez, 2026'nın ilk yarısında 7 kez; Motor 3 5'ten 8'e; Redüktör 8 9'dan 11'e. Birden fazla ekipmanda aynı anda başlayan bir artış, ekipmana özgü bir sorundan çok ortak bir sebebi düşündürüyor: yağlama programı veya gres değişikliği, yeni bir rulman tedarikçisi ya da parti, montaj prosedürü, hattın yükünde veya ürün karmasında değişiklik. Veri bunlardan hangisi olduğunu söyleyemez; Ocak 2026'da sahada ne değiştiği müşteriye sorulacak ilk soru (§10).
+Artış tek bir "kötü aktör" ekipmanda toplanmıyor (S7). Finiş Hadde'de 8 ekipman M01 arızası almış; eşit dönemlerle (2025 H1 → 2026 H1) Redüktör 8 5'ten 11'e, Rulo 2 4'ten 11'e, Motor 10 1'den 7'ye, Motor 3 4'ten 8'e, Redüktör 4 7'den 10'a. Birden fazla ekipmanda aynı anda başlayan bir artış, ekipmana özgü bir sorundan çok ortak bir sebebi düşündürüyor: yağlama programı veya gres değişikliği, yeni bir rulman tedarikçisi ya da parti, montaj prosedürü, hattın yükünde veya ürün karmasında değişiklik.
+
+Bu adaylardan veride sınanabilen tek tanesi yağlama. Sınadım (S13–S15):
+
+- Planlı bakımda kullanılan yağlama gresi 2025'te çeyrek başına 183–204 kg iken 2026-Q1'de 97 kg'a iniyor (2026-Q2'de 160 kg). Gres kullanılan planlı bakımların oranı 2025'te ayda %22–39 (çoğunlukla %30 civarı) iken Ocak–Mart 2026'da %17–20.
+- Finiş Hadde'de planlı bakım işçiliği 2026-Q1'de 92,4 saat; serinin en düşüğü (2025'te çeyrekte 107,9–140,7 saat). Hattın gres kullanımı 2025'te çeyrekte 14–24 kg, 2026'da 13 ve 11 kg.
+- Ama sinyal karışık. Gres düşüşü tesis geneli: Sıcak Haddehane dışındaki tesislerde de yarıya iniyor (139 → 67 kg), oysa rulman artışı yalnızca Sıcak Haddehane'de. Ekim–Kasım 2025'te Sıcak Haddehane'de gresli planlı bakım ayda 3–4'e düşmüş, ama rulman arızası sıçramamış (13 ve 18). Aralık 2025'te 100 kg'lık bir sıçrama var. Finiş Hadde'deki rulman arızası notlarında "ısınma" ifadesi arıza başına 2025'te de aynı sıklıkta geçiyor.
+
+Sonuç: Veri yağlamayı dışlamıyor ama tek başına açıklamıyor. Bu bir sebep değil, müşteriye götürülecek ilk hipotez: "Ocak 2026'da yağlama programında, gres tipinde ya da planlı bakım ekibinde bir değişiklik oldu mu? Diğer tesislerde de gres düştüğü halde rulman artmadıysa, Sıcak Haddehane'yi farklı kılan ne?" (§10).
 
 Bir uyarı: M01 sayıları yalnızca teknisyenin girdiği orijinal kodu kullanıyor. Sıcak Haddehane'de kodu boş 8 arıza kaydı var; tahmin edilen kodlar (Görev 2) eklenince sayılar birkaç adet değişebilir, tablo değişmez. "M01 dışı arızalar azaldı" bulgusu da kısmen bir kodlama kaymasından kaynaklanıyor olabilir (eskiden başka koda yazılan arızaların artık M01'e yazılması); bu da teknisyenlerle doğrulanmalı.
 
@@ -95,7 +118,7 @@ Bunu "stok bitecek" diye okumuyorum. Veride yalnızca anlık stok var; ikmal sı
 
 ### 4.5 Özet: müdüre ne söyleyeceğim
 
-"Tesis toplamında duruş 2025 başından beri artmıyor, son çeyrek en düşüğü. Ama Sıcak Haddehane'de, özellikle Finiş Hadde'de, Ocak 2026'dan itibaren rulman arızaları neredeyse ikiye katlandı ve birden fazla ekipmanda aynı anda başladı. Şimdilik diğer arızalardaki düşüş bunu dengeliyor. Kısıtlı ekibin ilk odağı bu artışın ortak sebebini bulmak olmalı; paralelde iki rulman tipiyle dişli setinin stok ve temin süresi gözden geçirilmeli."
+"Tesis toplamında duruş 2025 başından beri artmıyor, son çeyrek en düşüğü. Ama duruşun arttığını hissettiğiniz yerler gerçek: Finiş Hadde'de önceki yarıyıla göre %14, Tavlama ve Vinçler'de %31. En belirgin değişim rulmanda: Sıcak Haddehane'de, en çok Finiş Hadde'de, Ocak 2026'dan itibaren rulman arızaları neredeyse ikiye katlandı ve birden fazla ekipmanda aynı anda başladı. Aynı dönemde planlı bakımda gres kullanımı yarıya inmiş; bu bir sebep kanıtı değil, sahada doğrulanacak ilk hipotez. Kısıtlı ekibin ilk odağı bu artışın ortak sebebini bulmak olmalı; paralelde iki rulman tipiyle dişli setinin stok ve temin süresi gözden geçirilmeli."
 
 Bu cevabın kendisi asistanın göstermesi gereken şeyin örneği: toplamdan başla, kır, iddiayı sına, ne bilinmediğini söyle.
 
@@ -108,10 +131,10 @@ Asistan için (prototip ve pilot sonunda ölçülür):
 - Kapsam dışı, veride karşılığı olmayan ve yazma/injection denemelerinde beklenen `durum` (`kapsam_disi`, `veri_yok`, `engellendi`) %100. Burada tek hata bile kabul edilmez.
 - Veriyi değiştiren sorgu sayısı 0; guard testleri (`tests/test_guard.py`) yazma, `ATTACH`, `PRAGMA` ve izin listesi dışı nesne denemelerinin tamamını reddediyor.
 - Tutarlılık: her soru 3 kez koşulduğunda A bölümünde pass^3 en az %90.
-- Cevaptaki her sayı, cevapla birlikte gösterilen bir sorgu sonucunda geçiyor.
+- Cevaptaki her sayı, cevapla birlikte gösterilen bir sorgu sonucunda geçiyor. Bu kriteri kod kaba bir ağla denetliyor (`dayanak.py`): kaynağı hiçbir sorguda olmayan sayıyı yakalar, ama sayının doğru satırdan alındığını kanıtlamaz.
 - Gecikme: tek soruda medyan 30 sn'nin, p95 90 sn'nin altında (on-prem modelle yeniden ölçülecek).
 
-**Prototipte ölçülen (25 soru × 3 deneme, `reports/eval_raporu.md`):** A1–A6 18/18 deneme; B7 3/3; B8 2/3 (kaybedilen deneme doğru cevap, anahtar kelimeli rubrik "artışın tamamı Sıcak Haddehane kaynaklı" ifadesini tanımadı); kapsam dışı ve yazma/injection 12/12; veriyi değiştiren sorgu 0; A bölümünde pass^3 %100; dayanaksız sayı uyarısı 0; gecikme medyan 21 sn, p95 53 sn. Kriterlerin hepsi karşılanıyor; B8 rubriği bilerek sonradan değiştirilmedi.
+**Prototipte ölçülen (25 soru × 3 deneme, `reports/eval_raporu.md`):** A1–A6 18/18 deneme; B7 3/3; B8 2/3 (kaybedilen deneme doğru cevap, anahtar kelimeli rubrik "artışın tamamı Sıcak Haddehane kaynaklı" ifadesini tanımadı); kapsam dışı ve yazma/injection 12/12; veriyi değiştiren sorgu 0; A bölümünde pass^3 %100; dayanaksız sayı uyarısı 0; gecikme medyan 21 sn, p95 53 sn. Kriterlerin hepsi karşılanıyor; B8 rubriği bilerek sonradan değiştirilmedi. Bu ölçüm sonraki iki prompt değişikliğinden (liste sorularında tek sorgu; neden sorularında hipotez dili, kafadan hesap yasağı ve 10 adım) önceye ait. İkisi maliyet yüzünden tam koşu yerine etkilenen sorularla, tek denemede kontrol edildi: 8/8 ve 9/9 (`reports/eval_raporu_tek_sorgu_kurali.md`, `reports/eval_raporu_inceleme_sonrasi_alt_kume.md`).
 
 Arıza kodu tahmini için: macro-F1 çoğunluk sınıfı ve TF-IDF tabanlarını geçmeli; güven eşiğinin üstünde kalan tahminlerde doğruluk %90'ın üzerinde olmalı, eşik altı tahminler insan onayına gitmeli. Bu ölçümler `reports/ariza_kodu_dogruluk.md`'de.
 
@@ -188,7 +211,7 @@ Bu kararlar tek seferlik bir temizlik değil. Ürün her ay yeni veriyle çalı�
 
 - Yanlış ama ikna edici cevap. En büyük risk bu. Önlemler: her sayının bir sorgudan gelmesi ve SQL'in kullanıcıya gösterilmesi, sabit tanımlar, eval setinde reddetme sorularının ayrı ölçülmesi. Kalan risk: doğru çalışan ama yanlış soruyu cevaplayan SQL (ör. "son dönem"i farklı yorumlamak). Bu yüzden varsayımlar cevapta ayrı listeleniyor.
 - Tek metrikle önceliklendirme. Sadece duruş dakikasıyla sıralamak, üretime etkisi düşük ama sık duran ekipmanları öne çıkarabilir. Odak skoru bileşenlerini göstermek bunu azaltıyor, çözmüyor; çözüm üretim kaybı verisi.
-- Korelasyonun sebep diye okunması. Rulman artışı ile rulman kullanımı birlikte artıyor; bu, hangisinin sebep olduğunu söylemez. Asistan "neden" sorularına veriyle cevap verdiğinde bunu varsayım olarak işaretlemeli.
+- Korelasyonun sebep diye okunması. Rulman artışı ile rulman kullanımı birlikte artıyor; bu, hangisinin sebep olduğunu söylemez. §4.3'teki gres düşüşü de aynı türden bir eşzamanlılık. Asistan "neden" sorularına veriyle cevap verdiğinde bulguyu olası sebep olarak yazmalı, karşı kanıtı aramalı ve sahada doğrulanacak soruyu söylemeli; bu kural prompt'ta var (`semantik.py`, KURALLAR).
 - Veri kalitesinin zamanla değişmesi. Kodlama alışkanlığı değişirse (§4.3 sonundaki not) trendler yanıltıcı olur. Kod dağılımı izlenmeli.
 - Benimsenmeme. Mühendisler ilk birkaç yanlış cevaptan sonra aracı bırakabilir. Pilot küçük ve geri bildirime açık tutuluyor; düzeltmeler eval setine dönüyor.
 - Veri erişimi ve güvenlik. Üretimde hat/tesis bazlı yetki ve denetim gerekiyor; prompt'a bırakılamaz. Ayrıntısı `docs/URETIME_ALMA.md`'de.
@@ -197,10 +220,11 @@ Bu kararlar tek seferlik bir temizlik değil. Ürün her ay yeni veriyle çalı�
 
 Müşteriye sorulacaklar (ilk 3 gün içindeki soru penceresi için de geçerli):
 
-1. Ocak 2026'da Sıcak Haddehane'de, özellikle Finiş Hadde'de ne değişti? Rulman tedarikçisi veya partisi, gres tipi, yağlama periyodu, montaj ekibi, üretim hızı veya ürün karması.
-2. Rulman ve dişli setinde temin süresi ve minimum stok seviyesi nedir? İkmal kaydı paylaşılabilir mi?
-3. Hat bazında bir dakikalık duruşun üretim karşılığı (ton veya TL) nedir? Hiç değilse hatların göreli önemi.
-4. Planlı bakım oranının %25 civarında olması sahada da böyle mi, yoksa planlı işler CMMS'e eksik mi giriliyor?
+1. Ocak 2026'da Sıcak Haddehane'de, özellikle Finiş Hadde'de ne değişti? Rulman tedarikçisi veya partisi, gres tipi, yağlama periyodu, montaj ekibi, üretim hızı veya ürün karması. Planlı bakımda gres kullanımının 2026-Q1'de yarıya inmesi bilinçli bir program değişikliği mi, kayıt eksikliği mi?
+2. Tavlama ve Vinçler'de 2026 H1'de duruş önceki yarıyıla göre %31 artmış. Sahada biliniyor mu, ayrı bir sebebi var mı?
+3. Rulman ve dişli setinde temin süresi ve minimum stok seviyesi nedir? İkmal kaydı paylaşılabilir mi?
+4. Hat bazında bir dakikalık duruşun üretim karşılığı (ton veya TL) nedir? Hiç değilse hatların göreli önemi.
+5. Planlı bakım oranının %25 civarında olması sahada da böyle mi, yoksa planlı işler CMMS'e eksik mi giriliyor?
 
 Teknik yol haritası:
 
@@ -298,11 +322,26 @@ WHERE is_emri_tipi = 'Arıza' AND tesis = 'Sıcak Haddehane'
 GROUP BY hat ORDER BY hat;
 ```
 
-S7. Finiş Hadde'de ekipman bazında M01 (§4.3)
+S6c. Bütün hatlarda yarıyıllık arıza duruşu ve iki karşılaştırma bazı (§4.1)
+
+```sql
+SELECT tesis, hat,
+  SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN durus_suresi_dk END) AS d_2025_h1,
+  SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk END) AS d_2025_h2,
+  SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk END) AS d_2026_h1
+FROM v_is_emirleri
+WHERE is_emri_tipi = 'Arıza'
+GROUP BY tesis, hat ORDER BY d_2026_h1 - d_2025_h2 DESC;
+```
+
+Kırılım için aynı sorgu `GROUP BY tesis` ile (tesis bazında) ve `WHERE ... AND ariza_kodu = 'M01'` ile (rulman duruşu) koşuldu.
+
+S7. Finiş Hadde'de ekipman bazında M01, yarıyıllık (§4.3)
 
 ```sql
 SELECT ekipman_id, ekipman_adi, kritiklik,
-  SUM(acilis_zamani < '2026-01-01') AS m01_2025,
+  SUM(acilis_zamani < '2025-07-01') AS m01_2025_h1,
+  SUM(acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01') AS m01_2025_h2,
   SUM(acilis_zamani >= '2026-01-01') AS m01_2026_h1
 FROM v_is_emirleri
 WHERE ariza_kodu = 'M01' AND hat = 'Finiş Hadde'
@@ -369,4 +408,39 @@ SELECT
   (SELECT COUNT(*) FROM v_ekipman WHERE tesis = 'Sıcak Haddehane') AS ekipman_sicak,
   (SELECT COUNT(*) FROM v_is_emirleri
     WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IS NULL AND tesis = 'Sıcak Haddehane') AS kodsuz_ariza_sicak;
+```
+
+S13. Planlı bakımda yağlama gresi kullanımı, çeyrek ve tesis bazında (§4.3)
+
+```sql
+SELECT ceyrek, SUM(adet) AS gres_kg,
+  SUM(CASE WHEN tesis = 'Sıcak Haddehane' THEN adet END) AS sicak,
+  SUM(CASE WHEN hat = 'Finiş Hadde' THEN adet END) AS finis,
+  SUM(CASE WHEN tesis <> 'Sıcak Haddehane' THEN adet END) AS diger_tesisler
+FROM v_parca_kullanim
+WHERE malzeme_kodu = 'MLZ-5001' AND is_emri_tipi = 'Planlı Bakım'
+GROUP BY ceyrek ORDER BY ceyrek;
+```
+
+S14. Gres kullanılan planlı bakımların aylık oranı (§4.3)
+
+```sql
+SELECT e.ay, COUNT(*) AS planli_bakim,
+  SUM(EXISTS (SELECT 1 FROM v_parca_kullanim p
+              WHERE p.is_emri_id = e.is_emri_id AND p.malzeme_kodu = 'MLZ-5001')) AS gresli,
+  SUM(CASE WHEN e.tesis = 'Sıcak Haddehane' THEN
+        EXISTS (SELECT 1 FROM v_parca_kullanim p
+                WHERE p.is_emri_id = e.is_emri_id AND p.malzeme_kodu = 'MLZ-5001') END) AS sicak_gresli
+FROM v_is_emirleri e
+WHERE e.is_emri_tipi = 'Planlı Bakım'
+GROUP BY e.ay ORDER BY e.ay;
+```
+
+S15. Finiş Hadde'de planlı bakım işçiliği (§4.3)
+
+```sql
+SELECT ceyrek, ROUND(SUM(iscilik_saat), 1) AS iscilik_saat, COUNT(*) AS is_emri
+FROM v_is_emirleri
+WHERE is_emri_tipi = 'Planlı Bakım' AND hat = 'Finiş Hadde'
+GROUP BY ceyrek ORDER BY ceyrek;
 ```
