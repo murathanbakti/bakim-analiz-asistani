@@ -61,12 +61,18 @@ def sifre_ekrani() -> None:
             '<div class="ba-ust"><div><div class="ba-serit"></div><h1>Bakım Analiz Asistanı</h1>'
             '<div class="ba-alt">Çelik tesisi bakım verisi üzerinde Türkçe soru-cevap · salt okunur demo</div></div></div>'
         )
+        if st.session_state.get("sifre_deneme", 0) >= demo_koruma.SIFRE_OTURUM_DENEME or demo_koruma.sifre_kilitli():
+            st.error("Çok fazla hatalı deneme. Bir süre sonra yeni bir oturumla tekrar deneyin.")
+            return
         with st.form("demo_giris_formu"):
             sifre = st.text_input("Demo şifresi", type="password")
             if st.form_submit_button("Giriş"):
                 if demo_koruma.sifre_dogru(sifre):
                     st.session_state["demo_giris"] = True
                     st.rerun()
+                st.session_state["sifre_deneme"] = st.session_state.get("sifre_deneme", 0) + 1
+                demo_koruma.basarisiz_sifre_kaydet()
+                time.sleep(demo_koruma.sifre_bekleme_sn(st.session_state["sifre_deneme"]))
                 st.error("Şifre hatalı.")
 
 
@@ -114,6 +120,9 @@ def karar_dosyasi_goster() -> None:
         st.error("docs/karar_dosyasi.html bulunamadı.")
         return
     components.html(icerik, height=1100, scrolling=True)
+
+
+SORU_MAX_KARAKTER = 1_000
 
 
 def sohbeti_temizle() -> None:
@@ -249,7 +258,7 @@ def veri_tablosu(kolonlar: list[str], satirlar: list[list[Any]], yukseklik: int 
 def sonuc_tablosu(tablo: dict[str, Any], kayit_id: str) -> None:
     df = gorsel.tablo_df(tablo["kolonlar"], tablo["satirlar"])
     plan = gorsel.grafik_plani(df, olcu=st.session_state.get(f"olcu_{kayit_id}"))
-    st.markdown(f"**{tablo['baslik']}**")
+    st.markdown(f"**{gorsel.model_metni(tablo['baslik'])}**")
     if plan is None:
         veri_tablosu(tablo["kolonlar"], tablo["satirlar"])
         return
@@ -292,7 +301,7 @@ def analiz_adimlari(adimlar: list[dict[str, Any]]) -> None:
                 uzun = adim["sql"].count("\n") > 14
                 st.code(adim["sql"], language="sql", wrap_lines=True, height=320 if uzun else "content")
             if adim.get("hata"):
-                st.warning(f"Sorgu reddedildi / hata: {adim['hata']}", icon=":material/block:")
+                st.warning(f"Sorgu reddedildi / hata: {gorsel.guvenli_md(adim['hata'])}", icon=":material/block:")
             elif adim.get("kolonlar") and adim.get("satirlar"):
                 yukseklik = min(38 + 35 * len(adim["satirlar"]), 260)
                 veri_tablosu(adim["kolonlar"], adim["satirlar"], yukseklik)
@@ -344,7 +353,7 @@ def cevap_goster(mesaj: dict[str, Any]) -> None:
         st.badge(etiket, icon=ikon, color=renk)
         st.html(f'<span class="ba-meta">{html.escape(" · ".join(meta))}</span>')
 
-    st.markdown(gorsel.tanimlayicilari_kodla(sonuc["cevap"]))
+    st.markdown(gorsel.model_metni(sonuc["cevap"]))
 
     if sonuc["durum"] == "hata":
         if "429" in sonuc["cevap"] or "RateLimit" in sonuc["cevap"]:
@@ -358,7 +367,7 @@ def cevap_goster(mesaj: dict[str, Any]) -> None:
             args=(sonuc["soru"],),
         )
 
-    if mesaj.get("teknik_hata"):
+    if mesaj.get("teknik_hata") and not demo_koruma.sifre_gerekli():
         with st.expander("Teknik ayrıntı", icon=":material/bug_report:"):
             st.code(mesaj["teknik_hata"], language="text", wrap_lines=True)
 
@@ -368,7 +377,7 @@ def cevap_goster(mesaj: dict[str, Any]) -> None:
     if sonuc.get("varsayimlar"):
         with st.container(border=True):
             st.markdown(
-                "**Varsayımlar**\n\n" + "\n".join(f"- {gorsel.tanimlayicilari_kodla(v)}" for v in sonuc["varsayimlar"])
+                "**Varsayımlar**\n\n" + "\n".join(f"- {gorsel.model_metni(v)}" for v in sonuc["varsayimlar"])
             )
 
     if sonuc.get("adimlar"):
@@ -426,7 +435,7 @@ def ilerlemeyle_cevapla(soru: str, gecmis: list[dict]) -> tuple[Any, str | None]
                         sorgu_no += 1
                         ek = f"Sorgu {sorgu_no} · "
                     st.markdown(
-                        f"{OLAY_IKONLARI.get(olay.tur, '')} {ek}{olay.metin} "
+                        f"{OLAY_IKONLARI.get(olay.tur, '')} {ek}{gorsel.guvenli_md(olay.metin)} "
                         f":gray[· {olay.zaman - baslangic:.0f} sn]"
                     )
                 gosterilen = len(olaylar)
@@ -439,10 +448,11 @@ def ilerlemeyle_cevapla(soru: str, gecmis: list[dict]) -> tuple[Any, str | None]
 
 def soruyu_isle(soru: str) -> None:
     if not kaynak.demo:
-        red = demo_koruma.soru_reddi(sum(1 for m in mesajlar if m["rol"] == "user"))
+        red = demo_koruma.soru_reddi(st.session_state.get("soru_sayaci", 0))
         if red:
             st.warning(red, icon=":material/hourglass_disabled:")
             return
+        st.session_state["soru_sayaci"] = st.session_state.get("soru_sayaci", 0) + 1
     gecmis = backend.gecmis_olustur(mesajlar)
     mesajlar.append({"rol": "user", "icerik": soru})
     with st.chat_message("user", avatar=":material/engineering:"):
@@ -487,7 +497,7 @@ def son_soruya_kaydir(kayit_id: str) -> None:
     )
 
 
-girdi = st.chat_input("Bakım verisiyle ilgili bir soru sorun…")
+girdi = st.chat_input("Bakım verisiyle ilgili bir soru sorun…", max_chars=SORU_MAX_KARAKTER)
 bekleyen = st.session_state.pop("bekleyen", None)
 soru = (girdi or bekleyen or "").strip()
 

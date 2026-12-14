@@ -81,6 +81,33 @@ def donem_gruplari(df: pd.DataFrame, olculer: list[str]) -> dict[str, list[str]]
 TANIMLAYICI = re.compile(r"(?<![\w`])([A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+)(?![\w`])")
 
 
+MD_GORSEL = re.compile(r"!\[[^\]]*\]\s*(?:\([^)]*\)|\[[^\]]*\])")
+MD_BAGLANTI = re.compile(r"\[([^\]]*)\]\s*\([^)]*\)")
+MD_REFERANS_TANIMI = re.compile(r"^[ \t]{0,3}\[[^\]]+\]:[ \t]*\S.*$", re.MULTILINE)
+MD_OTOMATIK_BAGLANTI = re.compile(r"<((?:https?|ftp|mailto|data|javascript):[^>\s]*)>", re.IGNORECASE)
+CIPLAK_ADRES = re.compile(r"(?<![\w`/])((?:https?|ftp)://[^\s`<>()]+|www\.[^\s`<>()]+)", re.IGNORECASE)
+
+
+def guvenli_md(metin: str) -> str:
+    """Model metnindeki görselleri kaldırır, bağlantıları düz metne, adresleri koda çevirir.
+
+    Markdown görseli tarayıcıya dış adrese istek attırır; nota gömülü bir talimat bu yolla veri sızdırabilir.
+    """
+    metin = MD_GORSEL.sub("[görsel kaldırıldı]", metin or "")
+    metin = MD_BAGLANTI.sub(r"\1", metin)
+    metin = MD_REFERANS_TANIMI.sub("", metin)
+    metin = MD_OTOMATIK_BAGLANTI.sub(r"\1", metin)
+    parcalar = metin.split("`")
+    for i in range(0, len(parcalar), 2):
+        parcalar[i] = CIPLAK_ADRES.sub(r"`\1`", parcalar[i])
+    return "`".join(parcalar)
+
+
+def model_metni(metin: str) -> str:
+    """Modelden gelen metni ekranda göstermeye hazırlar: önce `guvenli_md`, sonra tanımlayıcıları kodla."""
+    return tanimlayicilari_kodla(guvenli_md(metin))
+
+
 def tanimlayicilari_kodla(metin: str) -> str:
     """Ters tırnak dışındaki `durus_suresi_dk` gibi adları satır içi koda çevirir (markdown italiğini önler)."""
     parcalar = metin.split("`")

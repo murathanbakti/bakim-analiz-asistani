@@ -26,10 +26,47 @@ def test_gunluk_kota_dolunca_durur_ve_ertesi_gun_sifirlanir(tmp_path):
     assert demo_koruma.bugun_kullanilan(dosya, date(2026, 12, 16)) == 1
 
 
-def test_bozuk_kota_dosyasi_sifirdan_baslar(tmp_path):
+def test_bozuk_kota_dosyasi_o_gun_kotayi_kapatir(tmp_path):
     dosya = tmp_path / "kota.json"
     dosya.write_text("bozuk", encoding="utf-8")
-    assert demo_koruma.kota_kullan(dosya, date(2026, 12, 15), limit=1)
+    gun = date(2026, 12, 15)
+    assert not demo_koruma.kota_kullan(dosya, gun, limit=3)
+    assert not demo_koruma.kota_kullan(dosya, gun, limit=3)
+    assert demo_koruma.kota_kullan(dosya, date(2026, 12, 16), limit=3)
+
+
+def test_bozuk_kota_dosyasi_limitsizde_engellemez(tmp_path):
+    dosya = tmp_path / "kota.json"
+    dosya.write_text("bozuk", encoding="utf-8")
+    assert demo_koruma.kota_kullan(dosya, date(2026, 12, 15), limit=0)
+
+
+def test_kota_yazimi_sembolik_baglanti_hedefini_degistirmez(tmp_path):
+    hedef = tmp_path / "baska_dosya.txt"
+    hedef.write_text("dokunulmamali", encoding="utf-8")
+    dosya = tmp_path / "kota.json"
+    dosya.symlink_to(hedef)
+    demo_koruma.kota_kullan(dosya, date(2026, 12, 15), limit=5)
+    assert hedef.read_text(encoding="utf-8") == "dokunulmamali"
+    assert not dosya.is_symlink()
+
+
+def test_kota_dosyasi_uygulama_dizininde():
+    assert demo_koruma.KOTA_DOSYASI.is_relative_to(demo_koruma.config.ROOT)
+
+
+def test_sifre_bekleme_artar_ve_sinirlidir():
+    assert [demo_koruma.sifre_bekleme_sn(n) for n in range(1, 7)] == [1, 2, 4, 8, 8, 8]
+
+
+def test_surec_geneli_sifre_kilidi(monkeypatch):
+    monkeypatch.setattr(demo_koruma, "_basarisiz_denemeler", demo_koruma.deque())
+    for i in range(demo_koruma.SIFRE_GENEL_DAKIKA_SINIRI - 1):
+        demo_koruma.basarisiz_sifre_kaydet(100.0 + i)
+    assert not demo_koruma.sifre_kilitli(130.0)
+    demo_koruma.basarisiz_sifre_kaydet(130.0)
+    assert demo_koruma.sifre_kilitli(131.0)
+    assert not demo_koruma.sifre_kilitli(200.0)
 
 
 def test_oturum_limiti(monkeypatch, tmp_path):
