@@ -127,3 +127,25 @@ def test_parti_analiz_kopyasina_eklenince_view_karantinayi_disler(parti_klasoru,
     assert not parca_karantina & gorunen_parca
     assert conn.execute("SELECT ekip FROM is_emirleri WHERE ekip = 'MEKANIK BAKIM' AND is_emri_id > 'IE-005000'").fetchone()
     conn.close()
+
+
+def test_uretilmis_kolonlu_parti_sqlite_reddedilir(tmp_path):
+    from bakim.veri_kalitesi.calisma_alani import GuvenilmeyenParti, parti_oku
+
+    yol = tmp_path / "parti.sqlite"
+    conn = sqlite3.connect(yol)
+    conn.execute("CREATE TABLE is_emirleri (is_emri_id TEXT, agir TEXT GENERATED ALWAYS AS (upper(is_emri_id)) VIRTUAL)")
+    conn.execute("INSERT INTO is_emirleri (is_emri_id) VALUES ('IE-1')")
+    conn.commit()
+    conn.close()
+    with pytest.raises(GuvenilmeyenParti, match="üretilmiş kolon"):
+        parti_oku(yol)
+
+
+def test_bozuk_parti_sqlite_reddedilir(tmp_path):
+    from bakim.veri_kalitesi.calisma_alani import parti_oku
+
+    yol = tmp_path / "parti.sqlite"
+    yol.write_bytes(b"SQLite format 3\x00" + b"\x00" * 200)
+    with pytest.raises((sqlite3.DatabaseError, ValueError)):
+        parti_oku(yol)

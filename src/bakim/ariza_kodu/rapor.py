@@ -183,6 +183,17 @@ def sonuc_markdown(d: Degerlendirme, tahmin: pd.DataFrame) -> str:
     return "\n".join(parcalar)
 
 
+FORMUL_BASLANGICLARI = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_guvenli(df: pd.DataFrame) -> pd.DataFrame:
+    """Metin hücrelerini Excel'de formül olarak çalışmayacak hale getirir (başına ' ekler); sayılara dokunmaz."""
+    df = df.copy()
+    for kolon in df.select_dtypes(include=["object", "str"]):
+        df[kolon] = df[kolon].map(lambda v: "'" + v if isinstance(v, str) and v.startswith(FORMUL_BASLANGICLARI) else v)
+    return df
+
+
 def yaz(d: Degerlendirme, tahmin: pd.DataFrame, cikti: Path) -> dict[str, Path]:
     cikti.mkdir(parents=True, exist_ok=True)
     yollar = {
@@ -193,10 +204,10 @@ def yaz(d: Degerlendirme, tahmin: pd.DataFrame, cikti: Path) -> dict[str, Path]:
         "ozet": cikti / "ariza_kodu_degerlendirme.json",
         "md": cikti / "ariza_kodu_sonuclar.md",
     }
-    tahmin[CSV_KOLONLARI].to_csv(yollar["tahmin"], index=False)
-    tahmin.drop(columns=["cogunluk"]).to_csv(yollar["detay"], index=False)
-    d.alt.to_csv(yollar["eval"], index=False)
-    d.tum.to_csv(yollar["oof"], index=False)
+    csv_guvenli(tahmin[CSV_KOLONLARI]).to_csv(yollar["tahmin"], index=False)
+    csv_guvenli(tahmin.drop(columns=["cogunluk"])).to_csv(yollar["detay"], index=False)
+    csv_guvenli(d.alt).to_csv(yollar["eval"], index=False)
+    csv_guvenli(d.tum).to_csv(yollar["oof"], index=False)
     json_metni = json.dumps(degerlendirme_json(d), ensure_ascii=False, indent=2, default=str)
     yollar["ozet"].write_text(json_metni, encoding="utf-8")
     yollar["md"].write_text(sonuc_markdown(d, tahmin), encoding="utf-8")

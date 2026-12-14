@@ -14,6 +14,8 @@ import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
+from bakim.db import salt_okunur_uri, sertlestir
+
 SEMA = {
     "is_emirleri": [
         ("is_emri_id", "TEXT"),
@@ -101,7 +103,7 @@ def _baglan(referans_db: Path, tahmin_csv: Path | None) -> sqlite3.Connection:
     if not yol.exists():
         raise FileNotFoundError(yol)
     conn = sqlite3.connect(":memory:", uri=True)
-    conn.execute("ATTACH DATABASE ? AS kaynak", (f"file:{yol.resolve()}?mode=ro",))
+    conn.execute("ATTACH DATABASE ? AS kaynak", (salt_okunur_uri(yol),))
     _referanslari_kopyala(conn)
     _tahminleri_yukle(conn, tahmin_csv)
     _tablolari_olustur(conn)
@@ -130,6 +132,32 @@ def _bos_ise_none(deger):
     return deger
 
 
+class GuvenilmeyenParti(ValueError):
+    """Parti SQLite dosyası güvenlik kontrollerinden geçemedi."""
+
+
+AZAMI_PARTI_BAYT = 200 * 1024 * 1024
+
+
+def _parti_sqlite_ac(yol: Path) -> sqlite3.Connection:
+    """Dışarıdan gelen parti SQLite dosyasını sertleştirilmiş, salt okunur bağlantıyla açar."""
+    if yol.stat().st_size > AZAMI_PARTI_BAYT:
+        raise GuvenilmeyenParti(f"{yol.name} {AZAMI_PARTI_BAYT // (1024 * 1024)} MB sınırını aşıyor.")
+    conn = sertlestir(sqlite3.connect(salt_okunur_uri(yol), uri=True))
+    conn.row_factory = sqlite3.Row
+    try:
+        if conn.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+            raise GuvenilmeyenParti(f"{yol.name} bütünlük kontrolünden geçmedi.")
+        for tablo in SEMA:
+            for kolon in conn.execute("SELECT name, hidden FROM pragma_table_xinfo(?)", (tablo,)):
+                if kolon["hidden"] in (2, 3):
+                    raise GuvenilmeyenParti(f"{yol.name}: {tablo}.{kolon['name']} üretilmiş kolon; kabul edilmez.")
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
 def parti_oku(parti_yolu: Path) -> dict[str, list[dict]]:
     """Partiyi okur: `is_emirleri.csv` / `parca_kullanim.csv` içeren klasör ya da aynı tabloları içeren SQLite."""
     yol = Path(parti_yolu)
@@ -143,8 +171,7 @@ def parti_oku(parti_yolu: Path) -> dict[str, list[dict]]:
                         {k: _bos_ise_none(r.get(k)) for k in kolonlar(tablo)} for r in csv.DictReader(f)
                     ]
         return sonuc
-    conn = sqlite3.connect(f"file:{yol.resolve()}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
+    conn = _parti_sqlite_ac(yol)
     try:
         mevcut = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         for tablo in SEMA:

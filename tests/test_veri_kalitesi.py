@@ -449,3 +449,11 @@ class TestMevcutVeri:
         view = {r[0] for r in conn.execute("SELECT mukerrer_is_emri_id FROM v_mukerrer_is_emirleri")}
         conn.close()
         assert {k.kayit_id for k in sonuc.dislanan()} == view
+
+
+def test_gecmise_mutlak_yol_yazilmaz():
+    from bakim.veri_kalitesi.gecmis import goreli_kaynak
+
+    assert goreli_kaynak(str(config.ROOT / "data" / "processed" / "x.tmp")) == "data/processed/x.tmp"
+    assert goreli_kaynak("/home/kullanici/gizli/parti") == "parti"
+    assert goreli_kaynak("data/incoming/2026-07") == "data/incoming/2026-07"

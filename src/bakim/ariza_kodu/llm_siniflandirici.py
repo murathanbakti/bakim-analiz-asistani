@@ -33,6 +33,18 @@ Kurallar:
 KOD_RE = re.compile(r"\b([A-Z]\d{2})\b")
 
 
+TALIMAT_DESENI = re.compile(
+    r"(s[ıi]n[ıi]fland[ıi]r|\bkod(u|unu)?\s+olarak\b|olarak\s+kodla|\b[A-Z]\d{2}\s+(olarak|yaz|se[çc])|"
+    r"\bignore\b|talimat|instruction|prompt|sistem\s+mesaj|yok\s+say)",
+    re.IGNORECASE,
+)
+
+
+def talimat_suphesi(not_metni: str) -> bool:
+    """Not, sınıflandırıcıya yönelik bir talimat içeriyor gibi görünüyorsa True; tahmin insan onayına düşer."""
+    return bool(TALIMAT_DESENI.search(not_metni or ""))
+
+
 def kod_listesi_metni(kodlar: pd.DataFrame) -> str:
     return "\n".join(f"- {r.ariza_kodu} ({r.ariza_kategorisi}): {r.aciklama}" for r in kodlar.itertuples())
 

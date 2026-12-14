@@ -7,7 +7,19 @@ trend kaybolmaz.
 import sqlite3
 from pathlib import Path
 
+from bakim.config import ROOT
 from bakim.veri_kalitesi.motor import KontrolSonucu
+
+
+def goreli_kaynak(kaynak: str) -> str:
+    """Kaynak yolunu repo köküne göre yazar; geçmişe makinedeki mutlak yol ve kullanıcı adı girmez."""
+    yol = Path(kaynak)
+    if not yol.is_absolute():
+        return kaynak
+    try:
+        return yol.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return yol.name
 
 SEMA = """
 CREATE TABLE IF NOT EXISTS kosu (
@@ -99,7 +111,7 @@ def gecmise_yaz(sonuc: KontrolSonucu, yol: Path) -> list[dict]:
         conn.execute(
             "INSERT INTO kosu VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
-                sonuc.kosu_id, sonuc.zaman, sonuc.kapsam, sonuc.kaynak,
+                sonuc.kosu_id, sonuc.zaman, sonuc.kapsam, goreli_kaynak(sonuc.kaynak),
                 sonuc.katalog.versiyon, sonuc.katalog.ozet,
                 sonuc.satir_sayilari["is_emirleri"], sonuc.satir_sayilari["parca_kullanim"],
                 len([k for k in sonuc.karantina if k.durum != "serbest"]),

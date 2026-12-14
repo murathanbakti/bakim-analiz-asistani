@@ -25,7 +25,7 @@ from bakim.ariza_kodu.klasik import (
     ekip_uyumlu,
     tfidf_modeli,
 )
-from bakim.ariza_kodu.llm_siniflandirici import LLMSiniflandirici, oyla
+from bakim.ariza_kodu.llm_siniflandirici import LLMSiniflandirici, oyla, talimat_suphesi
 from bakim.ariza_kodu.metrikler import esik_sec, esik_tablosu, guven_skoru, ozet
 
 KLASIK_YONTEMLER = ["cogunluk", "tfidf_lr", "tfidf_lr_ekip"]
@@ -319,5 +319,8 @@ def tahmin_et(
 
     df["ekip_uyumlu"] = [ekip_uyumlu(k, e, harita) for k, e in zip(df["tahmin_edilen_kod"], df["ekip"])]
     df["bilinen_ifade_uyumlu"] = [b is None or b == k for b, k in zip(df["bilinen_ifade_kodu"], df["tahmin_edilen_kod"])]
-    df["insan_onayi"] = (df["guven_skoru"] < df["esik"]) | ~df["ekip_uyumlu"] | ~df["bilinen_ifade_uyumlu"]
+    df["talimat_suphesi"] = [talimat_suphesi(n) for n in df["aciklama"]]
+    df["insan_onayi"] = (
+        (df["guven_skoru"] < df["esik"]) | ~df["ekip_uyumlu"] | ~df["bilinen_ifade_uyumlu"] | df["talimat_suphesi"]
+    )
     return df

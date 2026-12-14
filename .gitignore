@@ -8,3 +8,8 @@ data/processed/
 .venv.nosync/
 .claude/
 .streamlit/secrets.toml
+.git-rewrite/
+outputs/geri_bildirim.jsonl
+outputs/demo_kota.json
+outputs/demo_kota.json.lock
+outputs/.kota-*
