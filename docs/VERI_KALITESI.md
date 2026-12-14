@@ -210,7 +210,7 @@ Partiyi eklenmiş bir analiz kopyası üretir; karantinadakiler view'larda gör�
 uv run pytest tests/test_veri_kalitesi.py tests/test_veri_kalitesi_parti.py
 ```
 
-Örnek partide beklenen sonuç: 254 iş emrinden 12'si ve 2 parça satırı karantinada (3 mükerrer, 1 numara çakışması, 2 bilinmeyen ekipman, 2 negatif duruş, ters zaman, ileri tarih, bozuk tarih biçimi, tanımsız durum), 4 ekip yazımı otomatik düzeltildi, 3 kodu boş arıza onay kuyruğunda, 2 ters zaman ve 1 duruş aşımı işaretli. Alarmlar: mükerrer eşiği, ekip yazımı ve kodu boş arıza trendi, yeni hata türleri.
+Örnek partide beklenen sonuç: 254 iş emrinden 12'si ve 2 parça satırı karantinada (3 mükerrer, 1 numara çakışması, 2 bilinmeyen ekipman, 2 negatif duruş, ters zaman, ileri tarih, bozuk tarih biçimi, tanımsız durum), 4 ekip yazımı otomatik düzeltildi, 3 kodu boş arıza onay kuyruğunda, 2 ters zaman ve 1 duruş aşımı işaretli. Alarm: mükerrer oranı %1,18, eşik %0,50. Alarmlar geçmişle karşılaştırılarak hesaplandığı için `--gecmise-yazma` ile yapılan deneme koşusunda alarm hesaplanmaz ve 0 görünür. Trend ve yeni hata türü alarmları, geçmişte aynı kapsamda yeterli koşu biriktikçe devreye girer.
 
 ## 12. Neden hazır bir araç değil
 

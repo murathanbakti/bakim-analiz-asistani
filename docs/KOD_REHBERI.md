@@ -102,7 +102,7 @@ sequenceDiagram
 
 ### 3.3 Güvenlik: `guard.py`
 
-Modelin yazdığı SQL'e güvenmiyoruz. Üç katman:
+Modelin yazdığı SQL'e güvenmiyoruz. Dört katman var; ilk üçü `guard.py`'de, dördüncüsü bağlantıda:
 
 1. **`_denetle`, sqlglot ile AST kontrolü:**
    - Tek ifade olmalı (`SELECT 1; DELETE ...` reddedilir).
@@ -114,8 +114,9 @@ Modelin yazdığı SQL'e güvenmiyoruz. Üç katman:
    - `LIMIT` yoksa sorgu `SELECT * FROM (...) LIMIT 500` ile sarılır.
 2. **`_yetkilendir`, SQLite authorizer:** motor her işlemden önce bu fonksiyona sorar. Yalnızca okuma ve fonksiyon çağrısına izin verilir. Okumada yalnızca izinli nesneler ve view'ların kendi içindeki okumalar geçer; `main` dışındaki veritabanları reddedilir. AST katmanında bir açık olsa bile bu katman yakalar.
 3. **`calistir`:** progress handler ile 10 saniyelik zaman aşımı ve satır sınırı.
+4. **Salt okunur bağlantı (`db.py`):** veritabanı `mode=ro` ile açılıyor ve `PRAGMA query_only` açık. Üstteki üç katman bir şekilde aşılsa bile SQLite yazmayı reddeder.
 
-Neden iki katman birden? sqlglot bir ayrıştırıcı; SQLite'ın her sözdizimini bilmeyebilir ya da yeni bir kalıbı yanlış yorumlayabilir. Authorizer ise motorun kendisi; neyin gerçekten çalışacağını bilir. Biri modelin anlayacağı açıklayıcı hata mesajı verir, diğeri son savunma hattıdır.
+Neden hem AST hem authorizer? sqlglot bir ayrıştırıcı; SQLite'ın her sözdizimini bilmeyebilir ya da yeni bir kalıbı yanlış yorumlayabilir. Authorizer ise motorun kendisi; neyin gerçekten çalışacağını bilir. Biri modelin anlayacağı açıklayıcı hata mesajı verir, diğeri son savunma hattıdır.
 
 Testler `tests/test_guard.py` içinde: yazma, çoklu ifade, ATTACH, PRAGMA, ham tablo, yorum içine gizlenmiş ifade, CTE içinde yazma.
 
@@ -291,7 +292,7 @@ Bkz. §4. Bu boyutta düz bir döngü daha okunur ve daha kolay test edilir.
 | Stok | Dişli seti stok 2, son 6 ayda 133 kullanım; 6312 rulman stok 10, 361 kullanım |
 | Arıza kodu | 3.324 etiketli, 1.403 not, 51 çekirdek ifade; few-shot macro-F1 1,000; eşik 0,6 |
 | Eval | 25 soru × 3: 74/75; SQL hatası 14 → 0, ortalama süre 35 → 22 sn, medyan token 38 bin → 32 bin |
-| Testler | 293 otomatik test; 42 saldırı × 2 katman + 13 doğrudan authorizer |
+| Testler | 301 otomatik test; 42 saldırı × 2 katman + 13 doğrudan authorizer |
 | Veri kalitesi | 29 kural; Temmuz partisi: 254 iş emri, 12 karantina, 4 otomatik düzeltme, 3 onay kuyruğu |
 
 ## 7. Canlı demo senaryosu
