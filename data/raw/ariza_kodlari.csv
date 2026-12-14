@@ -1,0 +1,13 @@
+ariza_kodu,ariza_kategorisi,aciklama
+M01,Mekanik,Rulman hasarı
+M02,Mekanik,Kaplin / kama arızası
+M03,Mekanik,Aşırı titreşim
+M04,Mekanik,Sızdırmazlık / keçe kaçağı
+M05,Mekanik,Dişli aşınması
+E01,Elektrik,Motor sargı arızası
+E02,Elektrik,Sürücü (drive) arızası
+E03,Elektrik,Kablo / bağlantı hatası
+H01,Hidrolik,Hidrolik kaçak
+H02,Hidrolik,Basınç düşümü
+O01,Otomasyon,Sensör arızası
+O02,Otomasyon,PLC / haberleşme hatası

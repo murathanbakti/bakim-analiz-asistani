@@ -1,0 +1,18 @@
+malzeme_kodu,malzeme_adi,birim_fiyat_tl,stok_adedi
+MLZ-1001,Rulman 6312-2RS,4200,10
+MLZ-1002,Rulman 22320 E,18500,22
+MLZ-1003,Kaplin elastik eleman,2600,35
+MLZ-1004,Mekanik salmastra,9800,43
+MLZ-1005,Keçe seti,1100,52
+MLZ-1006,Dişli seti,64000,2
+MLZ-2001,Motor sargı onarım kiti,37000,11
+MLZ-2002,Sürücü kartı,52000,16
+MLZ-2003,Güç kablosu (m),450,18
+MLZ-3001,Hidrolik hortum,3300,59
+MLZ-3002,Hidrolik pompa contası,2100,46
+MLZ-3003,Hidrolik yağ (lt),160,19
+MLZ-4001,Endüktif sensör,3900,58
+MLZ-4002,Profinet modülü,15500,29
+MLZ-5001,Yağlama gresi (kg),520,30
+MLZ-5002,Filtre elemanı,1800,26
+MLZ-5003,V-kayış,950,8

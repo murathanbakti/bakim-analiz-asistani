@@ -1,0 +1,127 @@
+ekipman_id,ekipman_adi,tesis,hat,ekipman_tipi,kritiklik,devreye_alma_tarihi
+EKP-0001,EAF Fan 1,Çelikhane,EAF,Fan,B,2018-10-10
+EKP-0002,EAF Motor 2,Çelikhane,EAF,Motor,C,2006-07-13
+EKP-0003,EAF Motor 3,Çelikhane,EAF,Motor,A,2017-05-30
+EKP-0004,EAF Fan 4,Çelikhane,EAF,Fan,C,2018-02-04
+EKP-0005,EAF Redüktör 5,Çelikhane,EAF,Redüktör,C,2018-07-19
+EKP-0006,EAF Pompa 6,Çelikhane,EAF,Pompa,A,2019-12-12
+EKP-0007,EAF Pompa 7,Çelikhane,EAF,Pompa,B,2013-01-06
+EKP-0008,EAF Pompa 8,Çelikhane,EAF,Pompa,C,2018-11-29
+EKP-0009,Pota Ocağı Fan 1,Çelikhane,Pota Ocağı,Fan,C,2014-09-16
+EKP-0010,Pota Ocağı Motor 2,Çelikhane,Pota Ocağı,Motor,A,2012-11-22
+EKP-0011,Pota Ocağı Fan 3,Çelikhane,Pota Ocağı,Fan,B,2020-10-20
+EKP-0012,Pota Ocağı Fan 4,Çelikhane,Pota Ocağı,Fan,C,2006-02-19
+EKP-0013,Pota Ocağı Hidrolik Ünite 5,Çelikhane,Pota Ocağı,Hidrolik Ünite,B,2007-12-10
+EKP-0014,Pota Ocağı Motor 6,Çelikhane,Pota Ocağı,Motor,B,2018-06-29
+EKP-0015,Pota Ocağı Hidrolik Ünite 7,Çelikhane,Pota Ocağı,Hidrolik Ünite,C,2012-12-06
+EKP-0016,Pota Ocağı Rulo 8,Çelikhane,Pota Ocağı,Rulo,C,2020-11-23
+EKP-0017,Pota Ocağı Motor 9,Çelikhane,Pota Ocağı,Motor,A,2011-06-24
+EKP-0018,Pota Ocağı Motor 10,Çelikhane,Pota Ocağı,Motor,A,2013-04-22
+EKP-0019,Pota Ocağı Motor 11,Çelikhane,Pota Ocağı,Motor,A,2018-03-25
+EKP-0020,Sürekli Döküm Pompa 1,Çelikhane,Sürekli Döküm,Pompa,C,2011-07-12
+EKP-0021,Sürekli Döküm Pompa 2,Çelikhane,Sürekli Döküm,Pompa,B,2022-03-21
+EKP-0022,Sürekli Döküm Hidrolik Ünite 3,Çelikhane,Sürekli Döküm,Hidrolik Ünite,B,2006-05-12
+EKP-0023,Sürekli Döküm Hidrolik Ünite 4,Çelikhane,Sürekli Döküm,Hidrolik Ünite,A,2013-05-11
+EKP-0024,Sürekli Döküm Motor 5,Çelikhane,Sürekli Döküm,Motor,A,2017-03-21
+EKP-0025,Sürekli Döküm Hidrolik Ünite 6,Çelikhane,Sürekli Döküm,Hidrolik Ünite,A,2013-06-20
+EKP-0026,Sürekli Döküm Pompa 7,Çelikhane,Sürekli Döküm,Pompa,B,2021-09-25
+EKP-0027,Sürekli Döküm Fan 8,Çelikhane,Sürekli Döküm,Fan,C,2012-10-12
+EKP-0028,Sürekli Döküm Fan 9,Çelikhane,Sürekli Döküm,Fan,C,2006-09-24
+EKP-0029,Sürekli Döküm Fan 10,Çelikhane,Sürekli Döküm,Fan,C,2010-07-24
+EKP-0030,Sürekli Döküm Hidrolik Ünite 11,Çelikhane,Sürekli Döküm,Hidrolik Ünite,C,2019-12-24
+EKP-0031,Tav Fırını Rulo 1,Sıcak Haddehane,Tav Fırını,Rulo,B,2009-04-07
+EKP-0032,Tav Fırını Pompa 2,Sıcak Haddehane,Tav Fırını,Pompa,A,2017-02-23
+EKP-0033,Tav Fırını Rulo 3,Sıcak Haddehane,Tav Fırını,Rulo,A,2019-04-29
+EKP-0034,Tav Fırını Hidrolik Ünite 4,Sıcak Haddehane,Tav Fırını,Hidrolik Ünite,C,2005-02-17
+EKP-0035,Tav Fırını Redüktör 5,Sıcak Haddehane,Tav Fırını,Redüktör,B,2013-05-24
+EKP-0036,Tav Fırını Valf 6,Sıcak Haddehane,Tav Fırını,Valf,C,2017-07-20
+EKP-0037,Tav Fırını Valf 7,Sıcak Haddehane,Tav Fırını,Valf,B,2013-12-31
+EKP-0038,Tav Fırını Motor 8,Sıcak Haddehane,Tav Fırını,Motor,A,2015-02-14
+EKP-0039,Tav Fırını Valf 9,Sıcak Haddehane,Tav Fırını,Valf,A,2012-10-28
+EKP-0040,Kaba Hadde Valf 1,Sıcak Haddehane,Kaba Hadde,Valf,B,2020-03-21
+EKP-0041,Kaba Hadde Pompa 2,Sıcak Haddehane,Kaba Hadde,Pompa,C,2015-01-23
+EKP-0042,Kaba Hadde Fan 3,Sıcak Haddehane,Kaba Hadde,Fan,B,2015-01-23
+EKP-0043,Kaba Hadde Rulo 4,Sıcak Haddehane,Kaba Hadde,Rulo,B,2014-11-08
+EKP-0044,Kaba Hadde Redüktör 5,Sıcak Haddehane,Kaba Hadde,Redüktör,B,2015-09-24
+EKP-0045,Kaba Hadde Redüktör 6,Sıcak Haddehane,Kaba Hadde,Redüktör,B,2005-07-20
+EKP-0046,Kaba Hadde Pompa 7,Sıcak Haddehane,Kaba Hadde,Pompa,A,2009-12-03
+EKP-0047,Kaba Hadde Pompa 8,Sıcak Haddehane,Kaba Hadde,Pompa,C,2012-04-09
+EKP-0048,Kaba Hadde Valf 9,Sıcak Haddehane,Kaba Hadde,Valf,A,2019-08-16
+EKP-0049,Kaba Hadde Redüktör 10,Sıcak Haddehane,Kaba Hadde,Redüktör,B,2006-01-14
+EKP-0050,Kaba Hadde Motor 11,Sıcak Haddehane,Kaba Hadde,Motor,B,2012-09-24
+EKP-0051,Finiş Hadde Motor 1,Sıcak Haddehane,Finiş Hadde,Motor,B,2013-12-27
+EKP-0052,Finiş Hadde Rulo 2,Sıcak Haddehane,Finiş Hadde,Rulo,B,2018-12-14
+EKP-0053,Finiş Hadde Motor 3,Sıcak Haddehane,Finiş Hadde,Motor,B,2012-06-09
+EKP-0054,Finiş Hadde Redüktör 4,Sıcak Haddehane,Finiş Hadde,Redüktör,A,2019-06-28
+EKP-0055,Finiş Hadde Valf 5,Sıcak Haddehane,Finiş Hadde,Valf,A,2006-11-21
+EKP-0056,Finiş Hadde Redüktör 6,Sıcak Haddehane,Finiş Hadde,Redüktör,C,2006-08-09
+EKP-0057,Finiş Hadde Hidrolik Ünite 7,Sıcak Haddehane,Finiş Hadde,Hidrolik Ünite,B,2017-10-05
+EKP-0058,Finiş Hadde Redüktör 8,Sıcak Haddehane,Finiş Hadde,Redüktör,B,2007-11-15
+EKP-0059,Finiş Hadde Valf 9,Sıcak Haddehane,Finiş Hadde,Valf,A,2013-11-07
+EKP-0060,Finiş Hadde Motor 10,Sıcak Haddehane,Finiş Hadde,Motor,B,2017-05-24
+EKP-0061,Finiş Hadde Fan 11,Sıcak Haddehane,Finiş Hadde,Fan,B,2009-04-01
+EKP-0062,Sarıcı Rulo 1,Sıcak Haddehane,Sarıcı,Rulo,B,2015-10-22
+EKP-0063,Sarıcı Hidrolik Ünite 2,Sıcak Haddehane,Sarıcı,Hidrolik Ünite,A,2011-06-10
+EKP-0064,Sarıcı Motor 3,Sıcak Haddehane,Sarıcı,Motor,A,2011-01-13
+EKP-0065,Sarıcı Rulo 4,Sıcak Haddehane,Sarıcı,Rulo,C,2022-02-13
+EKP-0066,Sarıcı Motor 5,Sıcak Haddehane,Sarıcı,Motor,B,2013-02-21
+EKP-0067,Sarıcı Hidrolik Ünite 6,Sıcak Haddehane,Sarıcı,Hidrolik Ünite,C,2009-09-25
+EKP-0068,Sarıcı Redüktör 7,Sıcak Haddehane,Sarıcı,Redüktör,C,2009-08-25
+EKP-0069,Sarıcı Valf 8,Sıcak Haddehane,Sarıcı,Valf,B,2017-10-04
+EKP-0070,Sarıcı Fan 9,Sıcak Haddehane,Sarıcı,Fan,B,2006-05-31
+EKP-0071,Asitleme Hidrolik Ünite 1,Soğuk Haddehane,Asitleme,Hidrolik Ünite,C,2007-04-10
+EKP-0072,Asitleme Valf 2,Soğuk Haddehane,Asitleme,Valf,A,2013-02-10
+EKP-0073,Asitleme Redüktör 3,Soğuk Haddehane,Asitleme,Redüktör,B,2019-05-24
+EKP-0074,Asitleme Hidrolik Ünite 4,Soğuk Haddehane,Asitleme,Hidrolik Ünite,A,2015-04-23
+EKP-0075,Asitleme Pompa 5,Soğuk Haddehane,Asitleme,Pompa,C,2005-05-07
+EKP-0076,Asitleme Fan 6,Soğuk Haddehane,Asitleme,Fan,C,2018-07-02
+EKP-0077,Asitleme Motor 7,Soğuk Haddehane,Asitleme,Motor,B,2010-06-30
+EKP-0078,Asitleme Motor 8,Soğuk Haddehane,Asitleme,Motor,B,2016-03-01
+EKP-0079,Tandem Hadde Fan 1,Soğuk Haddehane,Tandem Hadde,Fan,A,2016-07-26
+EKP-0080,Tandem Hadde Pompa 2,Soğuk Haddehane,Tandem Hadde,Pompa,B,2019-01-02
+EKP-0081,Tandem Hadde Valf 3,Soğuk Haddehane,Tandem Hadde,Valf,B,2005-09-28
+EKP-0082,Tandem Hadde Redüktör 4,Soğuk Haddehane,Tandem Hadde,Redüktör,B,2016-10-03
+EKP-0083,Tandem Hadde Motor 5,Soğuk Haddehane,Tandem Hadde,Motor,A,2007-07-29
+EKP-0084,Tandem Hadde Valf 6,Soğuk Haddehane,Tandem Hadde,Valf,B,2019-02-14
+EKP-0085,Tandem Hadde Pompa 7,Soğuk Haddehane,Tandem Hadde,Pompa,C,2008-01-14
+EKP-0086,Tandem Hadde Valf 8,Soğuk Haddehane,Tandem Hadde,Valf,B,2012-12-15
+EKP-0087,Tavlama Motor 1,Soğuk Haddehane,Tavlama,Motor,B,2010-03-31
+EKP-0088,Tavlama Rulo 2,Soğuk Haddehane,Tavlama,Rulo,C,2005-05-29
+EKP-0089,Tavlama Redüktör 3,Soğuk Haddehane,Tavlama,Redüktör,B,2013-04-25
+EKP-0090,Tavlama Rulo 4,Soğuk Haddehane,Tavlama,Rulo,A,2018-12-06
+EKP-0091,Tavlama Fan 5,Soğuk Haddehane,Tavlama,Fan,B,2016-12-11
+EKP-0092,Tavlama Valf 6,Soğuk Haddehane,Tavlama,Valf,C,2013-09-25
+EKP-0093,Tavlama Redüktör 7,Soğuk Haddehane,Tavlama,Redüktör,B,2014-08-26
+EKP-0094,Tavlama Pompa 8,Soğuk Haddehane,Tavlama,Pompa,B,2013-06-05
+EKP-0095,Tavlama Redüktör 9,Soğuk Haddehane,Tavlama,Redüktör,B,2014-09-13
+EKP-0096,Su Arıtma Valf 1,Yardımcı Tesisler,Su Arıtma,Valf,B,2010-01-24
+EKP-0097,Su Arıtma Pompa 2,Yardımcı Tesisler,Su Arıtma,Pompa,C,2005-05-21
+EKP-0098,Su Arıtma Motor 3,Yardımcı Tesisler,Su Arıtma,Motor,C,2014-08-30
+EKP-0099,Su Arıtma Valf 4,Yardımcı Tesisler,Su Arıtma,Valf,B,2007-07-01
+EKP-0100,Su Arıtma Motor 5,Yardımcı Tesisler,Su Arıtma,Motor,A,2016-11-07
+EKP-0101,Su Arıtma Motor 6,Yardımcı Tesisler,Su Arıtma,Motor,B,2016-12-18
+EKP-0102,Su Arıtma Motor 7,Yardımcı Tesisler,Su Arıtma,Motor,B,2017-12-30
+EKP-0103,Su Arıtma Pompa 8,Yardımcı Tesisler,Su Arıtma,Pompa,C,2017-12-09
+EKP-0104,Su Arıtma Motor 9,Yardımcı Tesisler,Su Arıtma,Motor,A,2015-12-10
+EKP-0105,Su Arıtma Motor 10,Yardımcı Tesisler,Su Arıtma,Motor,A,2021-04-21
+EKP-0106,Basınçlı Hava Kompresör 1,Yardımcı Tesisler,Basınçlı Hava,Kompresör,B,2005-09-01
+EKP-0107,Basınçlı Hava Valf 2,Yardımcı Tesisler,Basınçlı Hava,Valf,B,2010-07-08
+EKP-0108,Basınçlı Hava Valf 3,Yardımcı Tesisler,Basınçlı Hava,Valf,C,2019-10-08
+EKP-0109,Basınçlı Hava Kompresör 4,Yardımcı Tesisler,Basınçlı Hava,Kompresör,B,2008-08-10
+EKP-0110,Basınçlı Hava Kompresör 5,Yardımcı Tesisler,Basınçlı Hava,Kompresör,B,2021-12-16
+EKP-0111,Basınçlı Hava Motor 6,Yardımcı Tesisler,Basınçlı Hava,Motor,B,2021-02-11
+EKP-0112,Basınçlı Hava Motor 7,Yardımcı Tesisler,Basınçlı Hava,Motor,C,2009-07-22
+EKP-0113,Basınçlı Hava Motor 8,Yardımcı Tesisler,Basınçlı Hava,Motor,A,2014-06-28
+EKP-0114,Basınçlı Hava Valf 9,Yardımcı Tesisler,Basınçlı Hava,Valf,B,2005-10-19
+EKP-0115,Vinçler Redüktör 1,Yardımcı Tesisler,Vinçler,Redüktör,C,2022-08-30
+EKP-0116,Vinçler Redüktör 2,Yardımcı Tesisler,Vinçler,Redüktör,C,2020-01-19
+EKP-0117,Vinçler Vinç 3,Yardımcı Tesisler,Vinçler,Vinç,C,2020-11-08
+EKP-0118,Vinçler Redüktör 4,Yardımcı Tesisler,Vinçler,Redüktör,B,2013-05-11
+EKP-0119,Vinçler Motor 5,Yardımcı Tesisler,Vinçler,Motor,C,2010-08-16
+EKP-0120,Vinçler Vinç 6,Yardımcı Tesisler,Vinçler,Vinç,B,2012-04-20
+EKP-0121,Vinçler Vinç 7,Yardımcı Tesisler,Vinçler,Vinç,A,2011-08-26
+EKP-0122,Vinçler Vinç 8,Yardımcı Tesisler,Vinçler,Vinç,C,2011-10-06
+EKP-0123,Vinçler Motor 9,Yardımcı Tesisler,Vinçler,Motor,C,2009-09-02
+EKP-0124,Vinçler Motor 10,Yardımcı Tesisler,Vinçler,Motor,A,2005-07-27
+EKP-0125,Vinçler Motor 11,Yardımcı Tesisler,Vinçler,Motor,C,2007-03-09
+EKP-0126,Vinçler Vinç 12,Yardımcı Tesisler,Vinçler,Vinç,A,2018-04-16
