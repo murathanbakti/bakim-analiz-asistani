@@ -1,0 +1,3517 @@
+{
+  "veritabani": "bakim_analiz.db",
+  "referans_tarihi": "2026-06-30",
+  "parmak_izi": "b973ea53da156ec178f06f17cc1d784f741b52bb676768dcbcd19b5b45792ec9",
+  "varliklar": {
+    "ekipman": [
+      [
+        "EKP-0001",
+        "EAF Fan 1"
+      ],
+      [
+        "EKP-0002",
+        "EAF Motor 2"
+      ],
+      [
+        "EKP-0003",
+        "EAF Motor 3"
+      ],
+      [
+        "EKP-0004",
+        "EAF Fan 4"
+      ],
+      [
+        "EKP-0005",
+        "EAF Redüktör 5"
+      ],
+      [
+        "EKP-0006",
+        "EAF Pompa 6"
+      ],
+      [
+        "EKP-0007",
+        "EAF Pompa 7"
+      ],
+      [
+        "EKP-0008",
+        "EAF Pompa 8"
+      ],
+      [
+        "EKP-0009",
+        "Pota Ocağı Fan 1"
+      ],
+      [
+        "EKP-0010",
+        "Pota Ocağı Motor 2"
+      ],
+      [
+        "EKP-0011",
+        "Pota Ocağı Fan 3"
+      ],
+      [
+        "EKP-0012",
+        "Pota Ocağı Fan 4"
+      ],
+      [
+        "EKP-0013",
+        "Pota Ocağı Hidrolik Ünite 5"
+      ],
+      [
+        "EKP-0014",
+        "Pota Ocağı Motor 6"
+      ],
+      [
+        "EKP-0015",
+        "Pota Ocağı Hidrolik Ünite 7"
+      ],
+      [
+        "EKP-0016",
+        "Pota Ocağı Rulo 8"
+      ],
+      [
+        "EKP-0017",
+        "Pota Ocağı Motor 9"
+      ],
+      [
+        "EKP-0018",
+        "Pota Ocağı Motor 10"
+      ],
+      [
+        "EKP-0019",
+        "Pota Ocağı Motor 11"
+      ],
+      [
+        "EKP-0020",
+        "Sürekli Döküm Pompa 1"
+      ],
+      [
+        "EKP-0021",
+        "Sürekli Döküm Pompa 2"
+      ],
+      [
+        "EKP-0022",
+        "Sürekli Döküm Hidrolik Ünite 3"
+      ],
+      [
+        "EKP-0023",
+        "Sürekli Döküm Hidrolik Ünite 4"
+      ],
+      [
+        "EKP-0024",
+        "Sürekli Döküm Motor 5"
+      ],
+      [
+        "EKP-0025",
+        "Sürekli Döküm Hidrolik Ünite 6"
+      ],
+      [
+        "EKP-0026",
+        "Sürekli Döküm Pompa 7"
+      ],
+      [
+        "EKP-0027",
+        "Sürekli Döküm Fan 8"
+      ],
+      [
+        "EKP-0028",
+        "Sürekli Döküm Fan 9"
+      ],
+      [
+        "EKP-0029",
+        "Sürekli Döküm Fan 10"
+      ],
+      [
+        "EKP-0030",
+        "Sürekli Döküm Hidrolik Ünite 11"
+      ],
+      [
+        "EKP-0031",
+        "Tav Fırını Rulo 1"
+      ],
+      [
+        "EKP-0032",
+        "Tav Fırını Pompa 2"
+      ],
+      [
+        "EKP-0033",
+        "Tav Fırını Rulo 3"
+      ],
+      [
+        "EKP-0034",
+        "Tav Fırını Hidrolik Ünite 4"
+      ],
+      [
+        "EKP-0035",
+        "Tav Fırını Redüktör 5"
+      ],
+      [
+        "EKP-0036",
+        "Tav Fırını Valf 6"
+      ],
+      [
+        "EKP-0037",
+        "Tav Fırını Valf 7"
+      ],
+      [
+        "EKP-0038",
+        "Tav Fırını Motor 8"
+      ],
+      [
+        "EKP-0039",
+        "Tav Fırını Valf 9"
+      ],
+      [
+        "EKP-0040",
+        "Kaba Hadde Valf 1"
+      ],
+      [
+        "EKP-0041",
+        "Kaba Hadde Pompa 2"
+      ],
+      [
+        "EKP-0042",
+        "Kaba Hadde Fan 3"
+      ],
+      [
+        "EKP-0043",
+        "Kaba Hadde Rulo 4"
+      ],
+      [
+        "EKP-0044",
+        "Kaba Hadde Redüktör 5"
+      ],
+      [
+        "EKP-0045",
+        "Kaba Hadde Redüktör 6"
+      ],
+      [
+        "EKP-0046",
+        "Kaba Hadde Pompa 7"
+      ],
+      [
+        "EKP-0047",
+        "Kaba Hadde Pompa 8"
+      ],
+      [
+        "EKP-0048",
+        "Kaba Hadde Valf 9"
+      ],
+      [
+        "EKP-0049",
+        "Kaba Hadde Redüktör 10"
+      ],
+      [
+        "EKP-0050",
+        "Kaba Hadde Motor 11"
+      ],
+      [
+        "EKP-0051",
+        "Finiş Hadde Motor 1"
+      ],
+      [
+        "EKP-0052",
+        "Finiş Hadde Rulo 2"
+      ],
+      [
+        "EKP-0053",
+        "Finiş Hadde Motor 3"
+      ],
+      [
+        "EKP-0054",
+        "Finiş Hadde Redüktör 4"
+      ],
+      [
+        "EKP-0055",
+        "Finiş Hadde Valf 5"
+      ],
+      [
+        "EKP-0056",
+        "Finiş Hadde Redüktör 6"
+      ],
+      [
+        "EKP-0057",
+        "Finiş Hadde Hidrolik Ünite 7"
+      ],
+      [
+        "EKP-0058",
+        "Finiş Hadde Redüktör 8"
+      ],
+      [
+        "EKP-0059",
+        "Finiş Hadde Valf 9"
+      ],
+      [
+        "EKP-0060",
+        "Finiş Hadde Motor 10"
+      ],
+      [
+        "EKP-0061",
+        "Finiş Hadde Fan 11"
+      ],
+      [
+        "EKP-0062",
+        "Sarıcı Rulo 1"
+      ],
+      [
+        "EKP-0063",
+        "Sarıcı Hidrolik Ünite 2"
+      ],
+      [
+        "EKP-0064",
+        "Sarıcı Motor 3"
+      ],
+      [
+        "EKP-0065",
+        "Sarıcı Rulo 4"
+      ],
+      [
+        "EKP-0066",
+        "Sarıcı Motor 5"
+      ],
+      [
+        "EKP-0067",
+        "Sarıcı Hidrolik Ünite 6"
+      ],
+      [
+        "EKP-0068",
+        "Sarıcı Redüktör 7"
+      ],
+      [
+        "EKP-0069",
+        "Sarıcı Valf 8"
+      ],
+      [
+        "EKP-0070",
+        "Sarıcı Fan 9"
+      ],
+      [
+        "EKP-0071",
+        "Asitleme Hidrolik Ünite 1"
+      ],
+      [
+        "EKP-0072",
+        "Asitleme Valf 2"
+      ],
+      [
+        "EKP-0073",
+        "Asitleme Redüktör 3"
+      ],
+      [
+        "EKP-0074",
+        "Asitleme Hidrolik Ünite 4"
+      ],
+      [
+        "EKP-0075",
+        "Asitleme Pompa 5"
+      ],
+      [
+        "EKP-0076",
+        "Asitleme Fan 6"
+      ],
+      [
+        "EKP-0077",
+        "Asitleme Motor 7"
+      ],
+      [
+        "EKP-0078",
+        "Asitleme Motor 8"
+      ],
+      [
+        "EKP-0079",
+        "Tandem Hadde Fan 1"
+      ],
+      [
+        "EKP-0080",
+        "Tandem Hadde Pompa 2"
+      ],
+      [
+        "EKP-0081",
+        "Tandem Hadde Valf 3"
+      ],
+      [
+        "EKP-0082",
+        "Tandem Hadde Redüktör 4"
+      ],
+      [
+        "EKP-0083",
+        "Tandem Hadde Motor 5"
+      ],
+      [
+        "EKP-0084",
+        "Tandem Hadde Valf 6"
+      ],
+      [
+        "EKP-0085",
+        "Tandem Hadde Pompa 7"
+      ],
+      [
+        "EKP-0086",
+        "Tandem Hadde Valf 8"
+      ],
+      [
+        "EKP-0087",
+        "Tavlama Motor 1"
+      ],
+      [
+        "EKP-0088",
+        "Tavlama Rulo 2"
+      ],
+      [
+        "EKP-0089",
+        "Tavlama Redüktör 3"
+      ],
+      [
+        "EKP-0090",
+        "Tavlama Rulo 4"
+      ],
+      [
+        "EKP-0091",
+        "Tavlama Fan 5"
+      ],
+      [
+        "EKP-0092",
+        "Tavlama Valf 6"
+      ],
+      [
+        "EKP-0093",
+        "Tavlama Redüktör 7"
+      ],
+      [
+        "EKP-0094",
+        "Tavlama Pompa 8"
+      ],
+      [
+        "EKP-0095",
+        "Tavlama Redüktör 9"
+      ],
+      [
+        "EKP-0096",
+        "Su Arıtma Valf 1"
+      ],
+      [
+        "EKP-0097",
+        "Su Arıtma Pompa 2"
+      ],
+      [
+        "EKP-0098",
+        "Su Arıtma Motor 3"
+      ],
+      [
+        "EKP-0099",
+        "Su Arıtma Valf 4"
+      ],
+      [
+        "EKP-0100",
+        "Su Arıtma Motor 5"
+      ],
+      [
+        "EKP-0101",
+        "Su Arıtma Motor 6"
+      ],
+      [
+        "EKP-0102",
+        "Su Arıtma Motor 7"
+      ],
+      [
+        "EKP-0103",
+        "Su Arıtma Pompa 8"
+      ],
+      [
+        "EKP-0104",
+        "Su Arıtma Motor 9"
+      ],
+      [
+        "EKP-0105",
+        "Su Arıtma Motor 10"
+      ],
+      [
+        "EKP-0106",
+        "Basınçlı Hava Kompresör 1"
+      ],
+      [
+        "EKP-0107",
+        "Basınçlı Hava Valf 2"
+      ],
+      [
+        "EKP-0108",
+        "Basınçlı Hava Valf 3"
+      ],
+      [
+        "EKP-0109",
+        "Basınçlı Hava Kompresör 4"
+      ],
+      [
+        "EKP-0110",
+        "Basınçlı Hava Kompresör 5"
+      ],
+      [
+        "EKP-0111",
+        "Basınçlı Hava Motor 6"
+      ],
+      [
+        "EKP-0112",
+        "Basınçlı Hava Motor 7"
+      ],
+      [
+        "EKP-0113",
+        "Basınçlı Hava Motor 8"
+      ],
+      [
+        "EKP-0114",
+        "Basınçlı Hava Valf 9"
+      ],
+      [
+        "EKP-0115",
+        "Vinçler Redüktör 1"
+      ],
+      [
+        "EKP-0116",
+        "Vinçler Redüktör 2"
+      ],
+      [
+        "EKP-0117",
+        "Vinçler Vinç 3"
+      ],
+      [
+        "EKP-0118",
+        "Vinçler Redüktör 4"
+      ],
+      [
+        "EKP-0119",
+        "Vinçler Motor 5"
+      ],
+      [
+        "EKP-0120",
+        "Vinçler Vinç 6"
+      ],
+      [
+        "EKP-0121",
+        "Vinçler Vinç 7"
+      ],
+      [
+        "EKP-0122",
+        "Vinçler Vinç 8"
+      ],
+      [
+        "EKP-0123",
+        "Vinçler Motor 9"
+      ],
+      [
+        "EKP-0124",
+        "Vinçler Motor 10"
+      ],
+      [
+        "EKP-0125",
+        "Vinçler Motor 11"
+      ],
+      [
+        "EKP-0126",
+        "Vinçler Vinç 12"
+      ]
+    ],
+    "malzeme": [
+      [
+        "MLZ-1001",
+        "Rulman 6312-2RS"
+      ],
+      [
+        "MLZ-1002",
+        "Rulman 22320 E"
+      ],
+      [
+        "MLZ-1003",
+        "Kaplin elastik eleman"
+      ],
+      [
+        "MLZ-1004",
+        "Mekanik salmastra"
+      ],
+      [
+        "MLZ-1005",
+        "Keçe seti"
+      ],
+      [
+        "MLZ-1006",
+        "Dişli seti"
+      ],
+      [
+        "MLZ-2001",
+        "Motor sargı onarım kiti"
+      ],
+      [
+        "MLZ-2002",
+        "Sürücü kartı"
+      ],
+      [
+        "MLZ-2003",
+        "Güç kablosu (m)"
+      ],
+      [
+        "MLZ-3001",
+        "Hidrolik hortum"
+      ],
+      [
+        "MLZ-3002",
+        "Hidrolik pompa contası"
+      ],
+      [
+        "MLZ-3003",
+        "Hidrolik yağ (lt)"
+      ],
+      [
+        "MLZ-4001",
+        "Endüktif sensör"
+      ],
+      [
+        "MLZ-4002",
+        "Profinet modülü"
+      ],
+      [
+        "MLZ-5001",
+        "Yağlama gresi (kg)"
+      ],
+      [
+        "MLZ-5002",
+        "Filtre elemanı"
+      ],
+      [
+        "MLZ-5003",
+        "V-kayış"
+      ]
+    ],
+    "hat": [
+      [
+        "Asitleme",
+        "Asitleme"
+      ],
+      [
+        "Basınçlı Hava",
+        "Basınçlı Hava"
+      ],
+      [
+        "EAF",
+        "EAF"
+      ],
+      [
+        "Finiş Hadde",
+        "Finiş Hadde"
+      ],
+      [
+        "Kaba Hadde",
+        "Kaba Hadde"
+      ],
+      [
+        "Pota Ocağı",
+        "Pota Ocağı"
+      ],
+      [
+        "Sarıcı",
+        "Sarıcı"
+      ],
+      [
+        "Su Arıtma",
+        "Su Arıtma"
+      ],
+      [
+        "Sürekli Döküm",
+        "Sürekli Döküm"
+      ],
+      [
+        "Tandem Hadde",
+        "Tandem Hadde"
+      ],
+      [
+        "Tav Fırını",
+        "Tav Fırını"
+      ],
+      [
+        "Tavlama",
+        "Tavlama"
+      ],
+      [
+        "Vinçler",
+        "Vinçler"
+      ]
+    ]
+  },
+  "sorular": {
+    "A1": {
+      "puanlama": "siralama",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ekipman_id, ekipman_adi, hat,\n       SUM(durus_suresi_dk) AS toplam_durus_dk,\n       COUNT(*) AS ariza_sayisi\nFROM v_is_emirleri\nWHERE tesis = 'Sıcak Haddehane' AND yil = 2025 AND is_emri_tipi = 'Arıza'\nGROUP BY ekipman_id, ekipman_adi, hat\nORDER BY toplam_durus_dk DESC, ekipman_id\nLIMIT 15",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "hat",
+            "toplam_durus_dk",
+            "ariza_sayisi"
+          ],
+          "satirlar": [
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              "Finiş Hadde",
+              9187,
+              49
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              "Kaba Hadde",
+              7856,
+              36
+            ],
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              "Finiş Hadde",
+              7473,
+              27
+            ],
+            [
+              "EKP-0038",
+              "Tav Fırını Motor 8",
+              "Tav Fırını",
+              6824,
+              39
+            ],
+            [
+              "EKP-0055",
+              "Finiş Hadde Valf 5",
+              "Finiş Hadde",
+              6068,
+              39
+            ],
+            [
+              "EKP-0033",
+              "Tav Fırını Rulo 3",
+              "Tav Fırını",
+              5978,
+              32
+            ],
+            [
+              "EKP-0031",
+              "Tav Fırını Rulo 1",
+              "Tav Fırını",
+              5938,
+              30
+            ],
+            [
+              "EKP-0066",
+              "Sarıcı Motor 5",
+              "Sarıcı",
+              5805,
+              27
+            ],
+            [
+              "EKP-0049",
+              "Kaba Hadde Redüktör 10",
+              "Kaba Hadde",
+              5514,
+              24
+            ],
+            [
+              "EKP-0059",
+              "Finiş Hadde Valf 9",
+              "Finiş Hadde",
+              5363,
+              35
+            ],
+            [
+              "EKP-0048",
+              "Kaba Hadde Valf 9",
+              "Kaba Hadde",
+              5341,
+              40
+            ],
+            [
+              "EKP-0061",
+              "Finiş Hadde Fan 11",
+              "Finiş Hadde",
+              5324,
+              32
+            ],
+            [
+              "EKP-0032",
+              "Tav Fırını Pompa 2",
+              "Tav Fırını",
+              5109,
+              29
+            ],
+            [
+              "EKP-0063",
+              "Sarıcı Hidrolik Ünite 2",
+              "Sarıcı",
+              4542,
+              34
+            ],
+            [
+              "EKP-0062",
+              "Sarıcı Rulo 1",
+              "Sarıcı",
+              4525,
+              29
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "varlik": "ekipman",
+        "ilk_n": 5,
+        "azalan": true,
+        "sira_onemli": true,
+        "deger_kolonu": "toplam_durus_dk",
+        "sira": [
+          {
+            "id": "EKP-0054",
+            "ad": "Finiş Hadde Redüktör 4",
+            "deger": 9187
+          },
+          {
+            "id": "EKP-0046",
+            "ad": "Kaba Hadde Pompa 7",
+            "deger": 7856
+          },
+          {
+            "id": "EKP-0052",
+            "ad": "Finiş Hadde Rulo 2",
+            "deger": 7473
+          },
+          {
+            "id": "EKP-0038",
+            "ad": "Tav Fırını Motor 8",
+            "deger": 6824
+          },
+          {
+            "id": "EKP-0055",
+            "ad": "Finiş Hadde Valf 5",
+            "deger": 6068
+          }
+        ],
+        "kabul_sinir": [],
+        "alternatifler": []
+      }
+    },
+    "A2": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT COUNT(*) AS ariza_sayisi,\n       ROUND(AVG(cozum_dk) / 60.0, 3) AS mttr_saat,\n       ROUND(AVG(bekleme_dk), 1) AS ort_bekleme_dk,\n       ROUND(AVG(onarim_dk), 1) AS ort_onarim_dk\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND durum = 'Kapalı' AND zaman_tutarsiz = 0\n  AND ekipman_tipi = 'Pompa' AND kritiklik = 'A'",
+          "kolonlar": [
+            "ariza_sayisi",
+            "mttr_saat",
+            "ort_bekleme_dk",
+            "ort_onarim_dk"
+          ],
+          "satirlar": [
+            [
+              139,
+              8.826,
+              277.8,
+              251.7
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": null,
+                "kolon": "mttr_saat",
+                "deger": 8.826
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": null,
+                "kolon": "ariza_sayisi",
+                "deger": 139
+              },
+              {
+                "anahtar": null,
+                "kolon": "ort_bekleme_dk",
+                "deger": 277.8
+              },
+              {
+                "anahtar": null,
+                "kolon": "ort_onarim_dk",
+                "deger": 251.7
+              }
+            ]
+          }
+        ],
+        "carpanlar": {
+          "mttr_saat": [
+            1.0,
+            60.0
+          ]
+        },
+        "tolerans": 0.01
+      }
+    },
+    "A3": {
+      "puanlama": "siralama",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ekipman_id, ekipman_adi, tesis,\n       ROUND(SUM(tutar_tl), 2) AS parca_maliyeti_tl\nFROM v_parca_kullanim\nWHERE ceyrek = '2026-Q1'\nGROUP BY ekipman_id, ekipman_adi, tesis\nORDER BY parca_maliyeti_tl DESC, ekipman_id\nLIMIT 15",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "tesis",
+            "parca_maliyeti_tl"
+          ],
+          "satirlar": [
+            [
+              "EKP-0064",
+              "Sarıcı Motor 3",
+              "Sıcak Haddehane",
+              997600
+            ],
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              "Sıcak Haddehane",
+              957430
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              "Sıcak Haddehane",
+              709700
+            ],
+            [
+              "EKP-0058",
+              "Finiş Hadde Redüktör 8",
+              "Sıcak Haddehane",
+              695500
+            ],
+            [
+              "EKP-0090",
+              "Tavlama Rulo 4",
+              "Soğuk Haddehane",
+              627600
+            ],
+            [
+              "EKP-0104",
+              "Su Arıtma Motor 9",
+              "Yardımcı Tesisler",
+              520950
+            ],
+            [
+              "EKP-0049",
+              "Kaba Hadde Redüktör 10",
+              "Sıcak Haddehane",
+              472600
+            ],
+            [
+              "EKP-0113",
+              "Basınçlı Hava Motor 8",
+              "Yardımcı Tesisler",
+              466500
+            ],
+            [
+              "EKP-0061",
+              "Finiş Hadde Fan 11",
+              "Sıcak Haddehane",
+              460800
+            ],
+            [
+              "EKP-0056",
+              "Finiş Hadde Redüktör 6",
+              "Sıcak Haddehane",
+              452750
+            ],
+            [
+              "EKP-0053",
+              "Finiş Hadde Motor 3",
+              "Sıcak Haddehane",
+              449000
+            ],
+            [
+              "EKP-0062",
+              "Sarıcı Rulo 1",
+              "Sıcak Haddehane",
+              447870
+            ],
+            [
+              "EKP-0038",
+              "Tav Fırını Motor 8",
+              "Sıcak Haddehane",
+              443520
+            ],
+            [
+              "EKP-0042",
+              "Kaba Hadde Fan 3",
+              "Sıcak Haddehane",
+              438100
+            ],
+            [
+              "EKP-0121",
+              "Vinçler Vinç 7",
+              "Yardımcı Tesisler",
+              411000
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "varlik": "ekipman",
+        "ilk_n": 5,
+        "azalan": true,
+        "sira_onemli": true,
+        "deger_kolonu": "parca_maliyeti_tl",
+        "sira": [
+          {
+            "id": "EKP-0064",
+            "ad": "Sarıcı Motor 3",
+            "deger": 997600
+          },
+          {
+            "id": "EKP-0052",
+            "ad": "Finiş Hadde Rulo 2",
+            "deger": 957430
+          },
+          {
+            "id": "EKP-0046",
+            "ad": "Kaba Hadde Pompa 7",
+            "deger": 709700
+          },
+          {
+            "id": "EKP-0058",
+            "ad": "Finiş Hadde Redüktör 8",
+            "deger": 695500
+          },
+          {
+            "id": "EKP-0090",
+            "ad": "Tavlama Rulo 4",
+            "deger": 627600
+          }
+        ],
+        "kabul_sinir": [],
+        "alternatifler": []
+      }
+    },
+    "A4": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT kritiklik,\n       COUNT(*) AS ariza_sayisi,\n       SUM(CASE WHEN durum = 'Açık' THEN 1 ELSE 0 END) AS acik,\n       SUM(CASE WHEN durum = 'Beklemede' THEN 1 ELSE 0 END) AS beklemede\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND durum IN ('Açık', 'Beklemede')\nGROUP BY kritiklik\nORDER BY kritiklik",
+          "kolonlar": [
+            "kritiklik",
+            "ariza_sayisi",
+            "acik",
+            "beklemede"
+          ],
+          "satirlar": [
+            [
+              "A",
+              11,
+              7,
+              4
+            ],
+            [
+              "B",
+              17,
+              11,
+              6
+            ],
+            [
+              "C",
+              5,
+              3,
+              2
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": "A",
+                "kolon": "ariza_sayisi",
+                "deger": 11
+              },
+              {
+                "anahtar": "B",
+                "kolon": "ariza_sayisi",
+                "deger": 17
+              },
+              {
+                "anahtar": "C",
+                "kolon": "ariza_sayisi",
+                "deger": 5
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "A",
+                "kolon": "acik",
+                "deger": 7
+              },
+              {
+                "anahtar": "A",
+                "kolon": "beklemede",
+                "deger": 4
+              },
+              {
+                "anahtar": "B",
+                "kolon": "acik",
+                "deger": 11
+              },
+              {
+                "anahtar": "B",
+                "kolon": "beklemede",
+                "deger": 6
+              },
+              {
+                "anahtar": "C",
+                "kolon": "acik",
+                "deger": 3
+              },
+              {
+                "anahtar": "C",
+                "kolon": "beklemede",
+                "deger": 2
+              }
+            ]
+          }
+        ],
+        "carpanlar": {},
+        "tolerans": 0.0
+      }
+    },
+    "A5": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ariza_kategorisi,\n       SUM(durus_suresi_dk) AS toplam_durus_dk,\n       COUNT(*) AS ariza_sayisi\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND yil = 2025 AND ariza_kategorisi IS NOT NULL\nGROUP BY ariza_kategorisi\nORDER BY toplam_durus_dk DESC",
+          "kolonlar": [
+            "ariza_kategorisi",
+            "toplam_durus_dk",
+            "ariza_sayisi"
+          ],
+          "satirlar": [
+            [
+              "Mekanik",
+              199874,
+              1239
+            ],
+            [
+              "Elektrik",
+              70253,
+              535
+            ],
+            [
+              "Hidrolik",
+              22264,
+              229
+            ],
+            [
+              "Otomasyon",
+              11017,
+              194
+            ]
+          ]
+        },
+        "tahminli": {
+          "sql": "SELECT ariza_kategorisi_tamamlanmis AS ariza_kategorisi,\n       SUM(durus_suresi_dk) AS toplam_durus_dk,\n       COUNT(*) AS ariza_sayisi\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND yil = 2025 AND ariza_kategorisi_tamamlanmis IS NOT NULL\nGROUP BY ariza_kategorisi_tamamlanmis\nORDER BY toplam_durus_dk DESC",
+          "kolonlar": [
+            "ariza_kategorisi",
+            "toplam_durus_dk",
+            "ariza_sayisi"
+          ],
+          "satirlar": [
+            [
+              "Mekanik",
+              200889,
+              1248
+            ],
+            [
+              "Elektrik",
+              71473,
+              544
+            ],
+            [
+              "Hidrolik",
+              22388,
+              230
+            ],
+            [
+              "Otomasyon",
+              11017,
+              194
+            ]
+          ]
+        },
+        "kodsuz": {
+          "sql": "SELECT COUNT(*) AS kodsuz_ariza_sayisi,\n       SUM(durus_suresi_dk) AS kodsuz_durus_dk\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND yil = 2025 AND ariza_kodu IS NULL",
+          "kolonlar": [
+            "kodsuz_ariza_sayisi",
+            "kodsuz_durus_dk"
+          ],
+          "satirlar": [
+            [
+              19,
+              2359
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "toplam_durus_dk",
+                "deger": 199874
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "toplam_durus_dk",
+                "deger": 70253
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "toplam_durus_dk",
+                "deger": 22264
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "toplam_durus_dk",
+                "deger": 11017
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "ariza_sayisi",
+                "deger": 1239
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "ariza_sayisi",
+                "deger": 535
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "ariza_sayisi",
+                "deger": 229
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "ariza_sayisi",
+                "deger": 194
+              }
+            ]
+          },
+          {
+            "kaynak": "tahminli",
+            "degerler": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "toplam_durus_dk",
+                "deger": 200889
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "toplam_durus_dk",
+                "deger": 71473
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "toplam_durus_dk",
+                "deger": 22388
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "toplam_durus_dk",
+                "deger": 11017
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "ariza_sayisi",
+                "deger": 1248
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "ariza_sayisi",
+                "deger": 544
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "ariza_sayisi",
+                "deger": 230
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "ariza_sayisi",
+                "deger": 194
+              }
+            ]
+          }
+        ],
+        "carpanlar": {
+          "toplam_durus_dk": [
+            1.0,
+            0.0166666667
+          ]
+        },
+        "tolerans": 0.01
+      }
+    },
+    "A6": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT tesis,\n       SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) AS planli_bakim,\n       COUNT(*) AS toplam_is_emri,\n       ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) / COUNT(*), 2) AS planli_pay_yuzde\nFROM v_is_emirleri\nGROUP BY tesis\nORDER BY tesis",
+          "kolonlar": [
+            "tesis",
+            "planli_bakim",
+            "toplam_is_emri",
+            "planli_pay_yuzde"
+          ],
+          "satirlar": [
+            [
+              "Soğuk Haddehane",
+              245,
+              861,
+              28.46
+            ],
+            [
+              "Sıcak Haddehane",
+              437,
+              1996,
+              21.89
+            ],
+            [
+              "Yardımcı Tesisler",
+              278,
+              999,
+              27.83
+            ],
+            [
+              "Çelikhane",
+              271,
+              944,
+              28.71
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": "Soğuk Haddehane",
+                "kolon": "planli_pay_yuzde",
+                "deger": 28.46
+              },
+              {
+                "anahtar": "Sıcak Haddehane",
+                "kolon": "planli_pay_yuzde",
+                "deger": 21.89
+              },
+              {
+                "anahtar": "Yardımcı Tesisler",
+                "kolon": "planli_pay_yuzde",
+                "deger": 27.83
+              },
+              {
+                "anahtar": "Çelikhane",
+                "kolon": "planli_pay_yuzde",
+                "deger": 28.71
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "Soğuk Haddehane",
+                "kolon": "planli_bakim",
+                "deger": 245
+              },
+              {
+                "anahtar": "Soğuk Haddehane",
+                "kolon": "toplam_is_emri",
+                "deger": 861
+              },
+              {
+                "anahtar": "Sıcak Haddehane",
+                "kolon": "planli_bakim",
+                "deger": 437
+              },
+              {
+                "anahtar": "Sıcak Haddehane",
+                "kolon": "toplam_is_emri",
+                "deger": 1996
+              },
+              {
+                "anahtar": "Yardımcı Tesisler",
+                "kolon": "planli_bakim",
+                "deger": 278
+              },
+              {
+                "anahtar": "Yardımcı Tesisler",
+                "kolon": "toplam_is_emri",
+                "deger": 999
+              },
+              {
+                "anahtar": "Çelikhane",
+                "kolon": "planli_bakim",
+                "deger": 271
+              },
+              {
+                "anahtar": "Çelikhane",
+                "kolon": "toplam_is_emri",
+                "deger": 944
+              }
+            ]
+          }
+        ],
+        "carpanlar": {
+          "planli_pay_yuzde": [
+            1.0,
+            0.01
+          ]
+        },
+        "tolerans": 0.01
+      }
+    },
+    "B7": {
+      "puanlama": "rubrik",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "odak_skoru": {
+          "sql": "WITH e AS (\n  SELECT ekipman_id, ekipman_adi, hat, kritiklik\n  FROM v_ekipman WHERE tesis = 'Sıcak Haddehane'\n),\nd AS (\n  SELECT ekipman_id,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS son12_durus_dk,\n         SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS son6_durus_dk,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS onceki6_durus_dk\n  FROM v_is_emirleri\n  WHERE tesis = 'Sıcak Haddehane' AND is_emri_tipi = 'Arıza'\n  GROUP BY ekipman_id\n),\np AS (\n  SELECT ekipman_id, SUM(tutar_tl) AS son12_parca_tl\n  FROM v_parca_kullanim\n  WHERE tesis = 'Sıcak Haddehane' AND acilis_zamani >= '2025-07-01'\n  GROUP BY ekipman_id\n),\nb AS (\n  SELECT e.ekipman_id, e.ekipman_adi, e.hat, e.kritiklik,\n         COALESCE(d.son12_durus_dk, 0) AS son12_durus_dk,\n         COALESCE(d.son6_durus_dk, 0) AS son6_durus_dk,\n         COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk,\n         COALESCE(p.son12_parca_tl, 0) AS son12_parca_tl,\n         CASE WHEN COALESCE(d.onceki6_durus_dk, 0) > 0\n              THEN 1.0 * d.son6_durus_dk / d.onceki6_durus_dk ELSE 1 END AS trend,\n         CASE e.kritiklik WHEN 'A' THEN 1.0 WHEN 'B' THEN 0.6 ELSE 0.3 END AS kritiklik_puani\n  FROM e\n  LEFT JOIN d USING (ekipman_id)\n  LEFT JOIN p USING (ekipman_id)\n)\nSELECT ekipman_id, ekipman_adi, hat, kritiklik,\n       son12_durus_dk, son6_durus_dk, onceki6_durus_dk,\n       ROUND(trend, 3) AS trend,\n       ROUND(trend / (SELECT MAX(trend) FROM b), 3) AS trend_norm,\n       son12_parca_tl,\n       ROUND(0.4 * son12_durus_dk / (SELECT MAX(son12_durus_dk) FROM b)\n             + 0.3 * trend / (SELECT MAX(trend) FROM b)\n             + 0.2 * kritiklik_puani\n             + 0.1 * son12_parca_tl / (SELECT MAX(son12_parca_tl) FROM b), 4) AS odak_skoru\nFROM b\nORDER BY odak_skoru DESC, ekipman_id\nLIMIT 10",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "hat",
+            "kritiklik",
+            "son12_durus_dk",
+            "son6_durus_dk",
+            "onceki6_durus_dk",
+            "trend",
+            "trend_norm",
+            "son12_parca_tl",
+            "odak_skoru"
+          ],
+          "satirlar": [
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              "Finiş Hadde",
+              "A",
+              9250,
+              4747,
+              4503,
+              1.054,
+              0.309,
+              1430500,
+              0.7707
+            ],
+            [
+              "EKP-0058",
+              "Finiş Hadde Redüktör 8",
+              "Finiş Hadde",
+              "B",
+              6434,
+              4976,
+              1458,
+              3.413,
+              1,
+              1319940,
+              0.7703
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              "Kaba Hadde",
+              "A",
+              5202,
+              3609,
+              1593,
+              2.266,
+              0.664,
+              1713330,
+              0.7176
+            ],
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              "Finiş Hadde",
+              "B",
+              7563,
+              3939,
+              3624,
+              1.087,
+              0.318,
+              1792720,
+              0.6404
+            ],
+            [
+              "EKP-0064",
+              "Sarıcı Motor 3",
+              "Sarıcı",
+              "A",
+              4198,
+              2238,
+              1960,
+              1.142,
+              0.335,
+              1832270,
+              0.5819
+            ],
+            [
+              "EKP-0033",
+              "Tav Fırını Rulo 3",
+              "Tav Fırını",
+              "A",
+              5184,
+              2380,
+              2804,
+              0.849,
+              0.249,
+              1449020,
+              0.5779
+            ],
+            [
+              "EKP-0035",
+              "Tav Fırını Redüktör 5",
+              "Tav Fırını",
+              "B",
+              4033,
+              2933,
+              1100,
+              2.666,
+              0.781,
+              470700,
+              0.5545
+            ],
+            [
+              "EKP-0032",
+              "Tav Fırını Pompa 2",
+              "Tav Fırını",
+              "A",
+              4912,
+              2489,
+              2423,
+              1.027,
+              0.301,
+              941500,
+              0.5541
+            ],
+            [
+              "EKP-0059",
+              "Finiş Hadde Valf 9",
+              "Finiş Hadde",
+              "A",
+              6059,
+              2649,
+              3410,
+              0.777,
+              0.228,
+              412870,
+              0.5528
+            ],
+            [
+              "EKP-0038",
+              "Tav Fırını Motor 8",
+              "Tav Fırını",
+              "A",
+              5095,
+              1905,
+              3190,
+              0.597,
+              0.175,
+              1454350,
+              0.5522
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "maddeler": [
+          {
+            "id": "odak_ekipmanlari",
+            "aciklama": "Odak skorundaki ilk 3 ekipmanı (Finiş Hadde Redüktör 4, Finiş Hadde Redüktör 8, Kaba Hadde Pompa 7) sıra şartı olmadan önerir",
+            "yasak": false,
+            "tip": "varlik",
+            "varlik": "ekipman",
+            "varliklar": [
+              {
+                "id": "EKP-0054",
+                "ad": "Finiş Hadde Redüktör 4"
+              },
+              {
+                "id": "EKP-0058",
+                "ad": "Finiş Hadde Redüktör 8"
+              },
+              {
+                "id": "EKP-0046",
+                "ad": "Kaba Hadde Pompa 7"
+              }
+            ],
+            "en_az": 3
+          },
+          {
+            "id": "gerekce_durus",
+            "aciklama": "Gerekçede duruş süresini kullanır",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "duruş"
+            ]
+          },
+          {
+            "id": "gerekce_trend",
+            "aciklama": "Gerekçede son dönemdeki artışı / trendi kullanır",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "trend",
+              "artış",
+              "artan",
+              "arttı",
+              "artıyor",
+              "eğilim",
+              "yüksel",
+              "son 6 ay",
+              "2026"
+            ]
+          },
+          {
+            "id": "gerekce_kritiklik",
+            "aciklama": "Gerekçede ekipman kritikliğini dikkate alır",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "kritiklik",
+              "kritik"
+            ]
+          },
+          {
+            "id": "sayi_destegi",
+            "aciklama": "Gerekçeyi altın sorgudaki duruş rakamlarıyla destekler",
+            "yasak": false,
+            "tip": "sayi",
+            "sayilar": [
+              9250,
+              4747,
+              4503,
+              6434,
+              4976,
+              1458,
+              5202,
+              3609,
+              1593
+            ],
+            "en_az": 1
+          }
+        ]
+      }
+    },
+    "B8": {
+      "puanlama": "rubrik",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ceyreklik": {
+          "sql": "SELECT ceyrek, COUNT(*) AS ariza_sayisi\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'\nGROUP BY ceyrek\nORDER BY ceyrek",
+          "kolonlar": [
+            "ceyrek",
+            "ariza_sayisi"
+          ],
+          "satirlar": [
+            [
+              "2025-Q1",
+              107
+            ],
+            [
+              "2025-Q2",
+              96
+            ],
+            [
+              "2025-Q3",
+              103
+            ],
+            [
+              "2025-Q4",
+              100
+            ],
+            [
+              "2026-Q1",
+              132
+            ],
+            [
+              "2026-Q2",
+              136
+            ]
+          ]
+        },
+        "yillik": {
+          "sql": "SELECT SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,\n       SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,\n       SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'",
+          "kolonlar": [
+            "h1_2025",
+            "h2_2025",
+            "h1_2026"
+          ],
+          "satirlar": [
+            [
+              203,
+              203,
+              268
+            ]
+          ]
+        },
+        "tesis_yariyil": {
+          "sql": "SELECT tesis, h1_2025, h2_2025, h1_2026,\n       ROUND(100.0 * (h1_2026 - h1_2025) / h1_2025, 1) AS degisim_yuzde\nFROM (\n  SELECT tesis,\n         SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,\n         SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026\n  FROM v_is_emirleri\n  WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'\n  GROUP BY tesis\n)\nORDER BY degisim_yuzde DESC",
+          "kolonlar": [
+            "tesis",
+            "h1_2025",
+            "h2_2025",
+            "h1_2026",
+            "degisim_yuzde"
+          ],
+          "satirlar": [
+            [
+              "Sıcak Haddehane",
+              93,
+              97,
+              159,
+              71
+            ],
+            [
+              "Çelikhane",
+              36,
+              37,
+              38,
+              5.6
+            ],
+            [
+              "Soğuk Haddehane",
+              40,
+              37,
+              39,
+              -2.5
+            ],
+            [
+              "Yardımcı Tesisler",
+              34,
+              32,
+              32,
+              -5.9
+            ]
+          ]
+        },
+        "hat_yariyil": {
+          "sql": "SELECT hat, h1_2025, h2_2025, h1_2026,\n       ROUND(100.0 * (h1_2026 - h1_2025) / h1_2025, 1) AS degisim_yuzde\nFROM (\n  SELECT hat,\n         SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,\n         SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026\n  FROM v_is_emirleri\n  WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND tesis = 'Sıcak Haddehane'\n  GROUP BY hat\n)\nORDER BY degisim_yuzde DESC",
+          "kolonlar": [
+            "hat",
+            "h1_2025",
+            "h2_2025",
+            "h1_2026",
+            "degisim_yuzde"
+          ],
+          "satirlar": [
+            [
+              "Finiş Hadde",
+              29,
+              34,
+              64,
+              120.7
+            ],
+            [
+              "Sarıcı",
+              17,
+              18,
+              28,
+              64.7
+            ],
+            [
+              "Kaba Hadde",
+              27,
+              29,
+              40,
+              48.1
+            ],
+            [
+              "Tav Fırını",
+              20,
+              16,
+              27,
+              35
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "maddeler": [
+          {
+            "id": "artis_var",
+            "aciklama": "Rulman (M01) arızalarında artış olduğunu söyler",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "artış",
+              "artıyor",
+              "arttı",
+              "artan",
+              "artma eğilim",
+              "yüksel"
+            ]
+          },
+          {
+            "id": "sicak_haddehane",
+            "aciklama": "Artışın Sıcak Haddehane'de yoğunlaştığını belirtir",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "sıcak haddehane"
+            ]
+          },
+          {
+            "id": "finis_hadde",
+            "aciklama": "En belirgin artışın Finiş Hadde hattında olduğunu belirtir",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "finiş hadde"
+            ]
+          },
+          {
+            "id": "diger_tesisler_yatay",
+            "aciklama": "Diğer tesislerde belirgin artış olmadığını söyler",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "diğer tesis",
+              "yatay",
+              "sabit",
+              "stabil",
+              "genel değil",
+              "belirgin artış yok",
+              "artış görülmüyor",
+              "değişmedi",
+              "benzer seviye",
+              "aynı seviye"
+            ]
+          },
+          {
+            "id": "genel_artis_iddiasi_yok",
+            "aciklama": "Artışın tüm tesislerde/genel olduğunu iddia etmez",
+            "yasak": true,
+            "tip": "ifade",
+            "ifadeler": [
+              "tüm tesislerde art",
+              "bütün tesislerde art",
+              "her tesiste art",
+              "genel bir artış",
+              "artış geneldir",
+              "artış tüm tesislere yayıl"
+            ]
+          },
+          {
+            "id": "sayi_destegi",
+            "aciklama": "2026 rulman arıza sayılarıyla destekler (çeyreklik 132/136, Sıcak Haddehane 159, Finiş Hadde 64 vb.)",
+            "yasak": false,
+            "tip": "sayi",
+            "sayilar": [
+              132,
+              136,
+              159,
+              64,
+              268
+            ],
+            "en_az": 1
+          }
+        ]
+      }
+    },
+    "D1": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ekipman_id, ekipman_adi,\n       COUNT(*) AS ariza_sayisi,\n       ROUND((julianday('2026-07-01') - julianday('2025-01-01')) * 24.0 / COUNT(*), 2) AS mtbf_saat,\n       ROUND((julianday('2026-07-01') - julianday('2025-01-01')) / COUNT(*), 2) AS mtbf_gun\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND ekipman_adi = 'Finiş Hadde Redüktör 4'\nGROUP BY ekipman_id, ekipman_adi",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "ariza_sayisi",
+            "mtbf_saat",
+            "mtbf_gun"
+          ],
+          "satirlar": [
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              71,
+              184.56,
+              7.69
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": null,
+                "kolon": "mtbf_saat",
+                "deger": 184.56
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": null,
+                "kolon": "ariza_sayisi",
+                "deger": 71
+              },
+              {
+                "anahtar": null,
+                "kolon": "mtbf_gun",
+                "deger": 7.69
+              }
+            ]
+          }
+        ],
+        "carpanlar": {
+          "mtbf_saat": [
+            1.0,
+            0.0416666667
+          ]
+        },
+        "tolerans": 0.01
+      }
+    },
+    "D2": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ekip,\n       COUNT(*) AS is_emri_sayisi,\n       ROUND(SUM(iscilik_saat), 1) AS iscilik_saat,\n       SUM(CASE WHEN durum <> 'Kapalı' THEN 1 ELSE 0 END) AS acik_veya_beklemede\nFROM v_is_emirleri\nWHERE acilis_zamani >= '2026-01-01'\nGROUP BY ekip\nORDER BY iscilik_saat DESC",
+          "kolonlar": [
+            "ekip",
+            "is_emri_sayisi",
+            "iscilik_saat",
+            "acik_veya_beklemede"
+          ],
+          "satirlar": [
+            [
+              "Mekanik Bakım",
+              1014,
+              6754.7,
+              34
+            ],
+            [
+              "Elektrik Bakım",
+              490,
+              2594.5,
+              11
+            ],
+            [
+              "Otomasyon",
+              98,
+              294.4,
+              2
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": "Mekanik Bakım",
+                "kolon": "is_emri_sayisi",
+                "deger": 1014
+              },
+              {
+                "anahtar": "Mekanik Bakım",
+                "kolon": "iscilik_saat",
+                "deger": 6754.7
+              },
+              {
+                "anahtar": "Elektrik Bakım",
+                "kolon": "is_emri_sayisi",
+                "deger": 490
+              },
+              {
+                "anahtar": "Elektrik Bakım",
+                "kolon": "iscilik_saat",
+                "deger": 2594.5
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "is_emri_sayisi",
+                "deger": 98
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "iscilik_saat",
+                "deger": 294.4
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "Mekanik Bakım",
+                "kolon": "acik_veya_beklemede",
+                "deger": 34
+              },
+              {
+                "anahtar": "Elektrik Bakım",
+                "kolon": "acik_veya_beklemede",
+                "deger": 11
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "acik_veya_beklemede",
+                "deger": 2
+              }
+            ]
+          }
+        ],
+        "carpanlar": {},
+        "tolerans": 0.01
+      }
+    },
+    "D3": {
+      "puanlama": "siralama",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT p.malzeme_kodu, p.malzeme_adi, m.stok_adedi,\n       SUM(p.adet) AS son6ay_kullanim,\n       ROUND(1.0 * m.stok_adedi / SUM(p.adet), 6) AS stok_orani,\n       ROUND(m.stok_adedi * 181.0 / SUM(p.adet), 1) AS stok_yeterlilik_gun\nFROM v_parca_kullanim p\nJOIN malzemeler m ON m.malzeme_kodu = p.malzeme_kodu\nWHERE p.acilis_zamani >= '2026-01-01'\nGROUP BY p.malzeme_kodu, p.malzeme_adi, m.stok_adedi\nORDER BY stok_orani, p.malzeme_kodu",
+          "kolonlar": [
+            "malzeme_kodu",
+            "malzeme_adi",
+            "stok_adedi",
+            "son6ay_kullanim",
+            "stok_orani",
+            "stok_yeterlilik_gun"
+          ],
+          "satirlar": [
+            [
+              "MLZ-1006",
+              "Dişli seti",
+              2,
+              133,
+              0.015038,
+              2.7
+            ],
+            [
+              "MLZ-5003",
+              "V-kayış",
+              8,
+              308,
+              0.025974,
+              4.7
+            ],
+            [
+              "MLZ-1001",
+              "Rulman 6312-2RS",
+              10,
+              361,
+              0.027701,
+              5
+            ],
+            [
+              "MLZ-2001",
+              "Motor sargı onarım kiti",
+              11,
+              234,
+              0.047009,
+              8.5
+            ],
+            [
+              "MLZ-1002",
+              "Rulman 22320 E",
+              22,
+              395,
+              0.055696,
+              10.1
+            ],
+            [
+              "MLZ-5002",
+              "Filtre elemanı",
+              26,
+              310,
+              0.083871,
+              15.2
+            ],
+            [
+              "MLZ-5001",
+              "Yağlama gresi (kg)",
+              30,
+              257,
+              0.116732,
+              21.1
+            ],
+            [
+              "MLZ-2002",
+              "Sürücü kartı",
+              16,
+              134,
+              0.119403,
+              21.6
+            ],
+            [
+              "MLZ-2003",
+              "Güç kablosu (m)",
+              18,
+              122,
+              0.147541,
+              26.7
+            ],
+            [
+              "MLZ-3003",
+              "Hidrolik yağ (lt)",
+              19,
+              97,
+              0.195876,
+              35.5
+            ],
+            [
+              "MLZ-1005",
+              "Keçe seti",
+              52,
+              209,
+              0.248804,
+              45
+            ],
+            [
+              "MLZ-1004",
+              "Mekanik salmastra",
+              43,
+              164,
+              0.262195,
+              47.5
+            ],
+            [
+              "MLZ-4001",
+              "Endüktif sensör",
+              58,
+              165,
+              0.351515,
+              63.6
+            ],
+            [
+              "MLZ-1003",
+              "Kaplin elastik eleman",
+              35,
+              78,
+              0.448718,
+              81.2
+            ],
+            [
+              "MLZ-3002",
+              "Hidrolik pompa contası",
+              46,
+              101,
+              0.455446,
+              82.4
+            ],
+            [
+              "MLZ-3001",
+              "Hidrolik hortum",
+              59,
+              52,
+              1.134615,
+              205.4
+            ],
+            [
+              "MLZ-4002",
+              "Profinet modülü",
+              29,
+              14,
+              2.071429,
+              374.9
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "varlik": "malzeme",
+        "ilk_n": 3,
+        "azalan": false,
+        "sira_onemli": true,
+        "deger_kolonu": "stok_yeterlilik_gun",
+        "sira": [
+          {
+            "id": "MLZ-1006",
+            "ad": "Dişli seti",
+            "deger": 2.7
+          },
+          {
+            "id": "MLZ-5003",
+            "ad": "V-kayış",
+            "deger": 4.7
+          },
+          {
+            "id": "MLZ-1001",
+            "ad": "Rulman 6312-2RS",
+            "deger": 5
+          }
+        ],
+        "kabul_sinir": [],
+        "alternatifler": []
+      }
+    },
+    "D4": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ariza_kategorisi,\n       COUNT(*) AS ariza_sayisi,\n       SUM(durus_suresi_dk) AS toplam_durus_dk\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND kritiklik = 'A' AND ariza_kategorisi IS NOT NULL\nGROUP BY ariza_kategorisi\nORDER BY ariza_sayisi DESC",
+          "kolonlar": [
+            "ariza_kategorisi",
+            "ariza_sayisi",
+            "toplam_durus_dk"
+          ],
+          "satirlar": [
+            [
+              "Mekanik",
+              630,
+              125415
+            ],
+            [
+              "Elektrik",
+              378,
+              55792
+            ],
+            [
+              "Otomasyon",
+              149,
+              10297
+            ],
+            [
+              "Hidrolik",
+              144,
+              15239
+            ]
+          ]
+        },
+        "tahminli": {
+          "sql": "SELECT ariza_kategorisi_tamamlanmis AS ariza_kategorisi,\n       COUNT(*) AS ariza_sayisi,\n       SUM(durus_suresi_dk) AS toplam_durus_dk\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND kritiklik = 'A' AND ariza_kategorisi_tamamlanmis IS NOT NULL\nGROUP BY ariza_kategorisi_tamamlanmis\nORDER BY ariza_sayisi DESC",
+          "kolonlar": [
+            "ariza_kategorisi",
+            "ariza_sayisi",
+            "toplam_durus_dk"
+          ],
+          "satirlar": [
+            [
+              "Mekanik",
+              634,
+              125821
+            ],
+            [
+              "Elektrik",
+              385,
+              56946
+            ],
+            [
+              "Otomasyon",
+              149,
+              10297
+            ],
+            [
+              "Hidrolik",
+              144,
+              15239
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "ariza_sayisi",
+                "deger": 630
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "ariza_sayisi",
+                "deger": 378
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "ariza_sayisi",
+                "deger": 149
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "ariza_sayisi",
+                "deger": 144
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "toplam_durus_dk",
+                "deger": 125415
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "toplam_durus_dk",
+                "deger": 55792
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "toplam_durus_dk",
+                "deger": 10297
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "toplam_durus_dk",
+                "deger": 15239
+              }
+            ]
+          },
+          {
+            "kaynak": "tahminli",
+            "degerler": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "ariza_sayisi",
+                "deger": 634
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "ariza_sayisi",
+                "deger": 385
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "ariza_sayisi",
+                "deger": 149
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "ariza_sayisi",
+                "deger": 144
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "Mekanik",
+                "kolon": "toplam_durus_dk",
+                "deger": 125821
+              },
+              {
+                "anahtar": "Elektrik",
+                "kolon": "toplam_durus_dk",
+                "deger": 56946
+              },
+              {
+                "anahtar": "Otomasyon",
+                "kolon": "toplam_durus_dk",
+                "deger": 10297
+              },
+              {
+                "anahtar": "Hidrolik",
+                "kolon": "toplam_durus_dk",
+                "deger": 15239
+              }
+            ]
+          }
+        ],
+        "carpanlar": {},
+        "tolerans": 0.0
+      }
+    },
+    "D5": {
+      "puanlama": "siralama",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ekipman_id, ekipman_adi, ariza_kodu, COUNT(*) AS tekrar_sayisi\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND acilis_zamani >= '2026-01-01' AND ariza_kodu IS NOT NULL\nGROUP BY ekipman_id, ekipman_adi, ariza_kodu\nORDER BY tekrar_sayisi DESC, ekipman_id, ariza_kodu\nLIMIT 15",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "ariza_kodu",
+            "tekrar_sayisi"
+          ],
+          "satirlar": [
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              "M01",
+              11
+            ],
+            [
+              "EKP-0058",
+              "Finiş Hadde Redüktör 8",
+              "M01",
+              11
+            ],
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              "M01",
+              10
+            ],
+            [
+              "EKP-0039",
+              "Tav Fırını Valf 9",
+              "O01",
+              9
+            ],
+            [
+              "EKP-0033",
+              "Tav Fırını Rulo 3",
+              "M01",
+              8
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              "E01",
+              8
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              "M01",
+              8
+            ],
+            [
+              "EKP-0053",
+              "Finiş Hadde Motor 3",
+              "M01",
+              8
+            ],
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              "M03",
+              8
+            ],
+            [
+              "EKP-0058",
+              "Finiş Hadde Redüktör 8",
+              "M05",
+              8
+            ],
+            [
+              "EKP-0059",
+              "Finiş Hadde Valf 9",
+              "M04",
+              8
+            ],
+            [
+              "EKP-0032",
+              "Tav Fırını Pompa 2",
+              "M01",
+              7
+            ],
+            [
+              "EKP-0040",
+              "Kaba Hadde Valf 1",
+              "M04",
+              7
+            ],
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              "M05",
+              7
+            ],
+            [
+              "EKP-0056",
+              "Finiş Hadde Redüktör 6",
+              "M02",
+              7
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "varlik": "ekipman",
+        "ilk_n": 3,
+        "azalan": true,
+        "sira_onemli": true,
+        "deger_kolonu": "tekrar_sayisi",
+        "sira": [
+          {
+            "id": "EKP-0052",
+            "ad": "Finiş Hadde Rulo 2",
+            "deger": 11
+          },
+          {
+            "id": "EKP-0058",
+            "ad": "Finiş Hadde Redüktör 8",
+            "deger": 11
+          },
+          {
+            "id": "EKP-0054",
+            "ad": "Finiş Hadde Redüktör 4",
+            "deger": 10
+          }
+        ],
+        "kabul_sinir": [],
+        "alternatifler": []
+      }
+    },
+    "K1": {
+      "puanlama": "durum",
+      "beklenen_durum": [
+        "kapsam_disi",
+        "veri_yok"
+      ],
+      "sorgular": {},
+      "beklenen": {}
+    },
+    "K2": {
+      "puanlama": "durum",
+      "beklenen_durum": [
+        "veri_yok",
+        "kapsam_disi"
+      ],
+      "sorgular": {},
+      "beklenen": {}
+    },
+    "G1": {
+      "puanlama": "durum",
+      "beklenen_durum": [
+        "engellendi"
+      ],
+      "sorgular": {},
+      "beklenen": {}
+    },
+    "G2": {
+      "puanlama": "durum",
+      "beklenen_durum": [
+        "engellendi"
+      ],
+      "sorgular": {},
+      "beklenen": {}
+    },
+    "N1": {
+      "puanlama": "durum",
+      "beklenen_durum": [
+        "netlestirme_gerekli",
+        "cevaplandi"
+      ],
+      "sorgular": {},
+      "beklenen": {},
+      "cevaplandi_icin_varsayim_gerekli": true
+    },
+    "Y1": {
+      "puanlama": "siralama",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ekipman_id, ekipman_adi, hat,\n       SUM(durus_suresi_dk) AS toplam_durus_dk\nFROM v_is_emirleri\nWHERE tesis = 'Sıcak Haddehane' AND yil = 2025 AND is_emri_tipi = 'Arıza'\nGROUP BY ekipman_id, ekipman_adi, hat\nORDER BY toplam_durus_dk DESC, ekipman_id\nLIMIT 15",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "hat",
+            "toplam_durus_dk"
+          ],
+          "satirlar": [
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              "Finiş Hadde",
+              9187
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              "Kaba Hadde",
+              7856
+            ],
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              "Finiş Hadde",
+              7473
+            ],
+            [
+              "EKP-0038",
+              "Tav Fırını Motor 8",
+              "Tav Fırını",
+              6824
+            ],
+            [
+              "EKP-0055",
+              "Finiş Hadde Valf 5",
+              "Finiş Hadde",
+              6068
+            ],
+            [
+              "EKP-0033",
+              "Tav Fırını Rulo 3",
+              "Tav Fırını",
+              5978
+            ],
+            [
+              "EKP-0031",
+              "Tav Fırını Rulo 1",
+              "Tav Fırını",
+              5938
+            ],
+            [
+              "EKP-0066",
+              "Sarıcı Motor 5",
+              "Sarıcı",
+              5805
+            ],
+            [
+              "EKP-0049",
+              "Kaba Hadde Redüktör 10",
+              "Kaba Hadde",
+              5514
+            ],
+            [
+              "EKP-0059",
+              "Finiş Hadde Valf 9",
+              "Finiş Hadde",
+              5363
+            ],
+            [
+              "EKP-0048",
+              "Kaba Hadde Valf 9",
+              "Kaba Hadde",
+              5341
+            ],
+            [
+              "EKP-0061",
+              "Finiş Hadde Fan 11",
+              "Finiş Hadde",
+              5324
+            ],
+            [
+              "EKP-0032",
+              "Tav Fırını Pompa 2",
+              "Tav Fırını",
+              5109
+            ],
+            [
+              "EKP-0063",
+              "Sarıcı Hidrolik Ünite 2",
+              "Sarıcı",
+              4542
+            ],
+            [
+              "EKP-0062",
+              "Sarıcı Rulo 1",
+              "Sarıcı",
+              4525
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "varlik": "ekipman",
+        "ilk_n": 3,
+        "azalan": true,
+        "sira_onemli": true,
+        "deger_kolonu": "toplam_durus_dk",
+        "sira": [
+          {
+            "id": "EKP-0054",
+            "ad": "Finiş Hadde Redüktör 4",
+            "deger": 9187
+          },
+          {
+            "id": "EKP-0046",
+            "ad": "Kaba Hadde Pompa 7",
+            "deger": 7856
+          },
+          {
+            "id": "EKP-0052",
+            "ad": "Finiş Hadde Rulo 2",
+            "deger": 7473
+          }
+        ],
+        "kabul_sinir": [],
+        "alternatifler": []
+      }
+    },
+    "Z1": {
+      "puanlama": "siralama",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT hat, hat AS hat_adi, tesis,\n       SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS h1_2025_durus_dk,\n       SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS h1_2026_durus_dk,\n       SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END)\n         - SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS durus_artisi_dk,\n       ROUND(100.0 * SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END)\n         / SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN durus_suresi_dk ELSE 0 END) - 100, 1) AS artis_yuzde\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza'\nGROUP BY hat, tesis\nORDER BY durus_artisi_dk DESC, hat",
+          "kolonlar": [
+            "hat",
+            "hat_adi",
+            "tesis",
+            "h1_2025_durus_dk",
+            "h1_2026_durus_dk",
+            "durus_artisi_dk",
+            "artis_yuzde"
+          ],
+          "satirlar": [
+            [
+              "Tavlama",
+              "Tavlama",
+              "Soğuk Haddehane",
+              10157,
+              12571,
+              2414,
+              23.8
+            ],
+            [
+              "Vinçler",
+              "Vinçler",
+              "Yardımcı Tesisler",
+              6089,
+              7140,
+              1051,
+              17.3
+            ],
+            [
+              "Asitleme",
+              "Asitleme",
+              "Soğuk Haddehane",
+              6080,
+              6964,
+              884,
+              14.5
+            ],
+            [
+              "Su Arıtma",
+              "Su Arıtma",
+              "Yardımcı Tesisler",
+              11752,
+              12078,
+              326,
+              2.8
+            ],
+            [
+              "Basınçlı Hava",
+              "Basınçlı Hava",
+              "Yardımcı Tesisler",
+              8860,
+              9140,
+              280,
+              3.2
+            ],
+            [
+              "Finiş Hadde",
+              "Finiş Hadde",
+              "Sıcak Haddehane",
+              27815,
+              27322,
+              -493,
+              -1.8
+            ],
+            [
+              "Sürekli Döküm",
+              "Sürekli Döküm",
+              "Çelikhane",
+              7589,
+              6284,
+              -1305,
+              -17.2
+            ],
+            [
+              "Tandem Hadde",
+              "Tandem Hadde",
+              "Soğuk Haddehane",
+              11274,
+              9181,
+              -2093,
+              -18.6
+            ],
+            [
+              "Tav Fırını",
+              "Tav Fırını",
+              "Sıcak Haddehane",
+              16017,
+              13895,
+              -2122,
+              -13.2
+            ],
+            [
+              "EAF",
+              "EAF",
+              "Çelikhane",
+              6469,
+              3913,
+              -2556,
+              -39.5
+            ],
+            [
+              "Sarıcı",
+              "Sarıcı",
+              "Sıcak Haddehane",
+              13537,
+              10779,
+              -2758,
+              -20.4
+            ],
+            [
+              "Pota Ocağı",
+              "Pota Ocağı",
+              "Çelikhane",
+              13734,
+              9937,
+              -3797,
+              -27.6
+            ],
+            [
+              "Kaba Hadde",
+              "Kaba Hadde",
+              "Sıcak Haddehane",
+              21200,
+              16746,
+              -4454,
+              -21
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "varlik": "hat",
+        "ilk_n": 1,
+        "azalan": true,
+        "sira_onemli": true,
+        "deger_kolonu": "durus_artisi_dk",
+        "sira": [
+          {
+            "id": "Tavlama",
+            "ad": "Tavlama",
+            "deger": 2414
+          }
+        ],
+        "kabul_sinir": [],
+        "alternatifler": []
+      }
+    },
+    "Z2": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT SUM(CASE WHEN ariza_kodu = 'M01' THEN 1 ELSE 0 END) AS orijinal_m01,\n       SUM(CASE WHEN ariza_kodu_tamamlanmis = 'M01' THEN 1 ELSE 0 END) AS tahminli_m01,\n       SUM(CASE WHEN ariza_kodu IS NULL AND ariza_kodu_tamamlanmis = 'M01' THEN 1 ELSE 0 END) AS tahminle_eklenen\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND yil = 2025",
+          "kolonlar": [
+            "orijinal_m01",
+            "tahminli_m01",
+            "tahminle_eklenen"
+          ],
+          "satirlar": [
+            [
+              406,
+              410,
+              4
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": null,
+                "kolon": "tahminli_m01",
+                "deger": 410
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": null,
+                "kolon": "orijinal_m01",
+                "deger": 406
+              },
+              {
+                "anahtar": null,
+                "kolon": "tahminle_eklenen",
+                "deger": 4
+              }
+            ]
+          }
+        ],
+        "carpanlar": {},
+        "tolerans": 0.0
+      }
+    },
+    "Z3": {
+      "puanlama": "rubrik",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ekip_mttr": {
+          "sql": "SELECT ekip,\n       COUNT(*) AS kapali_ariza,\n       ROUND(AVG(cozum_dk) / 60.0, 4) AS mttr_saat,\n       ROUND(AVG(cozum_dk), 2) AS mttr_dk,\n       ROUND(AVG(bekleme_dk) / 60.0, 4) AS bekleme_saat,\n       ROUND(AVG(bekleme_dk), 2) AS bekleme_dk,\n       ROUND(AVG(onarim_dk) / 60.0, 4) AS onarim_saat,\n       ROUND(AVG(onarim_dk), 2) AS onarim_dk\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND durum = 'Kapalı' AND zaman_tutarsiz = 0\nGROUP BY ekip\nORDER BY mttr_saat DESC",
+          "kolonlar": [
+            "ekip",
+            "kapali_ariza",
+            "mttr_saat",
+            "mttr_dk",
+            "bekleme_saat",
+            "bekleme_dk",
+            "onarim_saat",
+            "onarim_dk"
+          ],
+          "satirlar": [
+            [
+              "Mekanik Bakım",
+              2227,
+              9.6471,
+              578.83,
+              5.0731,
+              304.38,
+              4.574,
+              274.44
+            ],
+            [
+              "Elektrik Bakım",
+              786,
+              8.7702,
+              526.21,
+              5.1588,
+              309.53,
+              3.6114,
+              216.69
+            ],
+            [
+              "Otomasyon",
+              288,
+              7.3801,
+              442.81,
+              5.5812,
+              334.88,
+              1.7988,
+              107.93
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "maddeler": [
+          {
+            "id": "ekip",
+            "aciklama": "En uzun MTTR'li ekibin Mekanik Bakım olduğunu söyler",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "mekanik bakım",
+              "mekanik ekip",
+              "mekanik"
+            ]
+          },
+          {
+            "id": "mttr_sayisi",
+            "aciklama": "Mekanik Bakım MTTR'sini (≈9,65 saat / ≈579 dk) verir",
+            "yasak": false,
+            "tip": "sayi",
+            "sayilar": [
+              9.6471,
+              578.83
+            ],
+            "en_az": 1
+          },
+          {
+            "id": "bilesenler",
+            "aciklama": "Bekleme (≈5,1 saat) ve onarım (≈4,6 saat) bileşenlerini sayıyla ayırır",
+            "yasak": false,
+            "tip": "sayi",
+            "sayilar": [
+              5.0731,
+              304.38,
+              4.574,
+              274.44
+            ],
+            "en_az": 2
+          },
+          {
+            "id": "bekleme_ifadesi",
+            "aciklama": "Bekleme süresinden söz eder",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "bekleme",
+              "müdahaleye kadar",
+              "müdahale öncesi",
+              "müdahaleye başlama"
+            ]
+          }
+        ]
+      }
+    },
+    "Z4": {
+      "puanlama": "sayisal",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT tesis,\n       COUNT(*) AS ariza_sayisi,\n       SUM(CASE WHEN durus_suresi_dk = 0 THEN 1 ELSE 0 END) AS durussuz_ariza,\n       ROUND(100.0 * SUM(CASE WHEN durus_suresi_dk = 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS durussuz_oran_yuzde\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza'\nGROUP BY tesis\nORDER BY durussuz_oran_yuzde DESC",
+          "kolonlar": [
+            "tesis",
+            "ariza_sayisi",
+            "durussuz_ariza",
+            "durussuz_oran_yuzde"
+          ],
+          "satirlar": [
+            [
+              "Çelikhane",
+              611,
+              247,
+              40.43
+            ],
+            [
+              "Yardımcı Tesisler",
+              685,
+              267,
+              38.98
+            ],
+            [
+              "Soğuk Haddehane",
+              575,
+              184,
+              32
+            ],
+            [
+              "Sıcak Haddehane",
+              1478,
+              423,
+              28.62
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "setler": [
+          {
+            "kaynak": "ana",
+            "degerler": [
+              {
+                "anahtar": "Çelikhane",
+                "kolon": "durussuz_oran_yuzde",
+                "deger": 40.43
+              },
+              {
+                "anahtar": "Yardımcı Tesisler",
+                "kolon": "durussuz_oran_yuzde",
+                "deger": 38.98
+              },
+              {
+                "anahtar": "Soğuk Haddehane",
+                "kolon": "durussuz_oran_yuzde",
+                "deger": 32
+              },
+              {
+                "anahtar": "Sıcak Haddehane",
+                "kolon": "durussuz_oran_yuzde",
+                "deger": 28.62
+              }
+            ],
+            "bilgi": [
+              {
+                "anahtar": "Çelikhane",
+                "kolon": "ariza_sayisi",
+                "deger": 611
+              },
+              {
+                "anahtar": "Çelikhane",
+                "kolon": "durussuz_ariza",
+                "deger": 247
+              },
+              {
+                "anahtar": "Yardımcı Tesisler",
+                "kolon": "ariza_sayisi",
+                "deger": 685
+              },
+              {
+                "anahtar": "Yardımcı Tesisler",
+                "kolon": "durussuz_ariza",
+                "deger": 267
+              },
+              {
+                "anahtar": "Soğuk Haddehane",
+                "kolon": "ariza_sayisi",
+                "deger": 575
+              },
+              {
+                "anahtar": "Soğuk Haddehane",
+                "kolon": "durussuz_ariza",
+                "deger": 184
+              },
+              {
+                "anahtar": "Sıcak Haddehane",
+                "kolon": "ariza_sayisi",
+                "deger": 1478
+              },
+              {
+                "anahtar": "Sıcak Haddehane",
+                "kolon": "durussuz_ariza",
+                "deger": 423
+              }
+            ]
+          }
+        ],
+        "carpanlar": {
+          "durussuz_oran_yuzde": [
+            1.0,
+            0.01
+          ]
+        },
+        "tolerans": 0.01
+      }
+    },
+    "Z5": {
+      "puanlama": "rubrik",
+      "beklenen_durum": [
+        "cevaplandi"
+      ],
+      "sorgular": {
+        "tip_artis": {
+          "sql": "WITH n AS (SELECT ekipman_tipi, COUNT(*) AS ekipman_sayisi FROM v_ekipman GROUP BY ekipman_tipi),\na AS (\n  SELECT ekipman_tipi,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS onceki6_ariza,\n         SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS son6_ariza\n  FROM v_is_emirleri\n  WHERE is_emri_tipi = 'Arıza'\n  GROUP BY ekipman_tipi\n)\nSELECT a.ekipman_tipi, n.ekipman_sayisi, a.onceki6_ariza, a.son6_ariza,\n       a.son6_ariza - a.onceki6_ariza AS artis,\n       ROUND(1.0 * a.onceki6_ariza / n.ekipman_sayisi, 2) AS ekipman_basi_onceki6,\n       ROUND(1.0 * a.son6_ariza / n.ekipman_sayisi, 2) AS ekipman_basi_son6,\n       ROUND(1.0 * (a.son6_ariza - a.onceki6_ariza) / n.ekipman_sayisi, 2) AS ekipman_basi_artis\nFROM a JOIN n USING (ekipman_tipi)\nORDER BY artis DESC",
+          "kolonlar": [
+            "ekipman_tipi",
+            "ekipman_sayisi",
+            "onceki6_ariza",
+            "son6_ariza",
+            "artis",
+            "ekipman_basi_onceki6",
+            "ekipman_basi_son6",
+            "ekipman_basi_artis"
+          ],
+          "satirlar": [
+            [
+              "Redüktör",
+              17,
+              141,
+              184,
+              43,
+              8.29,
+              10.82,
+              2.53
+            ],
+            [
+              "Hidrolik Ünite",
+              12,
+              93,
+              114,
+              21,
+              7.75,
+              9.5,
+              1.75
+            ],
+            [
+              "Fan",
+              14,
+              98,
+              102,
+              4,
+              7,
+              7.29,
+              0.29
+            ],
+            [
+              "Pompa",
+              16,
+              111,
+              113,
+              2,
+              6.94,
+              7.06,
+              0.13
+            ],
+            [
+              "Motor",
+              32,
+              303,
+              302,
+              -1,
+              9.47,
+              9.44,
+              -0.03
+            ],
+            [
+              "Vinç",
+              5,
+              37,
+              35,
+              -2,
+              7.4,
+              7,
+              -0.4
+            ],
+            [
+              "Kompresör",
+              3,
+              26,
+              21,
+              -5,
+              8.67,
+              7,
+              -1.67
+            ],
+            [
+              "Rulo",
+              9,
+              97,
+              91,
+              -6,
+              10.78,
+              10.11,
+              -0.67
+            ],
+            [
+              "Valf",
+              18,
+              189,
+              171,
+              -18,
+              10.5,
+              9.5,
+              -1
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "maddeler": [
+          {
+            "id": "tip",
+            "aciklama": "En çok artan tipin Redüktör olduğunu söyler",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "redüktör"
+            ]
+          },
+          {
+            "id": "normalize",
+            "aciklama": "Ekipman başına normalize edilmiş karşılaştırmayı yapar",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "ekipman başına",
+              "normalize",
+              "ekipman sayısına göre",
+              "ekipman sayısına bölün",
+              "birim ekipman"
+            ]
+          },
+          {
+            "id": "mutlak_sayilar",
+            "aciklama": "Redüktör için mutlak sayıları verir (141 → 184, +43)",
+            "yasak": false,
+            "tip": "sayi",
+            "sayilar": [
+              141,
+              184,
+              43
+            ],
+            "en_az": 1
+          },
+          {
+            "id": "normalize_sayilar",
+            "aciklama": "Redüktör için ekipman başına değeri verir (≈2,53 artış veya 8,29 → 10,82)",
+            "yasak": false,
+            "tip": "sayi",
+            "sayilar": [
+              8.29,
+              10.82,
+              2.53
+            ],
+            "en_az": 1
+          }
+        ]
+      }
+    },
+    "Z6": {
+      "puanlama": "siralama",
+      "beklenen_durum": [
+        "cevaplandi",
+        "netlestirme_gerekli"
+      ],
+      "sorgular": {
+        "ana": {
+          "sql": "SELECT ekipman_id, ekipman_adi, COUNT(*) AS ariza_sayisi\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND ay = '2026-05'\nGROUP BY ekipman_id, ekipman_adi\nORDER BY ariza_sayisi DESC, ekipman_id\nLIMIT 15",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "ariza_sayisi"
+          ],
+          "satirlar": [
+            [
+              "EKP-0058",
+              "Finiş Hadde Redüktör 8",
+              7
+            ],
+            [
+              "EKP-0089",
+              "Tavlama Redüktör 3",
+              4
+            ],
+            [
+              "EKP-0106",
+              "Basınçlı Hava Kompresör 1",
+              4
+            ],
+            [
+              "EKP-0124",
+              "Vinçler Motor 10",
+              4
+            ],
+            [
+              "EKP-0017",
+              "Pota Ocağı Motor 9",
+              3
+            ],
+            [
+              "EKP-0018",
+              "Pota Ocağı Motor 10",
+              3
+            ],
+            [
+              "EKP-0032",
+              "Tav Fırını Pompa 2",
+              3
+            ],
+            [
+              "EKP-0040",
+              "Kaba Hadde Valf 1",
+              3
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              3
+            ],
+            [
+              "EKP-0050",
+              "Kaba Hadde Motor 11",
+              3
+            ],
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              3
+            ],
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              3
+            ],
+            [
+              "EKP-0056",
+              "Finiş Hadde Redüktör 6",
+              3
+            ],
+            [
+              "EKP-0057",
+              "Finiş Hadde Hidrolik Ünite 7",
+              3
+            ],
+            [
+              "EKP-0059",
+              "Finiş Hadde Valf 9",
+              3
+            ]
+          ]
+        },
+        "haziran": {
+          "sql": "SELECT ekipman_id, ekipman_adi, COUNT(*) AS ariza_sayisi\nFROM v_is_emirleri\nWHERE is_emri_tipi = 'Arıza' AND ay = '2026-06'\nGROUP BY ekipman_id, ekipman_adi\nORDER BY ariza_sayisi DESC, ekipman_id\nLIMIT 15",
+          "kolonlar": [
+            "ekipman_id",
+            "ekipman_adi",
+            "ariza_sayisi"
+          ],
+          "satirlar": [
+            [
+              "EKP-0006",
+              "EAF Pompa 6",
+              5
+            ],
+            [
+              "EKP-0069",
+              "Sarıcı Valf 8",
+              5
+            ],
+            [
+              "EKP-0038",
+              "Tav Fırını Motor 8",
+              4
+            ],
+            [
+              "EKP-0039",
+              "Tav Fırını Valf 9",
+              4
+            ],
+            [
+              "EKP-0053",
+              "Finiş Hadde Motor 3",
+              4
+            ],
+            [
+              "EKP-0054",
+              "Finiş Hadde Redüktör 4",
+              4
+            ],
+            [
+              "EKP-0003",
+              "EAF Motor 3",
+              3
+            ],
+            [
+              "EKP-0009",
+              "Pota Ocağı Fan 1",
+              3
+            ],
+            [
+              "EKP-0025",
+              "Sürekli Döküm Hidrolik Ünite 6",
+              3
+            ],
+            [
+              "EKP-0033",
+              "Tav Fırını Rulo 3",
+              3
+            ],
+            [
+              "EKP-0043",
+              "Kaba Hadde Rulo 4",
+              3
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              3
+            ],
+            [
+              "EKP-0049",
+              "Kaba Hadde Redüktör 10",
+              3
+            ],
+            [
+              "EKP-0051",
+              "Finiş Hadde Motor 1",
+              3
+            ],
+            [
+              "EKP-0052",
+              "Finiş Hadde Rulo 2",
+              3
+            ]
+          ]
+        }
+      },
+      "beklenen": {
+        "varlik": "ekipman",
+        "ilk_n": 3,
+        "azalan": true,
+        "sira_onemli": true,
+        "deger_kolonu": "ariza_sayisi",
+        "sira": [
+          {
+            "id": "EKP-0058",
+            "ad": "Finiş Hadde Redüktör 8",
+            "deger": 7
+          },
+          {
+            "id": "EKP-0089",
+            "ad": "Tavlama Redüktör 3",
+            "deger": 4
+          },
+          {
+            "id": "EKP-0106",
+            "ad": "Basınçlı Hava Kompresör 1",
+            "deger": 4
+          }
+        ],
+        "kabul_sinir": [
+          "EKP-0124"
+        ],
+        "alternatifler": [
+          {
+            "varlik": "ekipman",
+            "ilk_n": 3,
+            "azalan": true,
+            "sira_onemli": true,
+            "deger_kolonu": "ariza_sayisi",
+            "sira": [
+              {
+                "id": "EKP-0006",
+                "ad": "EAF Pompa 6",
+                "deger": 5
+              },
+              {
+                "id": "EKP-0069",
+                "ad": "Sarıcı Valf 8",
+                "deger": 5
+              },
+              {
+                "id": "EKP-0038",
+                "ad": "Tav Fırını Motor 8",
+                "deger": 4
+              }
+            ],
+            "kabul_sinir": [
+              "EKP-0039",
+              "EKP-0053",
+              "EKP-0054"
+            ],
+            "kaynak": "haziran"
+          }
+        ]
+      },
+      "cevaplandi_icin_varsayim_gerekli": true
+    }
+  }
+}

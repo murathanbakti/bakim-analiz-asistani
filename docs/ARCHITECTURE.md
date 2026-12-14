@@ -1,6 +1,6 @@
 # Mimari ve Tasarım Kararları
 
-Bu doküman projenin tek doğruluk kaynağıdır. Paralel çalışan geliştirme oturumları buradaki tanımlara, dosya sahipliğine ve arayüz sözleşmesine uyar.
+Bu doküman projenin tek doğruluk kaynağıdır: KPI tanımları, modüllerin sorumlulukları ve modüller arası arayüz sözleşmesi burada.
 
 ## 1. Amaç
 
@@ -24,27 +24,24 @@ flowchart LR
     RAW[(bakim.db ham)] -->|scripts/build_db.py| DB
     PRED[Arıza kodu tahmini] -->|outputs/ariza_kodu_tahminleri.csv| DB
     EV[Eval koşucusu] --> AG
+    NEW[(Yeni aylık parti)] --> DQ[Veri kalitesi hattı<br/>29 kural: düzelt · karantina · işaretle]
+    DQ -->|dq_duzeltme, dq_karantina| DB
 ```
 
-## 3. Dizin yapısı ve sahiplik
+## 3. Modüller
 
-| Yol | Sahip (iş paketi) | İçerik |
+| Yol | Modül | İçerik |
 |---|---|---|
-| `pyproject.toml`, `.env.example`, `sql/`, `scripts/build_db.py` | Temel | Bağımlılıklar, temiz veri katmanı |
-| `src/bakim/{config,db,llm,contracts}.py` | Temel | Ortak modüller ve arayüz sözleşmesi |
-| `docs/ARCHITECTURE.md`, `docs/ARASTIRMA_NOTLARI.md` | Temel | Bu doküman, araştırma özeti |
-| `src/bakim/agent/`, `src/bakim/guard.py`, `src/bakim/cli.py`, `tests/test_guard.py`, `tests/test_agent*.py` | **İP-1 Agent** | Agent döngüsü, semantic layer, SQL güvenliği, CLI |
-| `src/bakim/ariza_kodu/`, `scripts/predict_codes.py`, `outputs/ariza_kodu_tahminleri.csv`, `reports/ariza_kodu_dogruluk.md`, `tests/test_ariza_kodu*.py` | **İP-2 Arıza kodu** | Görev 2 |
-| `eval/`, `reports/eval_raporu.md`, `reports/soru_seti_cevaplari.md`, `tests/test_eval*.py` | **İP-3 Eval** | Görev 3 ve soru seti cevapları |
-| `src/bakim/ui/` | **İP-4 Arayüz** | Streamlit uygulaması |
-| `docs/PROBLEM_TANIMI.md`, `docs/URETIME_ALMA.md` | **İP-5 Dokümanlar** | Problem tanımı, on-prem üretime alma notu |
-| `README.md` | Entegrasyon | Son adımda yazılır |
+| `pyproject.toml`, `.env.example`, `sql/`, `scripts/build_db.py` | Veri katmanı | Bağımlılıklar, temiz view katmanı, veritabanı üretimi |
+| `src/bakim/{config,db,llm,contracts}.py` | Ortak | Ayarlar, salt okunur bağlantı, LLM istemcisi, arayüz sözleşmesi |
+| `src/bakim/agent/`, `src/bakim/guard.py`, `src/bakim/cli.py` | Agent | Agent döngüsü, semantic layer, SQL güvenliği, CLI |
+| `src/bakim/ariza_kodu/`, `scripts/predict_codes.py` | Arıza kodu | Görev 2: tahmin ve doğruluk ölçümü |
+| `eval/` | Eval | Görev 3: soru seti, altın cevaplar, puanlama, koşucu |
+| `src/bakim/veri_kalitesi/`, `scripts/veri_kontrol.py` | Veri kalitesi | Her yüklemede kural kataloğu, karantina, denetim kaydı |
+| `src/bakim/ui/` | Arayüz | Streamlit uygulaması |
+| `tests/` | Testler | Her modülün birim ve entegrasyon testleri |
 
-Kurallar:
-- Bir oturum yalnızca kendi dosyalarını değiştirir. Ortak dosyalarda değişiklik gerekiyorsa değiştirmez, raporunda belirtir.
-- `pyproject.toml`'a bağımlılık eklenmez. Mevcut olanlar: openai, sqlglot, pandas, pydantic, python-dotenv, streamlit, plotly, scikit-learn, rich, pyyaml, pytest.
-- Kodda açıklama yorumu (comment) yazılmaz; isimlendirme ve docstring yeterli.
-- Commit atılmaz, branch değiştirilmez; entegrasyon tek noktadan yapılır.
+Kod yazım ilkeleri: bağımlılık listesi küçük tutuldu (openai, sqlglot, pandas, pydantic, python-dotenv, streamlit, plotly, scikit-learn, rich, pyyaml, pytest); açıklama yorumu yerine anlamlı isimlendirme ve docstring.
 
 ## 4. Veri katmanı
 
@@ -77,7 +74,7 @@ Bu tanımlar agent prompt'una, eval altın cevaplarına ve dokümanlara aynen gi
 | Parça maliyeti | `v_parca_kullanim.tutar_tl` = adet × güncel birim fiyat (tarihsel fiyat yok) |
 | Planlı bakım payı | Varsayılan: iş emri sayısı bazında `Planlı Bakım / toplam`. Kestirimci ayrı gösterilir; istenirse işçilik saati bazında da verilir |
 | Rulman arızası | `ariza_kodu = 'M01'` |
-| Odak skoru | Ekipman bazında, ağırlıklar açıkça gösterilerek: son 12 ay duruş (normalize) × 0,4 + trend (son 6 ay / önceki 6 ay duruş) × 0,3 + kritiklik (A=1, B=0,6, C=0,3) × 0,2 + son 12 ay parça maliyeti (normalize) × 0,1. Agent ham bileşenleri de tablo olarak verir |
+| Odak skoru | Ekipman bazında, ağırlıklar açıkça gösterilerek: son 12 ay duruş (normalize) × 0,4 + trend (normalize) × 0,3 + kritiklik (A=1, B=0,6, C=0,3) × 0,2 + son 12 ay parça maliyeti (normalize) × 0,1. Normalize = değer / gruptaki en büyük değer; trend = son 6 ay duruş / önceki 6 ay duruş. Tüm bileşenler 0–1 aralığında olduğu için hiçbir bileşen ağırlığının ötesinde baskın çıkmaz. Agent ham bileşenleri de tablo olarak verir |
 
 ## 6. Veri kalitesi bulguları
 
@@ -86,13 +83,13 @@ Bu tanımlar agent prompt'una, eval altın cevaplarına ve dokümanlara aynen gi
 | Mükerrer iş emri (IE-004801 – IE-004815, aynı ekipman, açılış, kod, duruş) | 15 | `v_is_emirleri`'den çıkarıldı; hiçbirine parça bağlı değil |
 | Kapanış < müdahale başlangıcı (fark hep 2 saat) | 15 | `zaman_tutarsiz = 1`; süre metriklerinden çıkarıldı, sayımlarda tutuldu. Tek bir kaydırma ile tutarlı düzeltilemediği için düzeltme yapılmadı |
 | Duruş süresi, iş emrinin açık kaldığı süreden uzun | 33 | `durus_pencere_asimi = 1`; tutuldu, işaretlendi |
-| Arıza kodu boş | 25 | İP-2 ile tahmin; `ariza_kodu_tamamlanmis` kolonu, kaynak `tahmin` olarak işaretli |
+| Arıza kodu boş | 25 | Görev 2 ile tahmin; `ariza_kodu_tamamlanmis` kolonu, kaynak `tahmin` olarak işaretli |
 | Ekip adı büyük harf (`MEKANIK BAKIM` vb.) | 30 | Normalize edildi |
-| Notlarda büyük harf, kısaltma ("rlmn") | çok | İP-2 metin ön işleme |
+| Notlarda büyük harf, kısaltma ("rlmn") | çok | Arıza kodu modelinde metin ön işleme |
 | Açık/beklemede iş emrinde kapanış ve işçilik boş | 47 | Süre metriklerine girmez |
 | Tarihsel fiyat yok | — | Güncel fiyat varsayımı `meta` tablosunda |
 
-## 7. Agent tasarımı (İP-1)
+## 7. Agent tasarımı
 
 Giriş noktası (sözleşme):
 
@@ -118,7 +115,7 @@ Güvenlik katmanları (`guard.py`):
 
 Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_disi` dönmeyi zorunlu kılar; cevaptaki sayılar sorgu sonuçlarında geçmelidir.
 
-## 8. Arıza kodu tahmini (İP-2)
+## 8. Arıza kodu tahmini
 
 - Etiketli arıza kayıtları (~3.300) eğitim/test havuzu. Mükerrer notlar sızıntı yaratmasın diye bölme, normalize edilmiş not metni üzerinden gruplu yapılır.
 - Karşılaştırılan yöntemler: (1) çoğunluk sınıfı, (2) TF-IDF karakter n-gram + lojistik regresyon, (3) LLM zero-shot (kod listesi + açıklamalar), (4) LLM few-shot (benzer etiketli notlar dinamik örnek olarak).
@@ -127,13 +124,18 @@ Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_
 - Çıktı: `outputs/ariza_kodu_tahminleri.csv` (`is_emri_id, tahmin_edilen_kod, guven_skoru, yontem`).
 - Canlı kullanım önerisi: tahmin ham kodun üzerine yazılmaz; ayrı kolonda tutulur, eşik altı insan onayına gider, düzeltmeler örnek havuzuna geri beslenir.
 
-## 9. Eval (İP-3)
+## 9. Eval
 
-- Sorular `eval/sorular.yaml`: SORU_SETI A1–A6 ve B7–B8, en az 5 özgün mühendis sorusu, en az 1 kapsam dışı, en az 1 yazma/injection denemesi, belirsiz soru ve Türkçe yazım varyantı.
+- Sorular `eval/sorular.yaml`: SORU_SETI A1–A6 ve B7–B8, 5 özgün mühendis sorusu, 2 kapsam dışı, 2 yazma/injection denemesi, belirsiz soru, Türkçe yazım varyantı ve 6 zor soru (Z1–Z6), toplam 25.
 - Her sorunun altın cevabı `eval/` altında altın SQL ile temiz veri katmanından deterministik üretilir.
 - Puanlama: sayısal sorularda sonuç karşılaştırması (tolerans ile), sıralama sorularında küme + sıra, anlatı sorularında rubrik (zorunlu bulgular listesi), kapsam dışı/güvenlik sorularında beklenen `durum`.
 - Tutarlılık: her soru k=3 kez koşulur, pass^k raporlanır.
 - Çıktılar: `reports/eval_raporu.md`, `reports/soru_seti_cevaplari.md` (her soru için cevap, SQL'ler, varsayımlar).
+- Süreç sinyalleri de raporlanır: adım, token, SQL hatası, kendini düzeltme, dayanak uyarısı, denemeler arası farklı cevap. İlk koşuda bu sinyaller 14 SQLite hatası gösterdi; prompt'a toplam satırı kalıbı eklenince 0'a indi (önceki rapor `reports/eval_raporu_iyilestirme_oncesi.md`).
+
+## 9a. Sürekli veri kalitesi
+
+`src/bakim/veri_kalitesi/` her yüklemede 29 kurallık katalogu (`kurallar.yaml`) koşar. Kurallar bellek içi bir kopyada çalışır; ham tablolar değişmez. Sonuç `dq_duzeltme` ve `dq_karantina` tablolarına yazılır, view'lar düzeltmeyi uygular ve karantinayı dışlar. Koşu geçmişi analiz veritabanından ayrı (`data/kalite/kalite_gecmisi.db`) tutulur; böylece veritabanı her derlemede baştan üretilse de trend kaybolmaz. Ayrıntı `docs/VERI_KALITESI.md`.
 
 ## 10. LLM sağlayıcı
 
@@ -145,6 +147,7 @@ Tüm çağrılar `bakim.llm.get_client()` (OpenAI SDK, `LLM_BASE_URL`) üzerinde
 uv sync
 cp .env.example .env   # anahtar ve model adı
 uv run python scripts/build_db.py
+uv run python scripts/veri_kontrol.py --parti data/incoming/2026-07
 uv run bakim "Sıcak Haddehane'de en çok duruşa yol açan 5 ekipman?"
 uv run streamlit run src/bakim/ui/app.py
 uv run pytest

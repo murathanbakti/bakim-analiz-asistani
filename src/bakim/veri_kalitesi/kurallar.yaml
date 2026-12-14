@@ -1,0 +1,329 @@
+versiyon: "1.0"
+
+alarm:
+  trend_katsayisi: 2.0
+  en_az_ihlal: 3
+  karsilastirilan_kosu: 5
+
+ariza_kodu_guven_esigi: 0.6
+
+kurallar:
+
+  - id: ekip_yazimi
+    aciklama: Ekip adı standart yazımdan farklı (büyük harf, fazla boşluk, Türkçe karakter)
+    tablo: is_emirleri
+    tip: normalize
+    kolon: ekip
+    degerler: [Mekanik Bakım, Elektrik Bakım, Otomasyon]
+    siddet: otomatik_duzelt
+    ele_alis: Standart yazıma çevrilir; orijinal değer denetim kaydında kalır
+
+  - id: durum_yazimi
+    aciklama: Durum değeri standart yazımdan farklı
+    tablo: is_emirleri
+    tip: normalize
+    kolon: durum
+    degerler: [Açık, Beklemede, Kapalı]
+    siddet: otomatik_duzelt
+    ele_alis: Standart yazıma çevrilir; orijinal değer denetim kaydında kalır
+
+  - id: tip_yazimi
+    aciklama: İş emri tipi standart yazımdan farklı
+    tablo: is_emirleri
+    tip: normalize
+    kolon: is_emri_tipi
+    degerler: [Arıza, Planlı Bakım, Kestirimci]
+    siddet: otomatik_duzelt
+    ele_alis: Standart yazıma çevrilir; orijinal değer denetim kaydında kalır
+
+  - id: zorunlu_alanlar
+    aciklama: Kimlik, ekipman, tip, açılış zamanı, başlama zamanı ve durum dolu olmalı
+    tablo: is_emirleri
+    tip: zorunlu
+    kolonlar: [is_emri_id, ekipman_id, is_emri_tipi, acilis_zamani, baslama_zamani, durum]
+    siddet: karantina
+    ele_alis: Eksik alan kaynak sistemde tamamlanır
+
+  - id: is_emri_id_tekil
+    aciklama: Aynı iş emri numarası daha önce kullanılmış
+    tablo: is_emirleri
+    tip: sql
+    siddet: karantina
+    ele_alis: İlk kayıt tutulur; sonraki kayıt veri sorumlusunca incelenir
+    sql: |
+      SELECT k._satir, k.is_emri_id AS kayit_id,
+             'Bu numara daha önce kullanılmış' AS detay
+      FROM is_emirleri k
+      WHERE EXISTS (
+        SELECT 1 FROM tum_is_emirleri t
+        WHERE t.is_emri_id = k.is_emri_id
+          AND (t._kaynak = 'onceki' OR t._satir < k._satir)
+      )
+
+  - id: mukerrer_icerik
+    aciklama: Aynı ekipman, açılış zamanı, tip, arıza kodu ve duruşla ikinci kez girilmiş kayıt
+    tablo: is_emirleri
+    tip: sql
+    siddet: karantina
+    ele_alis: Kopya analizden çıkarılır; orijinal kayıt tutulur
+    alarm_esigi: 0.005
+    sql: |
+      SELECT k._satir, k.is_emri_id AS kayit_id,
+             'Orijinal: ' || MIN(t.is_emri_id) AS detay
+      FROM is_emirleri k
+      JOIN tum_is_emirleri t
+        ON t.ekipman_id = k.ekipman_id
+       AND t.acilis_zamani = k.acilis_zamani
+       AND t.is_emri_tipi = k.is_emri_tipi
+       AND COALESCE(t.ariza_kodu, '') = COALESCE(k.ariza_kodu, '')
+       AND t.durus_suresi_dk = k.durus_suresi_dk
+       AND t.is_emri_id <> k.is_emri_id
+       AND (t._kaynak = 'onceki' OR t.is_emri_id < k.is_emri_id)
+      GROUP BY k._satir, k.is_emri_id
+
+  - id: ekipman_referansi
+    aciklama: Ekipman ana veride yok
+    tablo: is_emirleri
+    tip: referans
+    kolon: ekipman_id
+    hedef: ekipman.ekipman_id
+    siddet: karantina
+    ele_alis: Ekipman ana veriye eklenir ya da kayıt doğru ekipmana bağlanır
+
+  - id: ariza_kodu_referansi
+    aciklama: Arıza kodu kod listesinde yok
+    tablo: is_emirleri
+    tip: referans
+    kolon: ariza_kodu
+    hedef: ariza_kodlari.ariza_kodu
+    bos_olabilir: true
+    siddet: karantina
+    ele_alis: Kod listesi güncellenir ya da kayıt doğru koda çevrilir
+
+  - id: izinli_tip
+    aciklama: İş emri tipi tanımlı değerlerden biri değil
+    tablo: is_emirleri
+    tip: izinli_degerler
+    kolon: is_emri_tipi
+    degerler: [Arıza, Planlı Bakım, Kestirimci]
+    siddet: karantina
+    ele_alis: Kaynak sistemde doğru tip seçilir
+
+  - id: izinli_durum
+    aciklama: Durum tanımlı değerlerden biri değil
+    tablo: is_emirleri
+    tip: izinli_degerler
+    kolon: durum
+    degerler: [Açık, Beklemede, Kapalı]
+    siddet: karantina
+    ele_alis: Kaynak sistemde doğru durum seçilir
+
+  - id: izinli_ekip
+    aciklama: Ekip tanımlı ekiplerden biri değil (otomatik düzeltmeden sonra)
+    tablo: is_emirleri
+    tip: izinli_degerler
+    kolon: ekip
+    degerler: [Mekanik Bakım, Elektrik Bakım, Otomasyon]
+    bos_olabilir: true
+    siddet: karantina
+    ele_alis: Yeni ekipse listeye eklenir, değilse kayıt düzeltilir
+
+  - id: izinli_oncelik
+    aciklama: Öncelik 1, 2 veya 3 olmalı
+    tablo: is_emirleri
+    tip: izinli_degerler
+    kolon: oncelik
+    degerler: [1, 2, 3]
+    siddet: karantina
+    ele_alis: Kaynak sistemde öncelik düzeltilir
+
+  - id: tarih_bicimi
+    aciklama: Tarih 'YYYY-AA-GG SS:DD' biçiminde değil ya da geçersiz
+    tablo: is_emirleri
+    tip: tarih_bicimi
+    kolonlar: [acilis_zamani, baslama_zamani, kapanis_zamani]
+    siddet: karantina
+    ele_alis: Aktarım biçimi düzeltilir; tahmin ederek dönüştürülmez
+
+  - id: gelecek_tarih
+    aciklama: Tarih, koşu gününden ileride
+    tablo: is_emirleri
+    tip: sql
+    siddet: karantina
+    ele_alis: Kaynak sistemde tarih düzeltilir
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id,
+             'En ileri tarih: ' || MAX(acilis_zamani, baslama_zamani, COALESCE(kapanis_zamani, '')) AS detay
+      FROM is_emirleri
+      WHERE julianday(acilis_zamani) > julianday(:bugun)
+         OR julianday(baslama_zamani) > julianday(:bugun)
+         OR julianday(kapanis_zamani) > julianday(:bugun)
+
+  - id: baslama_acilistan_once
+    aciklama: Müdahale başlangıcı iş emri açılışından önce
+    tablo: is_emirleri
+    tip: sql
+    siddet: karantina
+    ele_alis: Bekleme süresi negatif çıkacağı için analize alınmaz; kaynakta düzeltilir
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id,
+             'Açılış ' || acilis_zamani || ', başlama ' || baslama_zamani AS detay
+      FROM is_emirleri
+      WHERE julianday(baslama_zamani) < julianday(acilis_zamani)
+
+  - id: durum_kapanis_tutarliligi
+    aciklama: Kapalı iş emrinde kapanış boş ya da açık/bekleyen iş emrinde kapanış dolu
+    tablo: is_emirleri
+    tip: sql
+    siddet: karantina
+    ele_alis: Durum ya da kapanış zamanı kaynakta düzeltilir
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id,
+             'Durum ' || durum || ', kapanış ' || COALESCE(kapanis_zamani, 'boş') AS detay
+      FROM is_emirleri
+      WHERE (durum = 'Kapalı' AND kapanis_zamani IS NULL)
+         OR (durum IN ('Açık', 'Beklemede') AND kapanis_zamani IS NOT NULL)
+
+  - id: durus_negatif
+    aciklama: Duruş süresi negatif ya da sayı değil
+    tablo: is_emirleri
+    tip: aralik
+    kolon: durus_suresi_dk
+    min: 0
+    siddet: karantina
+    ele_alis: Kaynakta düzeltilir; duruş toplamlarını bozmaması için analize alınmaz
+
+  - id: parca_kullanim_id_tekil
+    aciklama: Aynı parça kullanım numarası daha önce kullanılmış
+    tablo: parca_kullanim
+    tip: sql
+    siddet: karantina
+    ele_alis: İlk kayıt tutulur; sonraki kayıt incelenir
+    sql: |
+      SELECT k._satir, k.kullanim_id AS kayit_id,
+             'Bu numara daha önce kullanılmış' AS detay
+      FROM parca_kullanim k
+      WHERE EXISTS (
+        SELECT 1 FROM tum_parca_kullanim t
+        WHERE t.kullanim_id = k.kullanim_id
+          AND (t._kaynak = 'onceki' OR t._satir < k._satir)
+      )
+
+  - id: parca_is_emri_referansi
+    aciklama: Parça kullanımı var olmayan bir iş emrine bağlı
+    tablo: parca_kullanim
+    tip: referans
+    kolon: is_emri_id
+    hedef: tum_is_emirleri.is_emri_id
+    siddet: karantina
+    ele_alis: İş emri numarası kaynakta düzeltilir
+
+  - id: malzeme_referansi
+    aciklama: Malzeme kodu malzeme listesinde yok
+    tablo: parca_kullanim
+    tip: referans
+    kolon: malzeme_kodu
+    hedef: malzemeler.malzeme_kodu
+    siddet: karantina
+    ele_alis: Malzeme ana veriye eklenir ya da kod düzeltilir
+
+  - id: adet_aralik
+    aciklama: Parça adedi 1 ile 50 arasında olmalı
+    tablo: parca_kullanim
+    tip: aralik
+    kolon: adet
+    min: 1
+    max: 50
+    siddet: karantina
+    ele_alis: Kaynakta düzeltilir; maliyet toplamlarını bozmaması için analize alınmaz
+
+  - id: zaman_tutarsiz
+    aciklama: Kapanış zamanı müdahale başlangıcından önce
+    tablo: is_emirleri
+    tip: sql
+    siddet: isaretle
+    ele_alis: Sayımlarda tutulur, süre metriklerinden (MTTR, bekleme, onarım) çıkarılır
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id,
+             'Başlama ' || baslama_zamani || ', kapanış ' || kapanis_zamani AS detay
+      FROM is_emirleri
+      WHERE kapanis_zamani IS NOT NULL AND kapanis_zamani < baslama_zamani
+
+  - id: durus_pencere_asimi
+    aciklama: Duruş süresi iş emrinin açık kaldığı süreden uzun
+    tablo: is_emirleri
+    tip: sql
+    siddet: isaretle
+    ele_alis: Tutulur ve işaretlenir; hat duruşu iş emri açılmadan başlamış olabilir
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id,
+             'Duruş ' || durus_suresi_dk || ' dk, açık kalma '
+               || CAST(ROUND((julianday(kapanis_zamani) - julianday(acilis_zamani)) * 1440) AS INTEGER) || ' dk' AS detay
+      FROM is_emirleri
+      WHERE kapanis_zamani IS NOT NULL
+        AND durus_suresi_dk > ROUND((julianday(kapanis_zamani) - julianday(acilis_zamani)) * 1440) + 1
+
+  - id: ariza_kodu_bos
+    aciklama: Arıza iş emrinde arıza kodu boş
+    tablo: is_emirleri
+    tip: sql
+    siddet: isaretle
+    kuyruk: ariza_kodu_onayi
+    ele_alis: Arıza kodu tahminine gönderilir; güven eşiğin altındaysa insan onayı beklenir
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id, aciklama AS detay
+      FROM is_emirleri
+      WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IS NULL
+
+  - id: acik_is_emri
+    aciklama: Açık ya da bekleyen iş emri; kapanış ve işçilik henüz yok
+    tablo: is_emirleri
+    tip: sql
+    siddet: isaretle
+    alarm: false
+    ele_alis: Sayımlarda tutulur; süre ve işçilik metriklerine girmez
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id, durum AS detay
+      FROM is_emirleri
+      WHERE durum IN ('Açık', 'Beklemede')
+
+  - id: durus_ust_sinir
+    aciklama: Duruş süresi 48 saati aşıyor
+    tablo: is_emirleri
+    tip: aralik
+    kolon: durus_suresi_dk
+    max: 2880
+    siddet: isaretle
+    ele_alis: Tutulur; bakım mühendisi gerçek mi diye teyit eder
+
+  - id: iscilik_aralik
+    aciklama: İşçilik 0,1 ile 80 saat arasında olmalı
+    tablo: is_emirleri
+    tip: aralik
+    kolon: iscilik_saat
+    min: 0.1
+    max: 80
+    siddet: isaretle
+    ele_alis: Tutulur; işçilik toplamlarında dikkatle kullanılır
+
+  - id: kapali_iscilik_bos
+    aciklama: Kapalı iş emrinde işçilik boş
+    tablo: is_emirleri
+    tip: sql
+    siddet: isaretle
+    ele_alis: Tutulur; işçilik toplamlarında eksik sayılır
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id, 'İşçilik boş' AS detay
+      FROM is_emirleri
+      WHERE durum = 'Kapalı' AND iscilik_saat IS NULL
+
+  - id: ariza_disi_kod_dolu
+    aciklama: Arıza dışındaki iş emrinde arıza kodu dolu
+    tablo: is_emirleri
+    tip: sql
+    siddet: isaretle
+    ele_alis: Tutulur; arıza analizlerine zaten girmez
+    sql: |
+      SELECT _satir, is_emri_id AS kayit_id, is_emri_tipi || ' / ' || ariza_kodu AS detay
+      FROM is_emirleri
+      WHERE is_emri_tipi <> 'Arıza' AND ariza_kodu IS NOT NULL

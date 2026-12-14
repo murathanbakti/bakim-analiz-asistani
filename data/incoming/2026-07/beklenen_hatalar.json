@@ -1,0 +1,170 @@
+[
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005211",
+    "hata": "ekip yazımı 'MEKANIK BAKIM'",
+    "beklenen_kural": "ekip_yazimi",
+    "beklenen_kategori": "otomatik_duzelt"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005117",
+    "hata": "ekip yazımı 'ELEKTRIK BAKIM'",
+    "beklenen_kural": "ekip_yazimi",
+    "beklenen_kategori": "otomatik_duzelt"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005112",
+    "hata": "ekip yazımı 'OTOMASYON'",
+    "beklenen_kural": "ekip_yazimi",
+    "beklenen_kategori": "otomatik_duzelt"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005090",
+    "hata": "ekip yazımı '  mekanik   bakım '",
+    "beklenen_kural": "ekip_yazimi",
+    "beklenen_kategori": "otomatik_duzelt"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005129",
+    "hata": "arıza kodu boş",
+    "beklenen_kural": "ariza_kodu_bos",
+    "beklenen_kategori": "isaretle"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005077",
+    "hata": "arıza kodu boş",
+    "beklenen_kural": "ariza_kodu_bos",
+    "beklenen_kategori": "isaretle"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005246",
+    "hata": "arıza kodu boş",
+    "beklenen_kural": "ariza_kodu_bos",
+    "beklenen_kategori": "isaretle"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005044",
+    "hata": "kapanış başlamadan 2 saat önce",
+    "beklenen_kural": "zaman_tutarsiz",
+    "beklenen_kategori": "isaretle"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005128",
+    "hata": "kapanış başlamadan 2 saat önce",
+    "beklenen_kural": "zaman_tutarsiz",
+    "beklenen_kategori": "isaretle"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005108",
+    "hata": "duruş açık kalma süresinden uzun",
+    "beklenen_kural": "durus_pencere_asimi",
+    "beklenen_kategori": "isaretle"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005240",
+    "hata": "negatif duruş -45",
+    "beklenen_kural": "durus_negatif",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005007",
+    "hata": "negatif duruş -120",
+    "beklenen_kural": "durus_negatif",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005201",
+    "hata": "bilinmeyen ekipman EKP-0999",
+    "beklenen_kural": "ekipman_referansi",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005035",
+    "hata": "bilinmeyen ekipman EKP-0127",
+    "beklenen_kural": "ekipman_referansi",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005004",
+    "hata": "müdahale açılıştan 1 saat önce",
+    "beklenen_kural": "baslama_acilistan_once",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005023",
+    "hata": "tarih bir yıl ileride",
+    "beklenen_kural": "gelecek_tarih",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005162",
+    "hata": "tarih GG.AA.YYYY biçiminde",
+    "beklenen_kural": "tarih_bicimi",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005196",
+    "hata": "tanımsız durum 'Tamamlandı'",
+    "beklenen_kural": "izinli_durum",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005251",
+    "hata": "parti içinde mükerrer (IE-005082)",
+    "beklenen_kural": "mukerrer_icerik",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005252",
+    "hata": "parti içinde mükerrer (IE-005109)",
+    "beklenen_kural": "mukerrer_icerik",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-005253",
+    "hata": "önceki aydan tekrar gönderilmiş kayıt (IE-001291)",
+    "beklenen_kural": "mukerrer_icerik",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "is_emirleri",
+    "kayit_id": "IE-004500",
+    "hata": "mevcut bir iş emri numarası yeniden kullanılmış",
+    "beklenen_kural": "is_emri_id_tekil",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "parca_kullanim",
+    "kayit_id": "PK-005022",
+    "hata": "bilinmeyen malzeme MLZ-9999",
+    "beklenen_kural": "malzeme_referansi",
+    "beklenen_kategori": "karantina"
+  },
+  {
+    "tablo": "parca_kullanim",
+    "kayit_id": "PK-005180",
+    "hata": "parça adedi 0",
+    "beklenen_kural": "adet_aralik",
+    "beklenen_kategori": "karantina"
+  }
+]

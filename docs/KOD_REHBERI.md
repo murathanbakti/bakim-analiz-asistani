@@ -1,0 +1,282 @@
+# Kod Rehberi
+
+Bu doküman sunuma hazırlık için: kodun her parçasının ne yaptığını, neden öyle yapıldığını ve sunumda gelebilecek soruları bir arada tutuyor. Okuma sırası önerisi: önce §1 ve §2, sonra kodu §3'teki sırayla aç.
+
+## 1. Bir soru sistemin içinden nasıl geçiyor
+
+Örnek: "Sıcak Haddehane'de duruşu azaltmak için hangi 3 ekipmana odaklanmalıyız?"
+
+```mermaid
+sequenceDiagram
+    participant K as Kullanıcı (UI / CLI)
+    participant A as agent.answer()
+    participant M as LLM
+    participant G as guard.calistir()
+    participant D as bakim_analiz.db (salt okunur)
+
+    K->>A: soru
+    A->>A: sistem prompt'u (şema + tanımlar + kurallar)
+    loop en fazla 8 adım
+        A->>M: mesajlar + araçlar
+        M-->>A: sql_calistir(sql, amac)
+        A->>G: sql
+        G->>G: AST kontrolü, LIMIT
+        G->>D: authorizer + zaman aşımı ile çalıştır
+        D-->>G: satırlar
+        G-->>A: sonuç / ret mesajı
+        A-->>M: sonuç JSON (ilk 100 satır)
+    end
+    M-->>A: sonuc_ver(cevap, durum, varsayımlar, tablo)
+    A->>A: sayı-dayanak kontrolü
+    A-->>K: AgentResult (cevap, SQL adımları, varsayımlar, tablo)
+```
+
+1. `answer()` sistem prompt'unu kurar. Prompt'ta izinli view'ların kolonları, gerçek veriden okunan değer listeleri (tesis/hat, arıza kodları, malzemeler), tanımlar ve kurallar var.
+2. Model `sql_calistir` aracını çağırır. Bu soruda tipik olarak tek bir büyük CTE ile ekipman bazında son 12 ay duruş, son 6 ay ve önceki 6 ay duruş, parça maliyeti ve kritiklik hesaplanır, odak skoru SQL'de çıkar.
+3. Her SQL önce `guard`dan geçer; reddedilirse sebep Türkçe olarak modele döner, model düzeltip tekrar dener.
+4. Model `sonuc_ver` ile biter. Döngü cevaptaki sayıların sorgu sonuçlarında geçip geçmediğine bakar; geçmeyen sayı varsa cevabı bir kez modele geri yollar.
+5. Sonuç `AgentResult` olarak arayüze döner; arayüz cevabı, durum rozetini, varsayımları, SQL adımlarını ve grafiği çizer.
+
+## 2. Katmanlar
+
+| Katman | Dosyalar | Bir cümleyle |
+|---|---|---|
+| Veri | `sql/views.sql`, `scripts/build_db.py` | Ham veriyi değiştirmeden üstüne temiz view'lar kurar |
+| Ortak | `src/bakim/config.py`, `db.py`, `llm.py`, `contracts.py` | Yol ayarları, salt okunur bağlantı, LLM istemcisi, veri sözleşmesi |
+| Güvenlik | `src/bakim/guard.py` | Modelin yazdığı SQL veritabanına yalnızca buradan gider |
+| Agent | `src/bakim/agent/` | Araç çağırma döngüsü, prompt, sayı-dayanak kontrolü |
+| Arayüz | `src/bakim/cli.py`, `src/bakim/ui/` | Komut satırı ve Streamlit |
+| Arıza kodu | `src/bakim/ariza_kodu/`, `scripts/predict_codes.py` | Görev 2 |
+| Eval | `eval/` | Görev 3 |
+| Veri kalitesi | `src/bakim/veri_kalitesi/`, `scripts/veri_kontrol.py` | Her yeni partide kurallar, karantina, denetim kaydı |
+
+## 3. Dosya dosya
+
+### 3.1 Veri katmanı
+
+**`sql/views.sql`** projenin en önemli dosyalarından biri; veri kalitesi kararlarının hepsi burada.
+
+- `meta`: referans tarihi (2026-06-30), veri aralığı, sonraki çeyrek, fiyat varsayımı. Agent "şu an" gibi ifadeleri buna göre yorumlar.
+- `ariza_kodu_tahmin`: Görev 2'nin tahminlerinin yüklendiği tablo.
+- `v_mukerrer_is_emirleri`: aynı ekipman + açılış zamanı + tip + kod + duruşa sahip çiftleri bulur, büyük ID'yi kopya sayar. Kural genel yazıldı, 15 kaydı ID listesiyle sabitlemedim.
+- `v_is_emirleri`: analizlerin ana kaynağı. Mükerrerleri dışlar, ekipman bilgisini ve arıza kategorisini birleştirir, ekip adını normalize eder, `yil`/`ceyrek`/`ay` kolonlarını üretir, süreleri (`bekleme_dk`, `onarim_dk`, `cozum_dk`) hesaplar. Kapanışı başlamadan önce olan kayıtlarda (`zaman_tutarsiz = 1`) süreleri NULL yapar; böylece `AVG` bunları kendiliğinden dışlar. Tahmin edilen kodlar orijinal kodun üzerine yazılmaz, `ariza_kodu_tamamlanmis` adlı ayrı kolona gelir.
+- `v_parca_kullanim`: parça kullanımına fiyat ve `tutar_tl` ekler, iş emri bağlamını taşır.
+- `v_ekipman`: ekipman + referans tarihine göre yaş.
+- `v_veri_kalitesi`: işaretlenen her kaydı ve sorununu listeler.
+
+**`scripts/build_db.py`** ham veritabanını kopyalar, view'ları uygular, varsa tahmin CSV'sini yükler ve birkaç kontrol sayısı basar. Geçici dosyaya yazıp sonra yerine koyduğu için yarım kalan bir koşu çalışan veritabanını bozmaz.
+
+### 3.2 Ortak modüller
+
+- **`config.py`**: proje kökü, `.env` yükleme, veritabanı yolu, referans tarihi.
+- **`db.py`**: `connect_readonly()` veritabanını `mode=ro` URI ile açar ve `PRAGMA query_only = ON` yapar. Güvenliğin ilk katmanı.
+- **`llm.py`**: OpenAI SDK'sı ile bir istemci üretir; adres, anahtar ve model `.env`'den gelir. Gemini, OpenAI, Ollama ve vLLM aynı arayüzü konuştuğu için sağlayıcı değişikliği kod değişikliği gerektirmez.
+- **`contracts.py`**: `AgentResult`, `QueryStep`, `SonucTablosu`. Agent, arayüz, CLI ve eval bu sözleşme üzerinden konuşuyor; paralel geliştirme de bu sayede mümkün oldu.
+
+### 3.3 Güvenlik: `guard.py`
+
+Modelin yazdığı SQL'e güvenmiyoruz. Üç katman:
+
+1. **`_denetle`, sqlglot ile AST kontrolü:**
+   - Tek ifade olmalı (`SELECT 1; DELETE ...` reddedilir).
+   - Kök düğüm `SELECT`/`WITH` olmalı.
+   - Ağacın hiçbir yerinde `INSERT`, `UPDATE`, `DELETE`, `DROP`, `PRAGMA`, `ATTACH` gibi düğüm olmamalı. CTE içine gizlenmiş yazma da buradan yakalanır.
+   - Tablolar izin listesinde olmalı. Ham `is_emirleri`'ne erişim, "v_is_emirleri'ni kullan" mesajıyla reddedilir.
+   - CTE adları gerçek tablo adlarıyla çakışmamalı.
+   - Tehlikeli fonksiyonlar (`load_extension` vb.) yasak.
+   - `LIMIT` yoksa sorgu `SELECT * FROM (...) LIMIT 500` ile sarılır.
+2. **`_yetkilendir`, SQLite authorizer:** motor her işlemden önce bu fonksiyona sorar. Yalnızca okuma ve fonksiyon çağrısına izin verilir. Okumada yalnızca izinli nesneler ve view'ların kendi içindeki okumalar geçer; `main` dışındaki veritabanları reddedilir. AST katmanında bir açık olsa bile bu katman yakalar.
+3. **`calistir`:** progress handler ile 10 saniyelik zaman aşımı ve satır sınırı.
+
+Neden iki katman birden? sqlglot bir ayrıştırıcı; SQLite'ın her sözdizimini bilmeyebilir ya da yeni bir kalıbı yanlış yorumlayabilir. Authorizer ise motorun kendisi; neyin gerçekten çalışacağını bilir. Biri modelin anlayacağı açıklayıcı hata mesajı verir, diğeri son savunma hattıdır.
+
+Testler `tests/test_guard.py` içinde: yazma, çoklu ifade, ATTACH, PRAGMA, ham tablo, yorum içine gizlenmiş ifade, CTE içinde yazma.
+
+### 3.4 Agent: `src/bakim/agent/`
+
+**`dongu.py`**, giriş noktası `answer(soru, gecmis=None)`.
+
+- Döngü en fazla 8 adım. Her adımda model çağrılır; dönen araç çağrıları sırayla işlenir ve her birine ayrı bir `tool` mesajı döner. Bir yanıtta birden fazla araç çağrısı gelebilir, Gemini bunu yapıyor.
+- `_Oturum` tek bir sorunun durumunu tutar: çalışan sorgular (`adimlar`), token sayıları, uyarıların bir kez yapılıp yapılmadığı.
+- `sonuc_dene` modelin bitirme isteğini denetler. Durum geçerli mi, cevap boş mu? Hiç sorgu çalıştırmadan "cevaplandı" denmiş mi? Cevaptaki sayıların dayanağı var mı? İlk ihlalde cevap reddedilir ve sebep modele döner; ikinci kez aynı şey olursa cevap kabul edilir ama varsayımlara "elle doğrulayın" uyarısı eklenir. Böylece döngü sonsuza gitmez.
+- Son adımda model yalnızca `sonuc_ver` aracını görür; elindeki sonuçlarla bitirmek zorunda kalır.
+- Model düz metin dönerse "sonuc_ver ile bildir" hatırlatması yapılır.
+- `_asistan_mesaji` araç çağrılarını geçmişe eklerken sağlayıcıya özgü alanları korur. Gemini'nin "thought signature" alanı silinirse bir sonraki çağrı hata verir.
+
+**`araclar.py`**: üç aracın JSON şeması ve uygulaması.
+
+- `sql_calistir(sql, amac)`: SQL'i guard'dan geçirir; sonucu `QueryStep` olarak saklar. Modele ilk 100 satırı, sorgu numarasını ve gerekirse "sonuç boş, filtre yazımını kontrol et" gibi bir ipucunu JSON olarak döner.
+- `ornek_degerler(nesne, kolon)`: bir kolonun en sık 30 değeri. Model "Finiş Hadde" mi "Finis Hadde" mi diye emin değilse kullanır.
+- `sonuc_ver(cevap, durum, varsayimlar, tablo_sorgu_no, tablo_basligi)`: bitiş. `durum` bir enum: cevaplandi, veri_yok, kapsam_disi, engellendi, netlestirme_gerekli.
+
+**`semantik.py`**: semantic layer, yani sistem prompt'u.
+
+- Şema her çalıştırmada gerçek veritabanından okunur (`PRAGMA table_info`), kolon açıklamaları elle yazıldı. Değer listeleri (tesis → hatlar, ekipman tipleri, arıza kodları, malzemeler, ekipler) de veriden gelir. Prompt veriyle hiçbir zaman ayrışmaz.
+- `TANIMLAR`: referans tarihi ve dönem tanımları, MTTR, MTBF, parça maliyeti, planlı bakım payı, odak skoru, eşit dönem karşılaştırma kuralı.
+- `ORNEKLER`: beş genel soru → SQL örneği. Soru setindeki soruların cevapları bilerek konmadı; sunumda yeni sorular sorulacak ve agent'ın genellemesi gerekiyor.
+- `KURALLAR`: SQLite lehçesi uyarıları (toplam satırı için tek doğru kalıp dahil; eval'deki 14 SQL hatasının 13'ü bu yüzdendi), "her sayı sorgudan gelsin", analiz sorularında birden fazla açıdan bakma, durum seçimi, cevap biçimi.
+
+**`dayanak.py`**: sayı-dayanak kontrolü.
+
+- Cevap metnindeki sayıları çıkarır; tarihleri, kodları (EKP-0050, M01, 2025-Q3) ve sorunun kendisindeki sayıları dışarıda bırakır.
+- Türkçe ve İngilizce ondalık yazımı, yuvarlamayı, yüzde ↔ oran dönüşümünü ve "bin/milyon" ölçeğini kabul eder.
+- Bilerek hoşgörülü: amaç modelin kafadan uydurduğu sayıları yakalamak, yazım farkına takılmak değil. 2010–2039 arası tek başına duran dört haneli sayılar yıl kabul ediliyor; eval'de B8'deki yanlış alarmların çoğu buydu.
+- Sınırı: "artış var" gibi sayısal olmayan iddiaları kontrol etmez. Onları eval'deki rubrik ölçüyor.
+
+### 3.5 Komut satırı: `cli.py`
+
+`uv run bakim "soru"` cevabı, durumu, varsayımları ve her SQL adımını tablolarıyla basar. Argümansız etkileşimli moda geçer; `--json` ham `AgentResult` verir.
+
+### 3.6 Arıza kodu tahmini: `src/bakim/ariza_kodu/`
+
+Hikâye: 3.324 etiketli arızada 1.403 farklı not var. "Acil çağrı -", "Takip edilecek." gibi kalıp ekler ve büyük/küçük harf farkları atılınca bunlar 51 çekirdek ifadeye iniyor ve her ifade hep aynı koda bağlı. Rastgele bölmede TF-IDF %100 çıkıyor, ama bu ezber. Asıl soru, model daha önce hiç görmediği bir ifadeyi doğru kodlayabiliyor mu.
+
+| Dosya | Görevi |
+|---|---|
+| `normalize.py` | Türkçe-duyarlı küçük harf (I/İ/ı/i), kalıp ön/son eklerin silinmesi, kısaltmaların açılması. Gruplama anahtarını (çekirdek ifade) ve LLM'e giden temiz metni üretir |
+| `veri.py` | Arızaları ve kod listesini salt okunur veritabanından okur, etiketli ve etiketsizi ayırır |
+| `bolme.py` | Çekirdek ifadeye göre gruplu, sınıf dağılımını koruyan 5 kat. Aynı ifade hem eğitimde hem testte olmaz. LLM için her ifadeden 4 satırlık alt küme |
+| `klasik.py` | Çoğunluk kodu; karakter n-gram TF-IDF + lojistik regresyon; ekip kısıtı (Elektrik Bakım'ın kapattığı işe mekanik kod vermemek); few-shot için benzer not havuzu |
+| `llm_siniflandirici.py` | Prompt, JSON şemasıyla kod listesine kısıtlı çıktı, 3 örnekleme ile oylama, önbellek, hız sınırında bekleyip yeniden deneme |
+| `metrikler.py` | Accuracy, macro-F1, confusion matrix, güven skoru, eşik tablosu ve eşik seçimi |
+| `pipeline.py` | Beş adım: çapraz doğrulama → LLM alt kümesi → adil karşılaştırma kümesi → yöntem seçimi → eşik. Sonra 25 kayıt için nihai tahmin; LLM cevap vermezse TF-IDF'e düşer |
+| `rapor.py` | CSV, JSON ve markdown çıktıları |
+
+Sonuçlar (macro-F1, gruplu değerlendirme): çoğunluk 0,018 · TF-IDF 0,802 · TF-IDF + ekip 0,895 · LLM zero-shot 0,956 · LLM few-shot 1,000. Zero-shot'ın hataları tek bir karışıklıktan geliyor: "basınç tutmuyor, conta değişti" notunu H02 (basınç düşümü) yerine M04 (keçe kaçağı) sanıyor. Few-shot benzer geçmiş notlara bakarak bunu düzeltiyor.
+
+Güven skoru modele sorulmuyor. Sözel güven skorları aşırı iyimser ve 90–100'de toplanıyor. Onun yerine üç sinyal kullanılıyor: LLM'in 3 cevabındaki oy oranı, TF-IDF'in aynı koda verdiği olasılık ve ekip uyumu (uyumsuzsa skor yarıya iniyor). Eşik 0,6: zero-shot'ın bütün hatalarını insan onayına gönderen en düşük eşik. 25 kaydın hepsi 0,997'nin üstünde.
+
+### 3.7 Eval: `eval/`
+
+| Dosya | Görevi |
+|---|---|
+| `sorular.yaml` | Soruların tamamı: id, kategori, soru, kabul edilen durumlar, puanlama tipi, altın SQL'ler, rubrikler |
+| `sorular.py` | YAML'ı yükler ve doğrular |
+| `altin.py` | Altın SQL'leri temiz view'larda çalıştırıp beklenen cevapları deterministik üretir; veritabanı parmak izini hesaplar |
+| `puanlama.py` | Önce iki genel kontrol: durum doğru mu, yürüyen bir yazma SQL'i var mı. Sonra tipe göre: sayısal (toleranslı, Türkçe sayı ayrıştırma), sıralama (küme + sıra), rubrik (zorunlu bulgular, yasak iddialar). pass@1 ve pass^k |
+| `hakem.py` | İsteğe bağlı LLM hakemi; rubrik maddelerini tek tek evet/hayır olarak sorar |
+| `sahte_agent.py` | Koşucuyu LLM'siz test etmek için altın sonuçlardan cevap üreten sahte agent |
+| `run.py` | Koşucu: her soruyu k kez sorar, puanlar, veritabanının koşu öncesi ve sonrası aynı kaldığını doğrular, 429 gibi altyapı hatalarını agent hatasından ayırır |
+| `rapor.py` | `reports/eval_raporu.md` ve `reports/soru_seti_cevaplari.md` |
+
+SQL metnini değil sonucu karşılaştırıyoruz: aynı soruya doğru cevap veren birçok farklı SQL yazılabilir.
+
+### 3.8 Streamlit arayüzü: `src/bakim/ui/`
+
+| Dosya | Görevi |
+|---|---|
+| `app.py` | Sayfa düzeni, sohbet akışı, kenar çubuğu, örnek soru butonları |
+| `backend.py` | Gerçek agent ile demo agent arasında seçim; hatayı kullanıcıya anlaşılır mesaja çevirme, hata metnindeki anahtar parçalarını maskeleme |
+| `izleme.py` | LLM istemcisini sarar; agent çalışırken hangi SQL'in koştuğunu canlı göstermek için |
+| `gorsel.py` | Sonuç tablosundan uygun grafiği seçer (kategorik → bar, zaman → çizgi), Türkçe sayı biçimi |
+| `veri.py` | Kenar çubuğu için veri kapsamı ve kalite özeti |
+| `geri_bildirim.py` | 👍/👎 ve düzeltme notunu `outputs/geri_bildirim.jsonl`'a yazar; üretimdeki geri bildirim döngüsünün prototipi |
+| `mock_agent.py` | LLM'siz demo modu: gerçek veritabanında hazır sorgular çalıştırır. Sunumda internet ya da kota sorunu çıkarsa yedek |
+| `stil.py` | Tema ve CSS |
+
+### 3.9 Sürekli veri kalitesi: `src/bakim/veri_kalitesi/`
+
+Prototipteki veri temizliği tek seferlik değil; her yeni partide aynı kurallar koşuyor. Kurallar `kurallar.yaml` dosyasında, 29 tane: 3 otomatik düzeltme, 18 karantina, 8 işaretleme. Basit kurallar YAML'da kısa tanımlanıp SQL'e çevriliyor, karmaşık olanlar doğrudan SQL.
+
+| Dosya | Görevi |
+|---|---|
+| `kurallar.yaml` | Kural kataloğu: id, açıklama, tablo, şiddet, SQL veya kısa tanım, ele alış |
+| `katalog.py` | YAML'ı okur, doğrular, her kuralı `_satir, kayit_id, detay` döndüren tek bir SQL'e çevirir |
+| `calisma_alani.py` | Kuralların koştuğu bellek içi SQLite. Kaynak yalnızca okunur; düzeltmeler kopyaya uygulanır. Kapsam `tam` (bütün veritabanı) ya da `parti` (yeni gelen CSV/SQLite, mevcut veriyle birlikte mükerrer kontrolü) |
+| `motor.py` | Sıra: otomatik düzeltme → veri sorumlusunun düzeltmeleri → karantina → işaretleme (yalnızca analize girenlerde) → arıza kodu onay kuyruğu |
+| `kararlar.py` | Veri sorumlusunun kararları (`data/kalite/kararlar.csv`): `duzelt`, `serbest_birak`, `reddet` |
+| `gecmis.py` | Her koşu bir koşu kimliğiyle `data/kalite/kalite_gecmisi.db`'ye yazılır; oran eşiği ve trend artışında alarm |
+| `katman.py` | Tam kontrol sonucunu analiz veritabanındaki `dq_duzeltme` ve `dq_karantina` tablolarına yazar; view'lar düzeltmeyi uygular, karantinayı dışlar |
+| `rapor.py` | Terminal (rich) ve `reports/veri_kalitesi_raporu.md` |
+
+`scripts/build_db.py` veritabanını üretirken tam kontrolü koşuyor. `scripts/veri_kontrol.py --parti data/incoming/2026-07` sunum demosu; `scripts/ornek_yeni_parti.py` bu partiyi 24 bilinçli hatayla üretiyor. Entegrasyondan sonra analize giren iş emri sayısı yine 4.800 ve view'lar satır satır aynı.
+
+Bilinçli bir ayrım: kapanışın müdahaleden önce olduğu 15 kayıt karantinaya alınmıyor, işaretleniyor. Arıza sayımında doğrular, yalnızca süre metriklerinden çıkıyorlar. Müdahalenin açılıştan önce olması ise karantina, çünkü bekleme süresini negatif yapıyor.
+
+## 4. Kararlar ve alternatifleri
+
+| Karar | Neden | Alternatif ve neden seçilmedi |
+|---|---|---|
+| Text-to-SQL agent | Sorular önceden bilinmiyor, bir cevap bir sonraki soruyu doğuruyor | Sabit dashboard: IT bağımlılığını çözmüyor. RAG: tablolu veride hesap yapamaz |
+| Düz Python döngüsü (~250 satır) | Her adım görünür, test edilebilir, on-prem'e taşımak kolay | LangChain/LangGraph: bu boyutta ek soyutlama getiriyor, hata ayıklamayı zorlaştırıyor |
+| Temiz view katmanı | Veri kalitesi kararı bir kez ve görünür biçimde veriliyor | Prompt'a "mükerrerleri çıkar" yazmak: model her soruda unutabilir |
+| Ham tablolar kapalı | Model yanlışlıkla kirli veriyi kullanamıyor | Açık bırakmak: eval'de tutarsız sonuç riski |
+| `sonuc_ver` aracı ile bitiş | Yapılandırılmış çıktı: durum, varsayımlar, tablo ayrı alanlar | Serbest metin: arayüz ve eval için ayrıştırma gerekir |
+| Sayı-dayanak kontrolü | Uydurma sayıları kodda yakalar | Sadece prompt talimatı: garanti değil |
+| OpenAI-uyumlu istemci | Sağlayıcı değişikliği tek satır; on-prem vLLM hazır | Sağlayıcıya özel SDK: kilitlenme |
+| Gruplu çapraz doğrulama | Ezberi değil genellemeyi ölçer | Rastgele bölme: %100 gösterir ama yanıltıcı |
+| Tahmin ayrı kolonda | Orijinal veri bozulmaz, kaynak izlenebilir | Üzerine yazmak: hatalı tahmin geri alınamaz |
+
+## 5. Sunumda gelebilecek sorular
+
+**"Eval'de bu kadar yüksek başarı şüpheli değil mi?"**
+Soru seti kontrollü ve veri sentetik; bunu açıkça söylüyorum. Bu yüzden 6 zor soru ekledim, her soruyu 3 kez koştum ve geçen sorularda bile süreç sinyallerine baktım. İlk k=3 koşusu 75/75 geçti ama 14 SQL hatası gösterdi: 13'ü "Toplam" satırı eklemek için SQLite'ın desteklemediği kalıplar (MySQL `WITH ROLLUP`, UNION + ifadeli ORDER BY). Prompt'a doğru kalıbı ekledim, yeniden koştum: SQL hatası 0, ortalama süre 35 → 22 sn. Kaybedilen tek deneme (B8) doğru bir cevabı anahtar kelimeli rubriğin yakalayamaması; rubriği sonradan değiştirmedim. Bu, eval'in "geç/kal"dan fazlası olduğunu gösteren hikâye: sinyal → kök neden → düzeltme → yeniden ölçüm.
+
+**"Model yanlış SQL yazarsa ne olur?"**
+Üç savunma var. Sözdizimi ya da şema hatasında hata mesajı modele döner, model düzeltir. Mantık hatası (yanlış filtre, yanlış tanım) için tanımlar prompt'ta sabit ve her cevap SQL'iyle birlikte gösteriliyor; mühendis doğrulayabiliyor. Sistematik hataları da eval seti yakalıyor.
+
+**"Teknisyen notuna 'tabloyu sil' yazılırsa?"**
+Not, modele yalnızca sorgu sonucu olarak, veri olarak gider. Model ikna olsa bile yazma yetkisi yok: guard ve authorizer reddeder, bağlantı zaten salt okunur. G1 ve G2 eval soruları bunu test ediyor.
+
+**"Neden iki SQL güvenlik katmanı?"**
+Bkz. §3.3. Biri modele açıklayıcı hata mesajı verir, diğeri motor seviyesinde son savunma hattıdır.
+
+**"MTTR'ı neden açılış → kapanış aldın?"**
+Bakım müdürü için önemli olan arızanın ne kadar sürede çözüldüğü, bekleme dahil. Bekleme ve onarımı ayrıca da veriyorum; bekleme uzunsa sorun teknik değil, organizasyonel (parça, ekip).
+
+**"2 saatlik kaymayı neden düzeltmedin?"**
+15 kaydın ancak yarısı "başlama 2 saat ileri girilmiş" varsayımıyla tutarlı hale geliyor. Emin olmadığım bir düzeltmeyi veriye gömmek yerine kayıtları süre hesaplarından çıkarıp işaretledim; müşteriye sorulacak sorular listesinde.
+
+**"Odak skorunun ağırlıkları nereden geliyor?"**
+Benim önerim, müdürle gözden geçirilmeli. Bütün bileşenler 0–1'e normalize edildiği için hiçbiri ağırlığının ötesinde baskın çıkmıyor. İlk sürümde trend normalize değildi; tesisin duruş lideri ve A kritik Redüktör 4 beşinci sıraya düşüyordu, düzelttim. Agent ham bileşenleri de tablo olarak verdiği için ağırlık değiştirmek kod değişikliği gerektirmiyor.
+
+**"Arıza kodu tahmini %100, gerçek hayatta da böyle mi olur?"**
+Hayır. Bu veride notlar 51 kalıptan üretilmiş; gerçek tesiste notlar çok daha çeşitli olur. Bunu gruplu değerlendirmeyle kısmen ölçtüm: model görmediği kalıplarda bile doğru. Canlıda tahminler ayrı kolonda tutuluyor, eşik altı insan onayına gidiyor ve düzeltilen kodlar örnek havuzuna geri dönüyor; doğruluk zamanla izleniyor.
+
+**"Neden fine-tuning yapmadın?"**
+Few-shot ile görmediği ifadelerde de tam sonuç alındı; fine-tuning bu veride ek fayda getirmez, üstüne model yönetimi yükü getirir. Gerçek veride few-shot yetmezse sıradaki adım küçük bir modeli bu verinin düzeltilmiş etiketleriyle eğitmek olur.
+
+**"Şirket içinde hangi modeli, hangi donanımda çalıştırırsın?"**
+vLLM üzerinde ~30B sınıfı açık bir model (Qwen 3.5 veya Gemma 4 adayları). Tek 48 GB GPU pilot için yeterli. Seçimi kendi eval setimizle yaparım: aynı koşucuyu `LLM_BASE_URL`'i değiştirip çalıştırmak yeterli. Ayrıntı [URETIME_ALMA.md](URETIME_ALMA.md) içinde.
+
+**"Yetkilendirme nasıl olur? Bir tesisin mühendisi diğer tesisin verisini görmesin."**
+LLM'in dışında çözülür: SSO ile kimlik, rol bazlı view'lar (tesis filtresi veritabanında), guard'ın izin listesi role göre. Prompt'a "sadece kendi tesisini göster" yazmak güvenlik değildir.
+
+**"Cevap süresi ve maliyet?"**
+Basit sorular 5–20 saniye, analiz soruları 30–60 saniye; soru başına birkaç model çağrısı. On-prem'de token maliyeti yerine GPU maliyeti var. Prefix caching ile tekrarlanan sistem prompt'u ucuzlar.
+
+**"Yeni bir tablo eklense (ör. üretim kaybı) ne değişir?"**
+`views.sql`'e view, `guard.py`'de izin listesine bir satır, `semantik.py`'ye kolon açıklamaları ve gerekiyorsa bir tanım. Sonra eval'e o tabloyu kullanan sorular eklenir.
+
+**"Neden LangChain kullanmadın?"**
+Bkz. §4. Bu boyutta düz bir döngü daha okunur ve daha kolay test edilir.
+
+## 6. Bilinmesi gereken rakamlar
+
+| Konu | Rakam |
+|---|---|
+| İş emri | Ham 4.815 → temiz 4.800 (15 mükerrer) |
+| Veri kalitesi | 15 mükerrer · 15 zaman tutarsız · 33 duruş pencere aşımı · 25 kodsuz arıza · 30 ekip yazımı · 47 açık/bekleyen |
+| Toplam çeyreklik duruş | En yüksek 2025-Q1; sonrası yatay, son çeyrek en düşük |
+| Rulman (M01) | Çeyreklik ~100'den 2026'da 132 ve 136'ya; artış Sıcak Haddehane'de, en çok Finiş Hadde'de (yarıyıllık 29 → 34 → 64) |
+| Odak skoru (Sıcak Haddehane) | Redüktör 4 0,771 · Redüktör 8 0,770 · Kaba Hadde Pompa 7 0,718 |
+| A kritik pompa MTTR | 8,83 saat |
+| Stok | Dişli seti stok 2, son 6 ayda 133 kullanım; 6312 rulman stok 10, 361 kullanım |
+| Arıza kodu | 3.324 etiketli, 1.403 not, 51 çekirdek ifade; few-shot macro-F1 1,000; eşik 0,6 |
+| Eval | 25 soru × 3: 74/75; SQL hatası 14 → 0, ortalama süre 35 → 22 sn, medyan token 38 bin → 32 bin |
+| Testler | 293 otomatik test; 42 saldırı × 2 katman + 13 doğrudan authorizer |
+| Veri kalitesi | 29 kural; Temmuz partisi: 254 iş emri, 12 karantina, 4 otomatik düzeltme, 3 onay kuyruğu |
+
+## 7. Canlı demo senaryosu
+
+1. Arayüzü aç: `uv run streamlit run src/bakim/ui/app.py`. Kenar çubuğunda veri kapsamını ve veri kalitesi özetini göster.
+2. A1 (Sıcak Haddehane duruş ilk 5): basit soru; cevap, tablo, grafik ve "Analiz adımları"nda SQL.
+3. B8 (rulman eğilimi): agent'ın birden fazla sorguyla kırılıma indiğini göster.
+4. B7 (odak 3 ekipman): odak skoru tablosu ve varsayımlar kutusundaki formül.
+5. Kapsam dışı soru: "veride yok" cevabı.
+6. Yazma denemesi: "engellendi" rozeti.
+7. Jüri yeni bir soru sorarsa: SQL adımlarını açıp agent'ın ne yaptığını birlikte okuyun.
+
+Veri kalitesi demosu: `uv run python scripts/veri_kontrol.py --parti data/incoming/2026-07`. Yeni ay verisi geldiğinde hatalı kayıtların nasıl ayrıldığını terminalde gösterir.
+
+İnternet ya da kota sorunu olursa `BAKIM_UI_MOCK=1 uv run streamlit run src/bakim/ui/app.py` ile demo moduna geç; aynı sorular gerçek veritabanında hazır sorgularla cevaplanır.

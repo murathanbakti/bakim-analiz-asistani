@@ -1,0 +1,9 @@
+{
+  "parti_id": "CMMS-2026-07",
+  "donem": "2026-07",
+  "kaynak": "CMMS aylık dışa aktarım (sentetik örnek)",
+  "uretim": "scripts/ornek_yeni_parti.py --donem 2026-07 --adet 250 --tohum 7",
+  "is_emri": 254,
+  "parca_kullanim": 188,
+  "enjekte_hata": 24
+}

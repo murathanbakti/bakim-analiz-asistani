@@ -1,0 +1,255 @@
+is_emri_id,ekipman_id,is_emri_tipi,ariza_kodu,oncelik,acilis_zamani,baslama_zamani,kapanis_zamani,durus_suresi_dk,iscilik_saat,ekip,durum,aciklama
+IE-005001,EKP-0066,Arıza,M01,3,2026-07-01 00:15,2026-07-01 00:16,2026-07-01 05:34,0,6.3,Mekanik Bakım,Kapalı,"Gece vardiyası: yatakta tıkırtı, söküldü rulman bitmiş"
+IE-005002,EKP-0050,Arıza,E01,2,2026-07-01 04:28,2026-07-01 22:57,2026-07-02 00:29,56,2.4,Elektrik Bakım,Kapalı,izolasyon düşük çıktı motor sargıya gitti. Takip edilecek.
+IE-005003,EKP-0046,Arıza,E01,3,2026-07-01 13:10,2026-07-01 16:07,2026-07-01 20:51,195,8.4,Elektrik Bakım,Kapalı,"Operatör bildirdi: motor yanık kokusu, megger ölçümü düşük. Takip edilecek."
+IE-005004,EKP-0053,Arıza,M03,2,2026-07-02 00:38,2026-07-01 23:38,2026-07-02 08:43,0,5.4,Mekanik Bakım,Kapalı,"VIBRASYON TRENDI YÜKSELDI, KAIDE KONTROL EDILDI"
+IE-005005,EKP-0083,Arıza,M03,3,2026-07-02 01:13,2026-07-02 10:57,2026-07-02 15:32,220,8.0,Mekanik Bakım,Kapalı,"Vardiya devrinde fark edildi, vibrasyon trendi yükseldi, kaide kontrol edildi. Hat yeniden devreye alındı."
+IE-005006,EKP-0051,Arıza,E01,2,2026-07-02 03:51,2026-07-02 04:08,2026-07-02 07:17,151,6.8,Elektrik Bakım,Kapalı,"MOTOR YANIK KOKUSU, MEGGER ÖLÇÜMÜ DÜŞÜK. HAT YENIDEN DEVREYE ALINDI."
+IE-005007,EKP-0046,Arıza,M01,3,2026-07-02 05:32,2026-07-02 11:28,2026-07-02 22:03,-120,16.6,Mekanik Bakım,Kapalı,"rulman sesi var, değiştirildi. Ustabaşı bilgilendirildi."
+IE-005008,EKP-0111,Planlı Bakım,,3,2026-07-02 16:57,2026-07-02 19:47,2026-07-03 00:20,0,6.7,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005009,EKP-0105,Planlı Bakım,,3,2026-07-02 18:49,2026-07-05 00:40,2026-07-05 08:29,0,9.0,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005010,EKP-0072,Arıza,M04,2,2026-07-03 02:52,2026-07-03 13:59,2026-07-03 16:33,145,4.1,Mekanik Bakım,Kapalı,Operatör bildirdi: salmastradan su kaçağı. Takip edilecek.
+IE-005011,EKP-0009,Planlı Bakım,,3,2026-07-03 04:44,2026-07-08 00:50,2026-07-08 04:37,0,7.7,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005012,EKP-0009,Arıza,M01,2,2026-07-03 06:09,2026-07-03 19:01,2026-07-03 22:21,0,4.1,Mekanik Bakım,Kapalı,"Operatör bildirdi: rulman sesi var, değiştirildi. Takip edilecek."
+IE-005013,EKP-0059,Arıza,H01,2,2026-07-03 09:25,2026-07-03 23:31,2026-07-04 01:05,92,2.6,Mekanik Bakım,Kapalı,ACIL ÇAĞRI - HORTUM PATLAK
+IE-005014,EKP-0101,Arıza,E03,2,2026-07-03 10:58,2026-07-03 13:54,2026-07-03 16:41,176,4.3,Elektrik Bakım,Kapalı,"faz kopukluğu, kablo eki yapıldı"
+IE-005015,EKP-0055,Planlı Bakım,,3,2026-07-03 15:21,2026-07-03 20:26,2026-07-03 22:38,0,3.6,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005016,EKP-0045,Planlı Bakım,,3,2026-07-03 16:23,2026-07-03 19:22,2026-07-03 22:53,0,6.7,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005017,EKP-0070,Arıza,M03,2,2026-07-03 16:33,2026-07-04 19:53,2026-07-05 02:58,385,10.3,Mekanik Bakım,Kapalı,"titreşim var ama kaynağı bulunamadı, izlemeye alındı. 2 kişi çalıştı."
+IE-005018,EKP-0095,Arıza,M01,2,2026-07-03 17:06,2026-07-04 00:11,2026-07-04 03:17,125,4.6,Mekanik Bakım,Kapalı,"nde yatak sıcaklığı 95 dereceye çıktı, rulman değişimi. takip edilecek."
+IE-005019,EKP-0071,Arıza,O01,2,2026-07-03 18:16,2026-07-04 00:02,2026-07-04 02:15,0,4.3,Otomasyon,Kapalı,"pozisyon sensörü yanlış okuyor, ayarlandı"
+IE-005020,EKP-0074,Arıza,O01,2,2026-07-03 19:34,2026-07-04 07:01,2026-07-04 08:07,66,1.7,Otomasyon,Kapalı,"Vardiya devrinde fark edildi, endüktif sensör değişti. Takip edilecek."
+IE-005021,EKP-0022,Kestirimci,,3,2026-07-03 19:59,2026-07-05 06:40,2026-07-05 08:32,0,3.1,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005022,EKP-0050,Arıza,E02,3,2026-07-03 20:34,2026-07-03 21:03,2026-07-03 23:38,154,5.3,Elektrik Bakım,Kapalı,Acil çağrı - sürücü arıza verdi kart değişti. Ustabaşı bilgilendirildi.
+IE-005023,EKP-0026,Arıza,M03,3,2027-07-03 22:59,2027-07-04 10:04,2027-07-05 00:42,739,24.7,Mekanik Bakım,Kapalı,"ACIL ÇAĞRI - TITREŞIM VAR AMA KAYNAĞI BULUNAMADI, IZLEMEYE ALINDI"
+IE-005024,EKP-0051,Arıza,E03,2,2026-07-04 01:33,2026-07-04 04:37,2026-07-04 18:03,742,19.2,Elektrik Bakım,Kapalı,"acil çağrı - faz kopukluğu, kablo eki yapıldı"
+IE-005025,EKP-0100,Planlı Bakım,,3,2026-07-04 03:06,2026-07-04 10:32,2026-07-04 13:15,0,5.3,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005026,EKP-0046,Arıza,E01,2,2026-07-04 04:18,2026-07-04 06:27,2026-07-04 10:11,156,6.9,Elektrik Bakım,Kapalı,"sargı kısa devre, motor değiştirildi"
+IE-005027,EKP-0069,Arıza,M04,3,2026-07-04 04:48,2026-07-04 10:48,2026-07-04 17:29,0,13.8,Mekanik Bakım,Kapalı,"keçe kaçağı, keçe seti değişti"
+IE-005028,EKP-0047,Arıza,M01,3,2026-07-04 07:07,2026-07-04 08:15,2026-07-04 11:52,0,3.9,Mekanik Bakım,Kapalı,"yatakta tıkırtı, söküldü rulman bitmiş. Ustabaşı bilgilendirildi."
+IE-005029,EKP-0104,Arıza,E01,1,2026-07-04 07:57,2026-07-04 08:06,2026-07-04 10:36,150,5.4,Elektrik Bakım,Kapalı,Operatör bildirdi: motor sargısı yanmış. Takip edilecek.
+IE-005030,EKP-0001,Arıza,M01,1,2026-07-04 12:46,2026-07-04 13:12,2026-07-04 18:12,296,9.0,Mekanik Bakım,Kapalı,"rulman sesi var, değiştirildi. ustabaşı bilgilendirildi."
+IE-005031,EKP-0103,Arıza,M04,3,2026-07-04 16:00,2026-07-04 18:08,2026-07-05 00:07,0,10.8,Mekanik Bakım,Kapalı,Operatör bildirdi: salmastradan su kaçağı
+IE-005032,EKP-0070,Arıza,M01,3,2026-07-04 17:24,2026-07-05 01:54,2026-07-05 04:48,163,4.6,Mekanik Bakım,Kapalı,"Operatör bildirdi: yatakta tıkırtı, söküldü rulman bitmiş. Hat yeniden devreye alındı."
+IE-005033,EKP-0023,Planlı Bakım,,3,2026-07-04 18:38,2026-07-04 20:18,2026-07-05 02:58,0,8.4,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005034,EKP-0032,Arıza,E01,2,2026-07-04 21:48,2026-07-05 00:46,2026-07-05 03:04,120,3.3,Elektrik Bakım,Kapalı,motor sargısı yanmış
+IE-005035,EKP-0127,Arıza,M03,2,2026-07-04 21:52,2026-07-04 22:13,2026-07-05 04:02,366,12.0,Mekanik Bakım,Kapalı,"titreşim var ama kaynağı bulunamadı, izlemeye alındı"
+IE-005036,EKP-0046,Arıza,M03,2,2026-07-05 03:04,2026-07-05 06:58,2026-07-05 10:42,173,5.0,Mekanik Bakım,Kapalı,"titreşm alarmı geldi ayak civataları gevşek, sıkıldı"
+IE-005037,EKP-0102,Planlı Bakım,,3,2026-07-05 03:24,2026-07-07 11:35,2026-07-07 15:16,0,4.1,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005038,EKP-0042,Planlı Bakım,,3,2026-07-05 06:13,2026-07-05 11:54,2026-07-05 16:11,0,5.0,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005039,EKP-0090,Kestirimci,,3,2026-07-05 06:48,2026-07-05 10:55,2026-07-05 13:08,0,4.0,Elektrik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005040,EKP-0067,Arıza,H02,2,2026-07-05 10:25,2026-07-05 19:18,2026-07-05 21:21,0,4.2,Mekanik Bakım,Kapalı,sistem basıncı düşük. ustabaşı bilgilendirildi.
+IE-005041,EKP-0023,Planlı Bakım,,3,2026-07-05 14:49,2026-07-05 23:35,2026-07-06 02:15,0,5.5,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005042,EKP-0082,Arıza,M03,3,2026-07-05 15:36,2026-07-05 16:43,2026-07-05 20:23,186,7.6,Mekanik Bakım,Kapalı,"vibrasyon trendi yükseldi, kaide kontrol edildi. Takip edilecek."
+IE-005043,EKP-0099,Kestirimci,,3,2026-07-05 15:49,2026-07-07 15:55,2026-07-07 17:15,0,2.8,Elektrik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005044,EKP-0083,Arıza,E03,3,2026-07-05 16:33,2026-07-05 20:19,2026-07-05 18:19,0,6.8,Elektrik Bakım,Kapalı,"ACIL ÇAĞRI - KLEMENS GEVŞEK, SIKILDI"
+IE-005045,EKP-0023,Planlı Bakım,,3,2026-07-05 17:05,2026-07-07 20:51,2026-07-08 01:52,0,9.7,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005046,EKP-0038,Kestirimci,,3,2026-07-06 00:04,2026-07-06 06:11,2026-07-06 08:51,0,3.8,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005047,EKP-0040,Arıza,M04,2,2026-07-06 05:59,2026-07-06 18:09,2026-07-06 21:56,0,5.4,Mekanik Bakım,Kapalı,salmastradan su kaçağı
+IE-005048,EKP-0033,Arıza,M01,2,2026-07-06 07:53,2026-07-06 18:29,2026-07-06 23:58,0,7.4,Mekanik Bakım,Kapalı,RULMAN KAFESI KIRIK. TAKIP EDILECEK.
+IE-005049,EKP-0009,Arıza,M03,2,2026-07-06 08:39,2026-07-06 16:49,2026-07-06 19:13,0,5.1,Mekanik Bakım,Kapalı,"titreşim yüksek, balans yapıldı. Ustabaşı bilgilendirildi."
+IE-005050,EKP-0038,Arıza,M03,2,2026-07-06 08:57,2026-07-06 11:14,2026-07-06 16:38,0,11.7,Mekanik Bakım,Kapalı,"Acil çağrı - titreşim yüksek, balans yapıldı"
+IE-005051,EKP-0100,Arıza,M01,1,2026-07-06 14:10,2026-07-06 14:52,2026-07-06 20:37,261,8.2,Mekanik Bakım,Kapalı,"acil çağrı - rlmn dağılmış, yenisi takıldı"
+IE-005052,EKP-0037,Arıza,M04,3,2026-07-06 15:13,2026-07-07 05:54,2026-07-07 09:12,180,4.5,Mekanik Bakım,Kapalı,"mekanik salmastra kaçırıyor, yenilendi. Hat yeniden devreye alındı."
+IE-005053,EKP-0102,Arıza,M01,2,2026-07-06 17:04,2026-07-06 18:24,2026-07-06 22:00,178,5.7,Mekanik Bakım,Kapalı,"GECE VARDIYASI: NDE YATAK SICAKLIĞI 95 DERECEYE ÇIKTI, RULMAN DEĞIŞIMI. HAT YENIDEN DEVREYE ALINDI."
+IE-005054,EKP-0071,Arıza,H02,2,2026-07-06 21:16,2026-07-07 06:25,2026-07-07 08:08,0,2.8,Mekanik Bakım,Kapalı,sistem basıncı düşük
+IE-005055,EKP-0038,Planlı Bakım,,3,2026-07-07 01:27,2026-07-07 03:50,2026-07-07 06:03,0,3.4,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005056,EKP-0121,Planlı Bakım,,3,2026-07-07 05:33,2026-07-08 22:33,2026-07-09 01:42,0,6.1,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005057,EKP-0121,Arıza,M05,2,2026-07-07 13:24,2026-07-07 16:47,2026-07-07 20:45,173,4.5,Mekanik Bakım,Kapalı,Acil çağrı - redüktör dişli seti değişti. Ustabaşı bilgilendirildi.
+IE-005058,EKP-0033,Arıza,M01,2,2026-07-07 13:33,2026-07-08 07:27,2026-07-08 11:50,279,5.0,Mekanik Bakım,Kapalı,"de tarafı yatak ısınıyor, rulman yenilendi. 2 kişi çalıştı."
+IE-005059,EKP-0007,Arıza,E01,3,2026-07-07 15:07,2026-07-07 20:40,2026-07-08 01:05,287,9.2,Elektrik Bakım,Kapalı,"Vardiya devrinde fark edildi, motor yanık kokusu, megger ölçümü düşük. Hat yeniden devreye alındı."
+IE-005060,EKP-0005,Planlı Bakım,,3,2026-07-07 16:07,2026-07-08 02:57,2026-07-08 06:20,0,5.9,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005061,EKP-0026,Arıza,M03,3,2026-07-07 18:15,2026-07-08 00:14,2026-07-08 06:49,356,10.9,Mekanik Bakım,Kapalı,"TITREŞIM YÜKSEK, BALANS YAPILDI"
+IE-005062,EKP-0113,Planlı Bakım,,3,2026-07-07 20:46,2026-07-08 07:01,2026-07-08 10:24,0,3.8,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005063,EKP-0035,Arıza,M02,2,2026-07-07 20:50,2026-07-08 04:10,2026-07-08 10:44,0,9.4,Mekanik Bakım,Kapalı,"Operatör bildirdi: kama yuvası açılmış, yeni kama işlendi. Ustabaşı bilgilendirildi."
+IE-005064,EKP-0090,Kestirimci,,3,2026-07-07 21:13,2026-07-11 16:12,2026-07-11 17:17,0,1.1,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005065,EKP-0046,Arıza,M01,3,2026-07-07 21:15,2026-07-07 21:44,2026-07-08 03:54,330,9.2,Mekanik Bakım,Kapalı,"DE tarafı yatak ısınıyor, rulman yenilendi"
+IE-005066,EKP-0048,Arıza,O01,2,2026-07-07 22:00,2026-07-07 23:32,2026-07-08 01:26,115,2.0,Otomasyon,Kapalı,endüktif sensör değişti. Hat yeniden devreye alındı.
+IE-005067,EKP-0009,Arıza,E01,1,2026-07-08 08:20,2026-07-08 08:21,2026-07-08 10:45,0,3.4,Elektrik Bakım,Kapalı,"Vardiya devrinde fark edildi, motor yanık kokusu, megger ölçümü düşük. Ustabaşı bilgilendirildi."
+IE-005068,EKP-0054,Planlı Bakım,,3,2026-07-08 09:16,2026-07-10 03:13,2026-07-10 06:30,0,6.3,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005069,EKP-0048,Planlı Bakım,,3,2026-07-08 12:10,2026-07-08 13:07,2026-07-08 15:05,0,2.1,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005070,EKP-0061,Arıza,M01,2,2026-07-08 13:42,2026-07-08 20:26,2026-07-09 03:15,329,11.5,Mekanik Bakım,Kapalı,rulman kafesi kırık. ustabaşı bilgilendirildi.
+IE-005071,EKP-0107,Arıza,M04,3,2026-07-08 14:27,2026-07-08 16:03,2026-07-08 20:15,0,6.3,Mekanik Bakım,Kapalı,"mekanik salmastra kaçırıyor, yenilendi. Takip edilecek."
+IE-005072,EKP-0053,Planlı Bakım,,3,2026-07-08 15:33,2026-07-09 13:14,2026-07-09 15:50,0,5.4,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005073,EKP-0066,Arıza,E02,2,2026-07-09 00:28,2026-07-09 09:08,2026-07-09 13:05,0,4.2,Elektrik Bakım,Kapalı,drive overcurrent hatası. Hat yeniden devreye alındı.
+IE-005074,EKP-0055,Planlı Bakım,,3,2026-07-09 04:21,2026-07-09 11:49,2026-07-09 18:45,0,12.2,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005075,EKP-0120,Planlı Bakım,,3,2026-07-09 05:24,2026-07-09 06:58,2026-07-09 08:52,0,3.4,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005076,EKP-0087,Planlı Bakım,,3,2026-07-09 07:10,2026-07-10 12:22,2026-07-10 13:42,0,2.7,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005077,EKP-0033,Arıza,,2,2026-07-09 13:12,2026-07-10 07:06,2026-07-10 11:29,279,5.0,Mekanik Bakım,Kapalı,"de tarafı yatak ısınıyor, rulman yenilendi. 2 kişi çalıştı."
+IE-005078,EKP-0018,Arıza,E02,2,2026-07-09 16:11,2026-07-09 19:24,2026-07-10 01:42,373,12.7,Elektrik Bakım,Kapalı,Operatör bildirdi: sürücü arıza verdi kart değişti
+IE-005079,EKP-0072,Arıza,M04,3,2026-07-10 08:08,2026-07-10 08:42,2026-07-10 21:32,800,18.8,Mekanik Bakım,Kapalı,Operatör bildirdi: mil çıkışından yağ sızıntısı
+IE-005080,EKP-0098,Planlı Bakım,,3,2026-07-10 08:57,2026-07-11 16:11,2026-07-11 18:25,0,4.5,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005081,EKP-0111,Arıza,E01,3,2026-07-10 11:08,2026-07-10 11:33,2026-07-10 12:17,37,0.8,Elektrik Bakım,Kapalı,"motor yanık kokusu, megger ölçümü düşük"
+IE-005082,EKP-0088,Arıza,M01,3,2026-07-10 12:01,2026-07-10 15:44,2026-07-10 22:07,0,8.5,Mekanik Bakım,Kapalı,"Gece vardiyası: rlmn dağılmış, yenisi takıldı. Hat yeniden devreye alındı."
+IE-005083,EKP-0107,Arıza,M04,3,2026-07-10 18:30,2026-07-11 00:29,2026-07-11 03:12,161,5.5,Mekanik Bakım,Kapalı,"Gece vardiyası: mekanik salmastra kaçırıyor, yenilendi"
+IE-005084,EKP-0033,Arıza,M01,3,2026-07-10 22:20,2026-07-10 23:46,2026-07-11 05:59,403,9.9,Mekanik Bakım,Kapalı,"Gece vardiyası: DE tarafı yatak ısınıyor, rulman yenilendi"
+IE-005085,EKP-0115,Planlı Bakım,,3,2026-07-11 01:28,2026-07-11 19:11,2026-07-11 20:52,0,3.0,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005086,EKP-0038,Arıza,E03,1,2026-07-11 03:20,2026-07-11 07:24,2026-07-11 11:59,192,8.5,Elektrik Bakım,Kapalı,"klemens gevşek, sıkıldı. Hat yeniden devreye alındı."
+IE-005087,EKP-0113,Arıza,E02,3,2026-07-11 03:50,2026-07-11 09:50,2026-07-11 12:54,0,6.0,Elektrik Bakım,Kapalı,"inverter F0001 hatası, reset sonrası tekrar etti, kart değişti"
+IE-005088,EKP-0110,Arıza,M04,3,2026-07-11 12:02,2026-07-12 10:39,2026-07-12 13:08,101,3.8,Mekanik Bakım,Kapalı,GECE VARDIYASI: MIL ÇIKIŞINDAN YAĞ SIZINTISI
+IE-005089,EKP-0006,Planlı Bakım,,3,2026-07-11 13:21,2026-07-14 21:14,2026-07-15 00:16,0,5.9,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005090,EKP-0093,Arıza,M03,3,2026-07-11 14:51,2026-07-11 20:16,2026-07-12 00:35,219,5.3,  mekanik   bakım ,Kapalı,"Vardiya devrinde fark edildi, titreşim yüksek, balans yapıldı. Ustabaşı bilgilendirildi."
+IE-005091,EKP-0043,Planlı Bakım,,3,2026-07-11 22:52,2026-07-12 11:49,2026-07-12 13:22,0,2.8,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005092,EKP-0002,Arıza,E02,2,2026-07-12 02:37,2026-07-12 02:58,2026-07-12 05:19,0,4.2,Elektrik Bakım,Kapalı,"inverter f0001 hatası, reset sonrası tekrar etti, kart değişti. takip edilecek."
+IE-005093,EKP-0038,Arıza,M03,3,2026-07-12 06:27,2026-07-12 08:22,2026-07-12 12:37,245,6.8,Mekanik Bakım,Kapalı,"titreşm alarmı geldi ayak civataları gevşek, sıkıldı"
+IE-005094,EKP-0041,Arıza,M03,3,2026-07-12 07:20,2026-07-12 17:00,2026-07-12 23:19,0,10.8,Mekanik Bakım,Kapalı,"GECE VARDIYASI: GÖVDEDE AŞIRI TITREŞIM, HIZALAMA YAPILDI"
+IE-005095,EKP-0036,Arıza,M04,2,2026-07-12 11:31,2026-07-12 16:08,2026-07-12 20:59,0,6.5,Mekanik Bakım,Kapalı,"Acil çağrı - keçe kaçağı, keçe seti değişti. 2 kişi çalıştı."
+IE-005096,EKP-0101,Planlı Bakım,,3,2026-07-12 21:12,2026-07-13 04:43,2026-07-13 07:18,0,4.5,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005097,EKP-0032,Arıza,M01,1,2026-07-12 22:59,2026-07-12 23:01,2026-07-13 02:21,179,3.7,Mekanik Bakım,Kapalı,"Vardiya devrinde fark edildi, rulman kafesi kırık"
+IE-005098,EKP-0124,Arıza,E03,3,2026-07-13 01:11,2026-07-13 11:03,2026-07-13 15:55,0,9.6,Elektrik Bakım,Kapalı,"Acil çağrı - bağlantı kutusunda oksitlenme, temizlendi. 2 kişi çalıştı."
+IE-005099,EKP-0018,Arıza,M03,2,2026-07-13 06:50,2026-07-13 07:43,2026-07-13 18:46,465,13.9,Mekanik Bakım,Kapalı,"Gece vardiyası: titreşim var ama kaynağı bulunamadı, izlemeye alındı"
+IE-005100,EKP-0066,Arıza,E02,2,2026-07-13 15:28,2026-07-14 00:08,2026-07-14 04:05,0,4.2,Elektrik Bakım,Kapalı,drive overcurrent hatası. Hat yeniden devreye alındı.
+IE-005101,EKP-0112,Arıza,E03,2,2026-07-13 16:06,2026-07-14 03:11,2026-07-14 06:01,0,5.6,Elektrik Bakım,Kapalı,"gece vardiyası: faz kopukluğu, kablo eki yapıldı"
+IE-005102,EKP-0115,Arıza,M02,2,2026-07-13 19:56,2026-07-13 22:50,2026-07-14 14:04,0,28.4,Mekanik Bakım,Kapalı,kaplin lastikleri parçalanmış. 2 kişi çalıştı.
+IE-005103,EKP-0124,Arıza,E01,3,2026-07-13 22:51,2026-07-14 13:37,2026-07-14 15:02,80,1.5,Elektrik Bakım,Kapalı,acil çağrı - motor sargısı yanmış
+IE-005104,EKP-0104,Arıza,E02,3,2026-07-14 01:57,2026-07-14 06:09,2026-07-14 11:54,236,9.4,Elektrik Bakım,Kapalı,"SÜRÜCÜ FANI ARIZALI, AŞIRI ISINMA. 2 KIŞI ÇALIŞTI."
+IE-005105,EKP-0028,Arıza,M03,2,2026-07-14 02:30,2026-07-14 08:24,2026-07-14 11:13,0,3.9,Mekanik Bakım,Kapalı,"Gece vardiyası: titreşim yüksek, balans yapıldı. Ustabaşı bilgilendirildi."
+IE-005106,EKP-0124,Planlı Bakım,,3,2026-07-14 04:19,2026-07-14 15:18,2026-07-14 18:05,0,3.5,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005107,EKP-0017,Planlı Bakım,,3,2026-07-14 13:35,2026-07-15 15:37,2026-07-15 17:50,0,3.7,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005108,EKP-0054,Arıza,M02,1,2026-07-14 15:25,2026-07-14 15:51,2026-07-14 19:52,1674,7.0,Mekanik Bakım,Kapalı,"Acil çağrı - kama yuvası açılmış, yeni kama işlendi"
+IE-005109,EKP-0045,Arıza,M02,3,2026-07-14 15:57,2026-07-14 20:17,2026-07-14 22:31,136,4.6,Mekanik Bakım,Kapalı,"kama yuvası açılmış, yeni kama işlendi. Takip edilecek."
+IE-005110,EKP-0058,Planlı Bakım,,3,2026-07-15 00:56,2026-07-16 04:23,2026-07-16 07:48,0,6.7,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005111,EKP-0013,Arıza,H01,3,2026-07-15 02:10,2026-07-15 08:57,2026-07-15 10:38,70,1.8,Mekanik Bakım,Kapalı,"OPERATÖR BILDIRDI: HIDROLIK KAÇAK, RAKOR SIKILDI. TAKIP EDILECEK."
+IE-005112,EKP-0025,Arıza,O01,2,2026-07-15 04:37,2026-07-15 14:56,2026-07-15 16:01,40,1.8,OTOMASYON,Kapalı,sensör okumuyor. Takip edilecek.
+IE-005113,EKP-0109,Arıza,E02,2,2026-07-15 06:41,2026-07-15 12:25,2026-07-15 15:52,186,5.4,Elektrik Bakım,Kapalı,"Gece vardiyası: sürücü fanı arızalı, aşırı ısınma"
+IE-005114,EKP-0096,Arıza,H01,3,2026-07-15 07:07,2026-07-15 12:08,2026-07-15 14:17,110,2.4,Mekanik Bakım,Kapalı,Gece vardiyası: hortum patlak
+IE-005115,EKP-0125,Arıza,M01,3,2026-07-15 12:00,2026-07-15 12:34,2026-07-15 16:40,0,5.6,Mekanik Bakım,Kapalı,"NDE yatak sıcaklığı 95 dereceye çıktı, rulman değişimi. Ustabaşı bilgilendirildi."
+IE-005116,EKP-0009,Arıza,M01,2,2026-07-15 17:42,2026-07-16 06:34,2026-07-16 09:54,0,4.1,Mekanik Bakım,Kapalı,"Operatör bildirdi: rulman sesi var, değiştirildi. Takip edilecek."
+IE-005117,EKP-0018,Planlı Bakım,,3,2026-07-16 11:25,2026-07-16 21:00,2026-07-16 23:28,0,5.0,ELEKTRIK BAKIM,Kapalı,Periyodik bakım yapıldı
+IE-005118,EKP-0094,Arıza,E01,2,2026-07-16 11:30,2026-07-16 15:36,2026-07-16 17:28,73,2.5,Elektrik Bakım,Kapalı,"acil çağrı - sargı kısa devre, motor değiştirildi"
+IE-005119,EKP-0065,Planlı Bakım,,3,2026-07-16 13:36,2026-07-18 14:58,2026-07-18 17:44,0,4.6,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005120,EKP-0109,Arıza,M01,1,2026-07-16 14:14,2026-07-16 16:41,2026-07-16 18:01,65,2.9,Mekanik Bakım,Kapalı,"DE tarafı yatak ısınıyor, rulman yenilendi"
+IE-005121,EKP-0110,Planlı Bakım,,3,2026-07-16 15:10,2026-07-20 03:49,2026-07-20 07:57,0,5.8,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005122,EKP-0046,Arıza,M01,2,2026-07-16 19:01,2026-07-17 18:26,2026-07-18 00:07,308,9.2,Mekanik Bakım,Kapalı,"Gece vardiyası: yatakta tıkırtı, söküldü rulman bitmiş"
+IE-005123,EKP-0058,Planlı Bakım,,3,2026-07-16 19:26,2026-07-17 23:50,2026-07-18 02:47,0,6.0,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005124,EKP-0096,Arıza,H01,3,2026-07-16 22:29,2026-07-16 22:56,2026-07-17 01:37,153,4.2,Mekanik Bakım,Kapalı,silindir rakorundan yağ kaçağı
+IE-005125,EKP-0109,Arıza,E02,2,2026-07-17 04:15,2026-07-17 16:25,2026-07-18 00:54,390,13.8,Elektrik Bakım,Kapalı,"Operatör bildirdi: sürücü fanı arızalı, aşırı ısınma"
+IE-005126,EKP-0116,Arıza,M05,1,2026-07-17 04:30,2026-07-17 07:02,2026-07-17 09:36,0,4.0,Mekanik Bakım,Kapalı,Gece vardiyası: dişli kırık diş tespit edildi. Takip edilecek.
+IE-005127,EKP-0102,Planlı Bakım,,3,2026-07-17 07:52,2026-07-19 16:03,2026-07-19 19:44,0,4.1,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005128,EKP-0109,Arıza,E02,2,2026-07-17 10:56,2026-07-17 16:40,2026-07-17 14:40,0,5.4,Elektrik Bakım,Kapalı,"Gece vardiyası: sürücü fanı arızalı, aşırı ısınma"
+IE-005129,EKP-0054,Arıza,,2,2026-07-17 11:07,2026-07-17 19:49,2026-07-18 00:30,260,8.3,Mekanik Bakım,Kapalı,"Operatör bildirdi: DE tarafı yatak ısınıyor, rulman yenilendi. 2 kişi çalıştı."
+IE-005130,EKP-0113,Arıza,E01,3,2026-07-17 13:09,2026-07-18 07:58,2026-07-18 09:43,0,2.8,Elektrik Bakım,Kapalı,Gece vardiyası: izolasyon düşük çıktı motor sargıya gitti
+IE-005131,EKP-0055,Planlı Bakım,,3,2026-07-17 13:45,2026-07-17 14:21,2026-07-17 17:20,0,3.5,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005132,EKP-0124,Planlı Bakım,,3,2026-07-17 15:25,2026-07-18 07:38,2026-07-18 10:32,0,3.3,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005133,EKP-0046,Kestirimci,,3,2026-07-17 16:32,2026-07-18 23:19,2026-07-19 00:54,0,3.3,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005134,EKP-0095,Arıza,M03,2,2026-07-17 19:19,2026-07-18 00:32,2026-07-18 07:47,0,14.0,Mekanik Bakım,Kapalı,"Gece vardiyası: vibrasyon trendi yükseldi, kaide kontrol edildi. Ustabaşı bilgilendirildi."
+IE-005135,EKP-0035,Arıza,M01,2,2026-07-17 22:45,2026-07-18 19:02,2026-07-18 21:39,0,3.3,Mekanik Bakım,Kapalı,"NDE yatak sıcaklığı 95 dereceye çıktı, rulman değişimi"
+IE-005136,EKP-0087,Arıza,E01,1,2026-07-18 02:56,2026-07-18 04:38,2026-07-18 07:57,195,3.5,Elektrik Bakım,Kapalı,"sargı kısa devre, motor değiştirildi"
+IE-005137,EKP-0032,Arıza,M01,1,2026-07-18 07:32,2026-07-18 08:19,2026-07-18 12:40,0,7.5,Mekanik Bakım,Kapalı,"yatakta tıkırtı, söküldü rulman bitmiş. Takip edilecek."
+IE-005138,EKP-0081,Arıza,O01,3,2026-07-18 13:23,2026-07-18 22:20,2026-07-18 23:54,84,2.4,Otomasyon,Kapalı,sensör okumuyor. Ustabaşı bilgilendirildi.
+IE-005139,EKP-0093,Planlı Bakım,,3,2026-07-18 19:01,2026-07-19 07:05,2026-07-19 11:40,0,9.3,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005140,EKP-0064,Arıza,E01,1,2026-07-18 20:34,2026-07-18 22:53,2026-07-19 01:07,106,3.3,Elektrik Bakım,Kapalı,"Operatör bildirdi: sargı kısa devre, motor değiştirildi. Takip edilecek."
+IE-005141,EKP-0020,Arıza,E01,2,2026-07-18 22:29,2026-07-19 04:00,2026-07-19 09:13,0,9.8,Elektrik Bakım,Kapalı,izolasyon düşük çıktı motor sargıya gitti. Ustabaşı bilgilendirildi.
+IE-005142,EKP-0053,Planlı Bakım,,3,2026-07-18 23:15,2026-07-19 07:15,2026-07-19 10:50,0,3.6,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005143,EKP-0090,Arıza,M01,2,2026-07-19 01:16,2026-07-19 02:44,2026-07-19 09:16,287,12.1,Mekanik Bakım,Kapalı,"acil çağrı - nde yatak sıcaklığı 95 dereceye çıktı, rulman değişimi. takip edilecek."
+IE-005144,EKP-0020,Arıza,M03,3,2026-07-19 02:36,2026-07-19 05:33,2026-07-19 07:11,0,3.2,Mekanik Bakım,Kapalı,"Acil çağrı - titreşm alarmı geldi ayak civataları gevşek, sıkıldı"
+IE-005145,EKP-0048,Planlı Bakım,,3,2026-07-19 02:47,2026-07-19 02:50,2026-07-19 05:51,0,6.5,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005146,EKP-0062,Arıza,M03,2,2026-07-19 03:47,2026-07-19 05:45,2026-07-19 12:40,431,11.5,Mekanik Bakım,Kapalı,"Gece vardiyası: titreşm alarmı geldi ayak civataları gevşek, sıkıldı. Hat yeniden devreye alındı."
+IE-005147,EKP-0032,Arıza,M04,1,2026-07-19 05:23,2026-07-19 06:21,2026-07-19 09:22,0,5.7,Mekanik Bakım,Kapalı,"mekanik salmastra kaçırıyor, yenilendi"
+IE-005148,EKP-0038,Arıza,E01,2,2026-07-19 06:42,2026-07-19 12:48,2026-07-19 14:44,120,3.6,Elektrik Bakım,Kapalı,motor sargısı yanmış. Takip edilecek.
+IE-005149,EKP-0074,Planlı Bakım,,3,2026-07-19 21:36,2026-07-20 08:04,2026-07-20 10:34,0,4.7,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005150,EKP-0036,Arıza,M04,1,2026-07-20 00:42,2026-07-20 00:44,2026-07-20 02:45,0,3.9,Mekanik Bakım,Kapalı,"Acil çağrı - keçe kaçağı, keçe seti değişti. Hat yeniden devreye alındı."
+IE-005151,EKP-0055,Arıza,M04,1,2026-07-20 00:45,2026-07-20 01:09,2026-07-20 06:43,354,7.3,Mekanik Bakım,Kapalı,"VARDIYA DEVRINDE FARK EDILDI, SALMASTRADAN SU KAÇAĞI"
+IE-005152,EKP-0035,Arıza,M01,1,2026-07-20 01:36,2026-07-20 05:21,2026-07-20 06:44,72,1.4,Mekanik Bakım,Kapalı,"NDE yatak sıcaklığı 95 dereceye çıktı, rulman değişimi"
+IE-005153,EKP-0100,Planlı Bakım,,3,2026-07-20 01:48,2026-07-21 05:40,2026-07-21 08:32,0,3.1,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005154,EKP-0049,Planlı Bakım,,3,2026-07-20 04:36,2026-07-21 02:03,2026-07-21 05:32,0,5.3,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005155,EKP-0024,Kestirimci,,3,2026-07-20 07:41,2026-07-20 17:19,2026-07-20 18:14,0,1.3,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005156,EKP-0083,Arıza,M03,3,2026-07-20 11:02,2026-07-20 13:06,2026-07-20 15:59,135,4.2,Mekanik Bakım,Kapalı,"titreşm alarmı geldi ayak civataları gevşek, sıkıldı"
+IE-005157,EKP-0104,Kestirimci,,3,2026-07-20 14:14,2026-07-21 14:52,2026-07-21 16:31,0,2.6,Elektrik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005158,EKP-0039,Arıza,O01,2,2026-07-20 17:39,2026-07-20 22:07,2026-07-20 23:07,55,1.7,Otomasyon,Kapalı,"Vardiya devrinde fark edildi, endüktif sensör değişti. Ustabaşı bilgilendirildi."
+IE-005159,EKP-0050,Planlı Bakım,,3,2026-07-21 01:16,2026-07-21 12:02,2026-07-21 17:24,0,10.8,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005160,EKP-0039,Arıza,M04,2,2026-07-21 06:45,2026-07-21 13:36,2026-07-21 17:19,176,6.0,Mekanik Bakım,Kapalı,"Acil çağrı - keçe kaçağı, keçe seti değişti. Hat yeniden devreye alındı."
+IE-005161,EKP-0090,Planlı Bakım,,3,2026-07-21 10:14,2026-07-22 07:53,2026-07-22 10:52,0,4.6,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005162,EKP-0111,Arıza,E02,3,21.07.2026 10:37,2026-07-21 11:51,2026-07-21 21:58,420,21.3,Elektrik Bakım,Kapalı,drive overcurrent hatası
+IE-005163,EKP-0083,Kestirimci,,3,2026-07-21 14:59,2026-07-22 01:40,2026-07-22 02:23,0,1.4,Elektrik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005164,EKP-0069,Arıza,O01,2,2026-07-21 18:17,2026-07-21 19:05,2026-07-21 20:47,0,3.7,Otomasyon,Kapalı,endüktif sensör değişti. Takip edilecek.
+IE-005165,EKP-0088,Planlı Bakım,,3,2026-07-21 18:46,2026-07-22 07:22,2026-07-22 09:58,0,3.3,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005166,EKP-0046,Arıza,M03,2,2026-07-22 00:17,2026-07-23 04:41,2026-07-23 09:25,261,6.5,Mekanik Bakım,Kapalı,"titreşm alarmı geldi ayak civataları gevşek, sıkıldı"
+IE-005167,EKP-0072,Planlı Bakım,,3,2026-07-22 04:33,2026-07-23 23:17,2026-07-24 03:08,0,4.3,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005168,EKP-0064,Arıza,M01,2,2026-07-22 04:59,2026-07-22 05:12,2026-07-22 08:19,0,3.9,Mekanik Bakım,Kapalı,"RULMAN SESI VAR, DEĞIŞTIRILDI"
+IE-005169,EKP-0024,Planlı Bakım,,3,2026-07-22 13:50,2026-07-22 18:21,2026-07-22 21:11,0,5.7,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005170,EKP-0074,Arıza,H01,2,2026-07-22 13:53,2026-07-22 19:44,2026-07-22 22:21,143,2.7,Mekanik Bakım,Kapalı,ACIL ÇAĞRI - SILINDIR RAKORUNDAN YAĞ KAÇAĞI. USTABAŞI BILGILENDIRILDI.
+IE-005171,EKP-0006,Planlı Bakım,,3,2026-07-22 18:46,2026-07-25 20:28,2026-07-25 23:50,0,4.5,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005172,EKP-0069,Arıza,M04,2,2026-07-22 20:43,2026-07-23 01:47,2026-07-23 04:36,0,3.9,Mekanik Bakım,Kapalı,"Acil çağrı - keçe kaçağı, keçe seti değişti. Ustabaşı bilgilendirildi."
+IE-005173,EKP-0123,Arıza,M01,1,2026-07-22 21:57,2026-07-22 23:33,2026-07-23 05:18,0,9.0,Mekanik Bakım,Kapalı,"Operatör bildirdi: DE tarafı yatak ısınıyor, rulman yenilendi"
+IE-005174,EKP-0098,Kestirimci,,3,2026-07-23 00:28,2026-07-25 12:11,2026-07-25 15:09,0,5.5,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005175,EKP-0093,Arıza,M03,2,2026-07-23 01:42,2026-07-23 03:22,2026-07-23 08:58,261,8.7,Mekanik Bakım,Kapalı,"VARDIYA DEVRINDE FARK EDILDI, TITREŞM ALARMI GELDI AYAK CIVATALARI GEVŞEK, SIKILDI"
+IE-005176,EKP-0006,Arıza,M03,3,2026-07-23 05:06,2026-07-23 18:29,2026-07-23 22:03,178,3.9,Mekanik Bakım,Kapalı,"Vardiya devrinde fark edildi, gövdede aşırı titreşim, hizalama yapıldı. Ustabaşı bilgilendirildi."
+IE-005177,EKP-0079,Arıza,E01,3,2026-07-23 06:04,2026-07-23 19:51,2026-07-24 02:16,237,8.2,Elektrik Bakım,Kapalı,"Vardiya devrinde fark edildi, izolasyon düşük çıktı motor sargıya gitti"
+IE-005178,EKP-0067,Arıza,M04,3,2026-07-23 11:14,2026-07-24 01:11,2026-07-24 05:35,0,4.6,Mekanik Bakım,Kapalı,"Gece vardiyası: keçe kaçağı, keçe seti değişti. Hat yeniden devreye alındı."
+IE-005179,EKP-0111,Planlı Bakım,,3,2026-07-23 12:47,2026-07-24 05:54,2026-07-24 08:26,0,5.1,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005180,EKP-0061,Arıza,M01,3,2026-07-23 14:13,2026-07-23 14:34,2026-07-24 02:19,543,23.0,Mekanik Bakım,Kapalı,"DE tarafı yatak ısınıyor, rulman yenilendi. 2 kişi çalıştı."
+IE-005181,EKP-0110,Planlı Bakım,,3,2026-07-23 14:19,2026-07-24 13:05,2026-07-24 16:40,0,7.2,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005182,EKP-0018,Planlı Bakım,,3,2026-07-23 14:30,2026-07-24 02:24,2026-07-24 05:29,0,3.9,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005183,EKP-0031,Arıza,M03,3,2026-07-23 21:04,2026-07-23 21:35,2026-07-24 02:45,0,8.4,Mekanik Bakım,Kapalı,"Vardiya devrinde fark edildi, vibrasyon trendi yükseldi, kaide kontrol edildi. Ustabaşı bilgilendirildi."
+IE-005184,EKP-0051,Planlı Bakım,,3,2026-07-24 02:15,2026-07-24 12:37,2026-07-24 14:30,0,3.1,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005185,EKP-0027,Arıza,M01,1,2026-07-24 07:10,2026-07-24 09:07,2026-07-24 11:10,0,3.5,Mekanik Bakım,Kapalı,"rulman sesi var, değiştirildi"
+IE-005186,EKP-0023,Arıza,H02,1,2026-07-24 11:03,2026-07-24 11:06,2026-07-24 12:35,87,2.2,Mekanik Bakım,Kapalı,"hidrolik basınç 80 bara düşüyor, pompa contası yenilendi. Takip edilecek."
+IE-005187,EKP-0057,Arıza,H01,2,2026-07-24 11:58,2026-07-25 08:32,2026-07-25 09:43,66,2.0,Mekanik Bakım,Kapalı,"Operatör bildirdi: hortum çatlamış, değişti yağ eklendi"
+IE-005188,EKP-0058,Arıza,M01,1,2026-07-24 14:13,2026-07-24 16:51,2026-07-24 18:56,84,3.8,Mekanik Bakım,Kapalı,"RULMAN SESI VAR, DEĞIŞTIRILDI"
+IE-005189,EKP-0011,Planlı Bakım,,3,2026-07-24 21:39,2026-07-25 04:38,2026-07-25 08:53,0,4.7,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005190,EKP-0043,Planlı Bakım,,3,2026-07-25 00:50,2026-07-26 11:26,2026-07-26 15:04,0,6.2,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005191,EKP-0058,Arıza,M03,2,2026-07-25 00:59,2026-07-25 01:23,2026-07-25 03:45,144,3.0,Mekanik Bakım,Kapalı,"vibrasyon trendi yükseldi, kaide kontrol edildi. Hat yeniden devreye alındı."
+IE-005192,EKP-0033,Arıza,M03,2,2026-07-25 04:46,2026-07-25 09:22,2026-07-25 12:20,173,4.8,Mekanik Bakım,Kapalı,"titreşim var ama kaynağı bulunamadı, izlemeye alındı. 2 kişi çalıştı."
+IE-005193,EKP-0089,Arıza,M05,1,2026-07-25 05:43,2026-07-25 05:55,2026-07-25 08:54,148,5.8,Mekanik Bakım,Kapalı,Gece vardiyası: redüktör dişli seti değişti. 2 kişi çalıştı.
+IE-005194,EKP-0055,Arıza,H01,2,2026-07-25 07:54,2026-07-25 09:07,2026-07-25 13:02,245,6.3,Mekanik Bakım,Kapalı,Acil çağrı - hortum patlak
+IE-005195,EKP-0084,Arıza,O01,1,2026-07-25 09:19,2026-07-25 09:27,2026-07-25 11:07,106,1.8,Otomasyon,Kapalı,sensör okumuyor
+IE-005196,EKP-0038,Arıza,E02,1,2026-07-25 10:07,2026-07-25 13:45,2026-07-25 20:44,453,9.5,Elektrik Bakım,Tamamlandı,"Acil çağrı - sürücü fanı arızalı, aşırı ısınma"
+IE-005197,EKP-0117,Arıza,E03,2,2026-07-25 14:34,2026-07-26 00:12,2026-07-26 05:01,0,5.5,Elektrik Bakım,Kapalı,"klemens gevşek, sıkıldı. 2 kişi çalıştı."
+IE-005198,EKP-0111,Arıza,E02,1,2026-07-25 15:32,2026-07-25 22:19,2026-07-26 00:09,86,2.0,Elektrik Bakım,Kapalı,"sürücü fanı arızalı, aşırı ısınma. Takip edilecek."
+IE-005199,EKP-0105,Planlı Bakım,,3,2026-07-25 17:17,2026-07-28 06:42,2026-07-28 12:20,0,6.2,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005200,EKP-0066,Arıza,E02,2,2026-07-25 22:16,2026-07-25 23:12,2026-07-26 08:46,599,9.8,Elektrik Bakım,Kapalı,"Vardiya devrinde fark edildi, inverter F0001 hatası, reset sonrası tekrar etti, kart değişti. Ustabaşı bilgilendirildi."
+IE-005201,EKP-0999,Arıza,M03,2,2026-07-26 00:08,2026-07-26 02:11,2026-07-26 04:26,123,4.7,Mekanik Bakım,Kapalı,"VARDIYA DEVRINDE FARK EDILDI, TITREŞIM VAR AMA KAYNAĞI BULUNAMADI, IZLEMEYE ALINDI. USTABAŞI BILGILENDIRILDI."
+IE-005202,EKP-0059,Arıza,M04,2,2026-07-26 00:59,2026-07-26 02:49,2026-07-26 08:32,258,10.4,Mekanik Bakım,Kapalı,"Vardiya devrinde fark edildi, mekanik salmastra kaçırıyor, yenilendi. Takip edilecek."
+IE-005203,EKP-0017,Kestirimci,,3,2026-07-26 01:53,2026-07-26 20:17,2026-07-26 22:34,0,4.5,Elektrik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005204,EKP-0043,Kestirimci,,3,2026-07-26 08:01,2026-07-26 17:22,2026-07-26 19:39,0,4.5,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005205,EKP-0089,Planlı Bakım,,3,2026-07-26 09:34,2026-07-27 15:16,2026-07-27 17:20,0,3.0,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005206,EKP-0020,Arıza,M03,3,2026-07-26 10:52,2026-07-26 21:32,2026-07-27 03:03,0,7.8,Mekanik Bakım,Kapalı,"gövdede aşırı titreşim, hizalama yapıldı"
+IE-005207,EKP-0057,Arıza,H01,2,2026-07-26 11:57,2026-07-26 20:03,2026-07-27 10:12,547,26.1,Mekanik Bakım,Kapalı,Gece vardiyası: hortum patlak. 2 kişi çalıştı.
+IE-005208,EKP-0006,Arıza,M01,2,2026-07-26 16:26,2026-07-26 18:53,2026-07-26 22:57,212,5.0,Mekanik Bakım,Kapalı,"Acil çağrı - NDE yatak sıcaklığı 95 dereceye çıktı, rulman değişimi"
+IE-005209,EKP-0024,Arıza,M03,1,2026-07-26 17:37,2026-07-26 19:20,2026-07-26 23:25,152,8.7,Mekanik Bakım,Kapalı,"titreşim yüksek, balans yapıldı. Takip edilecek."
+IE-005210,EKP-0055,Kestirimci,,3,2026-07-26 18:35,2026-07-27 01:32,2026-07-27 02:44,0,2.2,Elektrik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005211,EKP-0023,Arıza,H01,2,2026-07-26 19:04,2026-07-26 21:32,2026-07-26 23:56,131,4.8,MEKANIK BAKIM,Kapalı,gece vardiyası: silindir rakorundan yağ kaçağı. ustabaşı bilgilendirildi.
+IE-005212,EKP-0050,Arıza,M01,2,2026-07-26 23:35,2026-07-27 04:20,2026-07-27 06:52,117,3.4,Mekanik Bakım,Kapalı,"operatör bildirdi: yatakta tıkırtı, söküldü rulman bitmiş. ustabaşı bilgilendirildi."
+IE-005213,EKP-0019,Arıza,M01,2,2026-07-26 23:54,2026-07-27 03:19,2026-07-27 07:16,161,5.7,Mekanik Bakım,Kapalı,"Gece vardiyası: rulman sesi var, değiştirildi. Takip edilecek."
+IE-005214,EKP-0056,Planlı Bakım,,3,2026-07-27 01:53,2026-07-27 04:53,2026-07-27 08:43,0,6.7,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005215,EKP-0032,Arıza,M01,1,2026-07-27 03:25,2026-07-27 04:12,2026-07-27 08:33,0,7.5,Mekanik Bakım,Kapalı,"yatakta tıkırtı, söküldü rulman bitmiş. Takip edilecek."
+IE-005216,EKP-0096,Planlı Bakım,,3,2026-07-27 06:21,2026-07-28 11:30,2026-07-28 15:46,0,9.0,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005217,EKP-0004,Arıza,E01,2,2026-07-27 07:16,2026-07-27 11:05,2026-07-27 11:56,0,1.8,Elektrik Bakım,Kapalı,"Vardiya devrinde fark edildi, izolasyon düşük çıktı motor sargıya gitti"
+IE-005218,EKP-0069,Arıza,O01,2,2026-07-27 09:24,2026-07-27 10:12,2026-07-27 11:54,0,3.7,Otomasyon,Kapalı,endüktif sensör değişti. Takip edilecek.
+IE-005219,EKP-0123,Arıza,M01,1,2026-07-27 11:15,2026-07-27 14:13,2026-07-27 22:09,0,13.7,Mekanik Bakım,Kapalı,RULMAN KAFESI KIRIK. TAKIP EDILECEK.
+IE-005220,EKP-0087,Arıza,E02,2,2026-07-27 12:33,2026-07-27 20:49,2026-07-28 03:14,256,7.5,Elektrik Bakım,Kapalı,"Vardiya devrinde fark edildi, inverter F0001 hatası, reset sonrası tekrar etti, kart değişti. Takip edilecek."
+IE-005221,EKP-0057,Arıza,O01,3,2026-07-27 12:47,2026-07-27 18:00,2026-07-27 21:03,0,4.2,Otomasyon,Kapalı,"Acil çağrı - pozisyon sensörü yanlış okuyor, ayarlandı. Takip edilecek."
+IE-005222,EKP-0033,Arıza,M05,2,2026-07-27 15:34,2026-07-28 04:07,2026-07-28 08:08,223,5.7,Mekanik Bakım,Kapalı,Gece vardiyası: dişlilerde aşınma var
+IE-005223,EKP-0013,Arıza,H01,2,2026-07-27 15:35,2026-07-27 21:24,2026-07-28 01:53,0,7.0,Mekanik Bakım,Kapalı,"hidrolik kaçak, rakor sıkıldı"
+IE-005224,EKP-0114,Arıza,H01,2,2026-07-27 19:28,2026-07-28 05:35,2026-07-28 06:52,0,2.5,Mekanik Bakım,Kapalı,Operatör bildirdi: silindir rakorundan yağ kaçağı. 2 kişi çalıştı.
+IE-005225,EKP-0053,Arıza,E01,2,2026-07-28 01:12,2026-07-28 03:22,2026-07-28 06:37,141,6.3,Elektrik Bakım,Kapalı,Acil çağrı - izolasyon düşük çıktı motor sargıya gitti
+IE-005226,EKP-0029,Kestirimci,,3,2026-07-28 08:09,2026-07-28 23:05,2026-07-29 01:00,0,2.4,Mekanik Bakım,Kapalı,Titreşim/termal ölçüm yapıldı
+IE-005227,EKP-0039,Arıza,M04,2,2026-07-28 09:50,2026-07-28 16:41,2026-07-28 20:24,176,6.0,Mekanik Bakım,Kapalı,"Acil çağrı - keçe kaçağı, keçe seti değişti. Hat yeniden devreye alındı."
+IE-005228,EKP-0056,Arıza,M01,2,2026-07-28 17:08,2026-07-29 04:06,2026-07-29 09:03,0,6.1,Mekanik Bakım,Kapalı,"RULMAN SESI VAR, DEĞIŞTIRILDI"
+IE-005229,EKP-0015,Arıza,H01,2,2026-07-28 18:04,2026-07-28 20:29,2026-07-28 22:36,0,4.1,Mekanik Bakım,Kapalı,"Acil çağrı - hortum çatlamış, değişti yağ eklendi"
+IE-005230,EKP-0043,Arıza,M03,3,2026-07-28 19:17,2026-07-28 23:25,2026-07-29 01:30,0,3.4,Mekanik Bakım,Kapalı,"Gece vardiyası: gövdede aşırı titreşim, hizalama yapıldı. Ustabaşı bilgilendirildi."
+IE-005231,EKP-0046,Planlı Bakım,,3,2026-07-28 22:21,2026-07-31 12:20,2026-07-31 16:17,0,7.6,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005232,EKP-0063,Planlı Bakım,,3,2026-07-28 22:43,2026-07-29 07:46,2026-07-29 11:26,0,7.5,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005233,EKP-0062,Planlı Bakım,,3,2026-07-29 02:34,2026-07-30 07:23,2026-07-30 08:36,0,1.6,Mekanik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005234,EKP-0115,Arıza,M02,2,2026-07-29 04:07,2026-07-29 07:08,2026-07-29 08:49,0,3.4,Mekanik Bakım,Kapalı,"mil-kaplin arasında boşluk, kama değişti. ustabaşı bilgilendirildi."
+IE-005235,EKP-0048,Arıza,M04,1,2026-07-29 13:19,2026-07-29 13:55,2026-07-29 17:45,0,4.1,Mekanik Bakım,Kapalı,"keçe kaçağı, keçe seti değişti. 2 kişi çalıştı."
+IE-005236,EKP-0060,Arıza,M01,2,2026-07-29 16:48,2026-07-30 07:19,2026-07-30 09:30,100,3.3,Mekanik Bakım,Kapalı,"yatakta tıkırtı, söküldü rulman bitmiş"
+IE-005237,EKP-0094,Planlı Bakım,,3,2026-07-29 20:48,2026-08-02 02:04,,0,,Mekanik Bakım,Açık,Periyodik bakım yapıldı
+IE-005238,EKP-0058,Arıza,M05,3,2026-07-29 20:56,2026-07-29 21:23,2026-07-30 06:02,538,17.3,Mekanik Bakım,Kapalı,dişli kırık diş tespit edildi
+IE-005239,EKP-0070,Arıza,M01,3,2026-07-30 01:51,2026-07-30 04:31,2026-07-30 06:57,157,3.4,Mekanik Bakım,Kapalı,"rlmn dağılmış, yenisi takıldı. ustabaşı bilgilendirildi."
+IE-005240,EKP-0006,Arıza,M03,3,2026-07-30 06:14,2026-07-30 19:37,2026-07-30 23:11,-45,3.9,Mekanik Bakım,Kapalı,"Vardiya devrinde fark edildi, gövdede aşırı titreşim, hizalama yapıldı. Ustabaşı bilgilendirildi."
+IE-005241,EKP-0054,Planlı Bakım,,3,2026-07-30 10:50,2026-07-31 09:36,2026-07-31 12:30,0,5.1,Elektrik Bakım,Kapalı,Periyodik bakım yapıldı
+IE-005242,EKP-0011,Arıza,M01,1,2026-07-30 14:59,2026-07-30 15:02,2026-07-30 18:12,140,5.4,Mekanik Bakım,Kapalı,"Vardiya devrinde fark edildi, rulman kafesi kırık. Takip edilecek."
+IE-005243,EKP-0006,Arıza,E01,1,2026-07-30 19:23,2026-07-30 23:04,2026-07-31 02:10,121,6.1,Elektrik Bakım,Kapalı,"Acil çağrı - sargı kısa devre, motor değiştirildi"
+IE-005244,EKP-0006,Arıza,M01,1,2026-07-30 23:16,2026-07-31 04:47,2026-07-31 08:00,0,5.8,Mekanik Bakım,Kapalı,"Acil çağrı - DE tarafı yatak ısınıyor, rulman yenilendi"
+IE-005245,EKP-0109,Arıza,H02,2,2026-07-31 05:25,2026-07-31 21:39,,256,,Mekanik Bakım,Açık,"akümülatör azotu düşük, basınç dalgalanıyor"
+IE-005246,EKP-0111,Arıza,,1,2026-07-31 09:52,2026-07-31 10:23,2026-07-31 11:21,37,1.0,Elektrik Bakım,Kapalı,"klemens gevşek, sıkıldı"
+IE-005247,EKP-0102,Arıza,E02,3,2026-07-31 10:20,2026-07-31 13:56,2026-07-31 21:46,412,9.3,Elektrik Bakım,Kapalı,"sürücü fanı arızalı, aşırı ısınma. 2 kişi çalıştı."
+IE-005248,EKP-0054,Arıza,M02,3,2026-07-31 18:35,2026-07-31 19:17,,0,,Mekanik Bakım,Beklemede,"VARDIYA DEVRINDE FARK EDILDI, MIL-KAPLIN ARASINDA BOŞLUK, KAMA DEĞIŞTI"
+IE-005249,EKP-0028,Arıza,E01,2,2026-07-31 23:10,2026-07-31 23:53,,0,,Elektrik Bakım,Beklemede,Gece vardiyası: izolasyon düşük çıktı motor sargıya gitti
+IE-005250,EKP-0105,Kestirimci,,3,2026-07-31 23:22,2026-08-02 12:38,,0,,Elektrik Bakım,Beklemede,Titreşim/termal ölçüm yapıldı
+IE-005251,EKP-0088,Arıza,M01,3,2026-07-10 12:01,2026-07-10 15:44,2026-07-10 22:07,0,8.5,Mekanik Bakım,Kapalı,"Gece vardiyası: rlmn dağılmış, yenisi takıldı. Hat yeniden devreye alındı."
+IE-005252,EKP-0045,Arıza,M02,3,2026-07-14 15:57,2026-07-14 20:17,2026-07-14 22:31,136,4.6,Mekanik Bakım,Kapalı,"kama yuvası açılmış, yeni kama işlendi. Takip edilecek."
+IE-005253,EKP-0038,Arıza,M01,2,2026-06-07 07:44,2026-06-07 16:50,2026-06-07 19:11,0,4.0,Mekanik Bakım,Kapalı,"Acil çağrı - yatakta tıkırtı, söküldü rulman bitmiş"
+IE-004500,EKP-0070,Arıza,M03,2,2026-07-03 19:33,2026-07-04 22:53,2026-07-05 05:58,385,10.3,Mekanik Bakım,Kapalı,"titreşim var ama kaynağı bulunamadı, izlemeye alındı. 2 kişi çalıştı."

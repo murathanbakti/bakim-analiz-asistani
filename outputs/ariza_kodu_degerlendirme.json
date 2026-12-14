@@ -1,0 +1,203 @@
+{
+  "ayarlar": {
+    "n_kat": 5,
+    "seed": 42,
+    "grup_basina": 4,
+    "oy_sayisi": 3,
+    "few_shot_k": 8,
+    "hedef_dogruluk": 0.98,
+    "esikler": [
+      0.0,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ]
+  },
+  "veri": {
+    "etiketli_ariza": 3324,
+    "cekirdek_ifade": 51,
+    "llm_alt_kume": 204,
+    "karsilastirma_kumesi": 204,
+    "llm_alt_kume_cekirdek": 51,
+    "sinif_dagilimi": {
+      "E01": 336,
+      "E02": 227,
+      "E03": 221,
+      "H01": 235,
+      "H02": 101,
+      "M01": 674,
+      "M02": 108,
+      "M03": 540,
+      "M04": 369,
+      "M05": 221,
+      "O01": 264,
+      "O02": 28
+    },
+    "kat_dagilimi": {
+      "0": {
+        "E01": 74,
+        "E02": 61,
+        "E03": 48,
+        "H01": 53,
+        "H02": 21,
+        "M01": 129,
+        "M02": 26,
+        "M03": 100,
+        "M04": 101,
+        "M05": 0,
+        "O01": 60,
+        "O02": 0
+      },
+      "1": {
+        "E01": 99,
+        "E02": 56,
+        "E03": 0,
+        "H01": 50,
+        "H02": 0,
+        "M01": 117,
+        "M02": 26,
+        "M03": 102,
+        "M04": 77,
+        "M05": 59,
+        "O01": 68,
+        "O02": 8
+      },
+      "2": {
+        "E01": 0,
+        "E02": 51,
+        "E03": 58,
+        "H01": 61,
+        "H02": 25,
+        "M01": 202,
+        "M02": 0,
+        "M03": 114,
+        "M04": 99,
+        "M05": 45,
+        "O01": 0,
+        "O02": 8
+      },
+      "3": {
+        "E01": 80,
+        "E02": 0,
+        "E03": 62,
+        "H01": 0,
+        "H02": 28,
+        "M01": 111,
+        "M02": 36,
+        "M03": 112,
+        "M04": 92,
+        "M05": 63,
+        "O01": 58,
+        "O02": 8
+      },
+      "4": {
+        "E01": 83,
+        "E02": 59,
+        "E03": 53,
+        "H01": 71,
+        "H02": 27,
+        "M01": 115,
+        "M02": 20,
+        "M03": 112,
+        "M04": 0,
+        "M05": 54,
+        "O01": 78,
+        "O02": 4
+      }
+    }
+  },
+  "sizintili_referans_accuracy": 1.0,
+  "tum_veri": {
+    "cogunluk": {
+      "n": 3324,
+      "accuracy": 0.2028,
+      "macro_f1": 0.0281
+    },
+    "tfidf_lr": {
+      "n": 3324,
+      "accuracy": 0.8186,
+      "macro_f1": 0.7754
+    },
+    "tfidf_lr_ekip": {
+      "n": 3324,
+      "accuracy": 0.904,
+      "macro_f1": 0.8885
+    }
+  },
+  "alt_kume": {
+    "cogunluk": {
+      "n": 204,
+      "accuracy": 0.1176,
+      "macro_f1": 0.0175
+    },
+    "tfidf_lr": {
+      "n": 204,
+      "accuracy": 0.8039,
+      "macro_f1": 0.8015
+    },
+    "tfidf_lr_ekip": {
+      "n": 204,
+      "accuracy": 0.902,
+      "macro_f1": 0.895
+    },
+    "llm_zero_shot": {
+      "n": 204,
+      "accuracy": 0.9608,
+      "macro_f1": 0.9556
+    },
+    "llm_few_shot": {
+      "n": 204,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  },
+  "secilen_yontem": "llm_few_shot",
+  "esik": 0.6,
+  "esik_kaynagi": "karsilastirma_kumesi",
+  "yedek_yontem": "tfidf_lr_ekip",
+  "yedek_esik": 0.6,
+  "llm": {
+    "kosuldu": true,
+    "model": "gemini-3.8-flash",
+    "oy_sayisi": 3,
+    "cikti_modu": "json_schema",
+    "sicaklik": 0.7,
+    "yeni_cagri": 0,
+    "onbellekten": 1224,
+    "hata": 0,
+    "hata_turleri": {},
+    "durduruldu": false,
+    "kullanim": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "gecersiz_oy": {
+      "llm_zero_shot": 0,
+      "llm_few_shot": 0
+    },
+    "alt_kume_tamami": {
+      "llm_zero_shot": {
+        "n": 204,
+        "accuracy": 0.9608,
+        "macro_f1": 0.9556
+      },
+      "llm_few_shot": {
+        "n": 204,
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      }
+    },
+    "cevap_orani": {
+      "llm_zero_shot": 1.0,
+      "llm_few_shot": 1.0
+    },
+    "cevapsiz_siniflar": {}
+  }
+}
