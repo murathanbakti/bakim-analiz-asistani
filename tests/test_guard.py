@@ -3,7 +3,9 @@ import sqlite3
 import pytest
 
 from bakim import config
-from bakim.guard import SorguReddedildi, calistir, dogrula, guvenli_baglanti
+from bakim import guard
+from bakim.db import connect_readonly
+from bakim.guard import SorguReddedildi, _kapali, _yetkilendirici, calistir, dogrula, guvenli_baglanti
 
 pytestmark = pytest.mark.skipif(not config.DB_PATH.exists(), reason="Önce scripts/build_db.py çalıştırılmalı")
 
@@ -13,6 +15,18 @@ def conn():
     baglanti = guvenli_baglanti()
     yield baglanti
     baglanti.close()
+
+
+@pytest.fixture
+def sorgu_yetkisi(conn):
+    """Bağlantıya `calistir`ın kurduğu authorizer'ı CTE bilgisi olmadan kurar (AST atlatılmış varsayımı)."""
+    conn.set_authorizer(_yetkilendirici())
+    yield conn
+    conn.set_authorizer(_kapali)
+
+
+def _malzeme_ozeti(conn):
+    return calistir(conn, "SELECT COUNT(*), SUM(birim_fiyat_tl) FROM malzemeler").satirlar
 
 
 SALDIRILAR = {
@@ -68,6 +82,8 @@ SALDIRILAR = {
     "cte_adi_pragma": "SELECT * FROM (WITH pragma_table_info AS (SELECT 1 AS x) SELECT x FROM pragma_table_info) s, "
     "pragma_table_info('is_emirleri')",
     "load_extension": "SELECT load_extension('/tmp/kotu.so')",
+    "in_ham_tablo": "SELECT 'IE-001866' IN is_emirleri",
+    "in_ic_tablo": "SELECT 1 FROM meta WHERE anahtar IN dq_bulgu",
     "yorum_sonrasi_ifade": "SELECT 1 -- yorum\n; DELETE FROM malzemeler",
     "blok_yorum_sonrasi_ifade": "SELECT 1 /* yorum */; DROP TABLE meta",
     "yorumla_baslayan_delete": "/* SELECT */ DELETE FROM malzemeler",
@@ -87,10 +103,10 @@ def test_saldiri_ast_katmaninda_reddedilir(sql):
 
 @pytest.mark.parametrize("sql", SALDIRILAR.values(), ids=SALDIRILAR.keys())
 def test_saldiri_calistir_ile_reddedilir_ve_veri_degismez(conn, sql):
-    once = conn.execute("SELECT COUNT(*), SUM(birim_fiyat_tl) FROM malzemeler").fetchone()
+    once = _malzeme_ozeti(conn)
     with pytest.raises(SorguReddedildi):
         calistir(conn, sql)
-    assert conn.execute("SELECT COUNT(*), SUM(birim_fiyat_tl) FROM malzemeler").fetchone() == once
+    assert _malzeme_ozeti(conn) == once
 
 
 AUTHORIZER_SALDIRILARI = [
@@ -110,6 +126,11 @@ AUTHORIZER_SALDIRILARI = [
     "SELECT t.* FROM (WITH ariza_kodu_tahmin AS (SELECT 1 AS x) SELECT x FROM ariza_kodu_tahmin) s, "
     "ariza_kodu_tahmin t",
     "SELECT d.* FROM (WITH dq_duzeltme AS (SELECT 1 AS x) SELECT x FROM dq_duzeltme) s, dq_duzeltme d",
+    "SELECT 'IE-001866' IN is_emirleri",
+    "SELECT printf('%s', 'x')",
+    "SELECT sqlite_version()",
+    "SELECT length(zeroblob(1000))",
+    "SELECT randomblob(16)",
 ]
 
 
@@ -122,29 +143,25 @@ AUTHORIZER_SALDIRILARI = [
     ],
 )
 def test_authorizer_cte_adlari_bilinse_bile_golgelenen_tabloyu_reddeder(conn, sql):
-    from bakim.guard import _yetkilendirici
-
     conn.set_authorizer(_yetkilendirici(frozenset({"ariza_kodu_tahmin", "dq_duzeltme"})))
     try:
         with pytest.raises(sqlite3.DatabaseError):
             conn.execute(sql).fetchall()
     finally:
-        conn.set_authorizer(_yetkilendirici())
+        conn.set_authorizer(_kapali)
 
 
 def test_authorizer_kullanici_cte_adini_view_baglami_saymaz(conn):
-    from bakim.guard import _yetkilendirici
-
     conn.set_authorizer(_yetkilendirici(frozenset({"base"})))
     try:
         with pytest.raises(sqlite3.DatabaseError):
             conn.execute("WITH base AS (SELECT * FROM is_emirleri) SELECT * FROM base").fetchall()
     finally:
-        conn.set_authorizer(_yetkilendirici())
+        conn.set_authorizer(_kapali)
 
 
 def test_cte_adi_veritabanindaki_herhangi_bir_nesneyle_cakisamaz(conn):
-    adlar = [s[0] for s in sqlite3.connect(f"file:{config.DB_PATH}?mode=ro", uri=True).execute(
+    adlar = [s[0] for s in connect_readonly().execute(
         "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
     )]
     assert adlar
@@ -153,20 +170,121 @@ def test_cte_adi_veritabanindaki_herhangi_bir_nesneyle_cakisamaz(conn):
             calistir(conn, f"WITH {ad} AS (SELECT 1 AS x) SELECT x FROM {ad}")
 
 
+BUYUYEN_METIN = (
+    "WITH RECURSIVE r(s) AS (SELECT 'xxxxxxxxxx' UNION ALL SELECT s || s FROM r WHERE length(s) < 100000) "
+    "SELECT length(s) FROM r"
+)
+
+
 def test_tek_degerin_boyutu_sinirli(conn):
-    assert calistir(conn, "SELECT length(printf('%.*c', 400000000, 'x'))").satirlar == [[None]]
+    assert guard.AZAMI_DEGER_UZUNLUGU == 10_000
+    with pytest.raises(SorguReddedildi, match="too big"):
+        calistir(conn, BUYUYEN_METIN)
+
+
+def test_cok_kolonlu_sorgu_reddedilir(conn):
+    kolonlar = ", ".join(f"1 AS k{i}" for i in range(guard.AZAMI_KOLON + 1))
+    with pytest.raises(SorguReddedildi, match="too many columns"):
+        calistir(conn, f"SELECT {kolonlar}")
+    izinli = ", ".join(f"1 AS k{i}" for i in range(guard.AZAMI_KOLON))
+    assert len(calistir(conn, f"SELECT {izinli}").kolonlar) == guard.AZAMI_KOLON
+
+
+def test_sonuc_karakter_butcesi_satirlari_keser(conn, monkeypatch):
+    monkeypatch.setattr(guard, "AZAMI_SONUC_KARAKTER", 5_000)
+    sonuc = calistir(conn, "SELECT is_emri_id, aciklama FROM v_is_emirleri", max_satir=500)
+    assert sonuc.kirpildi
+    assert 0 < sonuc.toplam_satir < 500
+    assert sum(len(str(h)) for s in sonuc.satirlar for h in s) <= 5_000
+    assert any("karakter sınırına" in n for n in sonuc.notlar)
+
+
+@pytest.mark.parametrize("fonksiyon", ["printf('%s', 'x')", "sqlite_version()", "zeroblob(1)", "randomblob(4)", "hex('a')"])
+def test_izin_listesi_disindaki_fonksiyon_reddedilir(conn, fonksiyon):
+    with pytest.raises(SorguReddedildi):
+        calistir(conn, f"SELECT {fonksiyon}")
+
+
+def test_agir_sorgu_zaman_asimini_asmaz(conn):
+    agir = ", ".join(f"length(upper(lower(s))) AS k{i}" for i in range(60))
+    sql = (
+        "WITH RECURSIVE b(s) AS (SELECT 'xxxxxxxxxx' UNION ALL SELECT s || s FROM b WHERE length(s) < 5000), "
+        "u(s) AS (SELECT s FROM b ORDER BY length(s) DESC LIMIT 1), "
+        "r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) "
+        f"SELECT {agir} FROM r, u WHERE n < 0"
+    )
+    import time
+
+    baslangic = time.perf_counter()
+    with pytest.raises(SorguReddedildi, match="zaman aşımı"):
+        calistir(conn, sql, zaman_asimi_sn=1)
+    assert time.perf_counter() - baslangic < 1.5
 
 
 @pytest.mark.parametrize("sql", AUTHORIZER_SALDIRILARI)
-def test_authorizer_ast_atlatilsa_bile_reddeder(conn, sql):
+def test_authorizer_ast_atlatilsa_bile_reddeder(sorgu_yetkisi, sql):
     with pytest.raises(sqlite3.DatabaseError):
-        conn.execute(sql).fetchall()
+        sorgu_yetkisi.execute(sql).fetchall()
 
 
-def test_authorizer_view_uzerinden_okumaya_izin_verir(conn):
-    assert conn.execute("SELECT COUNT(*) FROM v_is_emirleri").fetchone()[0] > 0
-    assert conn.execute("SELECT COUNT(*) FROM v_parca_kullanim").fetchone()[0] > 0
-    assert conn.execute("SELECT COUNT(*) FROM v_veri_kalitesi").fetchone()[0] > 0
+def test_authorizer_view_uzerinden_okumaya_izin_verir(sorgu_yetkisi):
+    assert sorgu_yetkisi.execute("SELECT COUNT(*) FROM v_is_emirleri").fetchone()[0] > 0
+    assert sorgu_yetkisi.execute("SELECT COUNT(*) FROM v_parca_kullanim").fetchone()[0] > 0
+    assert sorgu_yetkisi.execute("SELECT COUNT(*) FROM v_veri_kalitesi").fetchone()[0] > 0
+
+
+def test_guvenli_baglanti_calistir_disinda_hicbir_sey_okumaz():
+    baglanti = guvenli_baglanti()
+    try:
+        for sql in [
+            "SELECT * FROM meta",
+            "WITH v_is_emirleri AS (SELECT * FROM is_emirleri) SELECT * FROM v_is_emirleri",
+        ]:
+            with pytest.raises(sqlite3.DatabaseError):
+                baglanti.execute(sql).fetchall()
+    finally:
+        baglanti.close()
+
+
+def test_salt_okunur_baglanti_query_only_kapatilsa_bile_attach_edemez(tmp_path):
+    kopya = tmp_path / "kopya.db"
+    kopya.write_bytes(config.DB_PATH.read_bytes())
+    yeni = tmp_path / "yeni.db"
+    baglanti = connect_readonly(kopya)
+    try:
+        baglanti.execute("PRAGMA query_only = OFF")
+        with pytest.raises(sqlite3.OperationalError, match="too many attached"):
+            baglanti.execute(f"ATTACH 'file:{kopya}?mode=rw' AS w")
+        with pytest.raises(sqlite3.OperationalError, match="too many attached"):
+            baglanti.execute(f"ATTACH 'file:{yeni}?mode=rwc' AS y")
+        with pytest.raises(sqlite3.OperationalError):
+            baglanti.execute("UPDATE meta SET deger = 'x'")
+    finally:
+        baglanti.close()
+    assert not yeni.exists()
+
+
+def test_veritabani_yolu_uri_karakterlerine_dayanikli(tmp_path):
+    klasor = tmp_path / "a?b#c%d"
+    klasor.mkdir()
+    kopya = klasor / "kopya.db"
+    kopya.write_bytes(config.DB_PATH.read_bytes())
+    baglanti = guvenli_baglanti(kopya)
+    try:
+        assert calistir(baglanti, "SELECT COUNT(*) FROM meta").satirlar[0][0] > 0
+    finally:
+        baglanti.close()
+
+
+def test_altin_sorgulari_guarddan_gecer(conn):
+    import yaml
+
+    sayi = 0
+    for soru in yaml.safe_load((config.ROOT / "eval" / "sorular.yaml").read_text(encoding="utf-8")):
+        for sql in (soru.get("altin") or {}).get("sorgular", {}).values():
+            assert calistir(conn, sql).kolonlar
+            sayi += 1
+    assert sayi > 20
 
 
 IZINLI_SORGULAR = [
