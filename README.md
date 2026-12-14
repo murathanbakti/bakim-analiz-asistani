@@ -72,6 +72,19 @@ Eval. Her soruyu k kez sorar, raporları `reports/` altında yeniden üretir.
 uv run pytest
 ```
 
+## Canlı demo
+
+Uygulama şifreli bir demo olarak Streamlit Community Cloud'a kurulabilir. Herkese açık bir bağlantıda maliyeti ve kötüye kullanımı sınırlamak için `src/bakim/ui/demo_koruma.py` üç koruma ekliyor: giriş şifresi, bütün ziyaretçiler için günlük soru sınırı ve oturum başına soru sınırı. Ayarlar boşsa uygulama yerelde olduğu gibi korumasız çalışır.
+
+Kurulum:
+
+1. [share.streamlit.io](https://share.streamlit.io) → Create app → bu repo, dal `master`, ana dosya `src/bakim/ui/app.py`.
+2. Advanced settings → Python 3.12.
+3. Secrets alanına `.streamlit/secrets.toml.example` içeriğini kendi değerlerinizle yapıştırın (API anahtarı, demo şifresi, sınırlar).
+4. LLM sağlayıcısında projeye düşük bir aylık harcama sınırı koyun; asıl maliyet güvencesi budur.
+
+Analiz veritabanı repoda yok; uygulama ilk açılışta `scripts/build_db.py`'yi çalıştırıp birkaç saniyede üretir. Günlük sayaç konteynerin geçici diskinde tutulduğu için uygulama yeniden başlarsa sıfırlanır; bu yüzden sağlayıcıdaki harcama sınırı ayrıca gerekli.
+
 ## Mimari
 
 ```mermaid
@@ -129,7 +142,7 @@ src/bakim/
   agent/             döngü, araçlar, semantic layer, sayı-dayanak kontrolü
   guard.py           SQL güvenlik katmanı
   ariza_kodu/        arıza kodu tahmini
-  ui/                Streamlit arayüzü
+  ui/                Streamlit arayüzü ve demo koruması
   veri_kalitesi/     kural kataloğu (kurallar.yaml) ve kontrol motoru
   cli.py             komut satırı
   config.py, db.py, llm.py, contracts.py

@@ -5,6 +5,7 @@ Demo modu: `BAKIM_UI_MOCK=1 uv run streamlit run src/bakim/ui/app.py`
 """
 
 import html
+import os
 import sys
 import time
 import uuid
@@ -18,7 +19,7 @@ KAYNAK_DIZINI = str(Path(__file__).resolve().parents[2])
 if KAYNAK_DIZINI not in sys.path:
     sys.path.insert(0, KAYNAK_DIZINI)
 
-from bakim.ui import backend, gorsel, stil, veri
+from bakim.ui import backend, demo_koruma, gorsel, stil, veri
 from bakim.ui.geri_bildirim import geri_bildirim_kaydi, geri_bildirim_yaz
 from bakim.ui.izleme import Olay
 
@@ -46,6 +47,38 @@ if stil.tema_uygula() and not st.session_state.get("_tema_yuklendi"):
 st.session_state["_tema_yuklendi"] = True
 
 st.html(stil.CSS)
+
+
+@st.cache_resource(show_spinner="Veritabanı hazırlanıyor…")
+def veritabani_hazirla() -> str | None:
+    return demo_koruma.veritabani_hazirla()
+
+
+def sifre_ekrani() -> None:
+    _, orta, _ = st.columns([1, 2, 1])
+    with orta:
+        st.html(
+            '<div class="ba-ust"><div><div class="ba-serit"></div><h1>Bakım Analiz Asistanı</h1>'
+            '<div class="ba-alt">Çelik tesisi bakım verisi üzerinde Türkçe soru-cevap · salt okunur demo</div></div></div>'
+        )
+        with st.form("demo_giris_formu"):
+            sifre = st.text_input("Demo şifresi", type="password")
+            if st.form_submit_button("Giriş"):
+                if demo_koruma.sifre_dogru(sifre):
+                    st.session_state["demo_giris"] = True
+                    st.rerun()
+                st.error("Şifre hatalı.")
+
+
+if demo_koruma.sifre_gerekli() and not st.session_state.get("demo_giris"):
+    sifre_ekrani()
+    st.stop()
+
+db_hatasi = veritabani_hazirla()
+if db_hatasi:
+    st.error("Analiz veritabanı üretilemedi.")
+    st.code(db_hatasi)
+    st.stop()
 
 if "kaynak" not in st.session_state:
     st.session_state["kaynak"] = backend.agent_sec()
@@ -144,6 +177,15 @@ def kenar_cubugu() -> None:
             if grup == "sinir":
                 ikon = ":material/lock:" if "Yazma" in etiket else ":material/do_not_disturb_on:"
                 st.button(etiket, key=f"ornek_{etiket}", help=soru, icon=ikon, on_click=soru_sec, args=(soru,), width="stretch")
+
+        karar_url = os.getenv("KARAR_DOSYASI_URL")
+        if karar_url:
+            st.html('<div class="ba-etiket">Belgeler</div>')
+            st.link_button("Karar dosyası", karar_url, icon=":material/map:", width="stretch")
+        limit = demo_koruma.gunluk_limit()
+        if limit and not kaynak.demo:
+            kalan = max(limit - demo_koruma.bugun_kullanilan(), 0)
+            st.caption(f"Demo sınırı: bugün {kalan}/{limit} soru kaldı.")
 
         st.html('<div class="ba-etiket">Oturum</div>')
         st.button("Sohbeti temizle", icon=":material/delete_sweep:", on_click=sohbeti_temizle, width="stretch", disabled=not mesajlar)
@@ -377,6 +419,11 @@ def ilerlemeyle_cevapla(soru: str, gecmis: list[dict]) -> tuple[Any, str | None]
 
 
 def soruyu_isle(soru: str) -> None:
+    if not kaynak.demo:
+        red = demo_koruma.soru_reddi(sum(1 for m in mesajlar if m["rol"] == "user"))
+        if red:
+            st.warning(red, icon=":material/hourglass_disabled:")
+            return
     gecmis = backend.gecmis_olustur(mesajlar)
     mesajlar.append({"rol": "user", "icerik": soru})
     with st.chat_message("user", avatar=":material/engineering:"):

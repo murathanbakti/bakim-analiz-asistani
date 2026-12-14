@@ -6,3 +6,5 @@ __pycache__/
 data/processed/
 .DS_Store
 .venv.nosync/
+.claude/
+.streamlit/secrets.toml
