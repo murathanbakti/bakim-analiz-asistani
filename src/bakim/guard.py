@@ -2,9 +2,11 @@
 
 Katmanlar (dıştan içe):
 1. `dogrula`: sqlglot ile AST kontrolü. Tek ifade, kök SELECT/WITH, yazma/DDL/PRAGMA yok,
-   yalnızca izin listesindeki nesneler. Gerekirse otomatik LIMIT eklenir.
-2. `guvenli_baglanti`: `connect_readonly` (mode=ro + query_only) üstüne SQLite authorizer.
-   AST katmanı atlatılsa bile yazma, ATTACH, PRAGMA ve ham tablo okuması motor seviyesinde reddedilir.
+   yalnızca izin listesindeki nesneler. CTE adı veritabanındaki hiçbir nesneyle çakışamaz ve bir
+   ad yalnızca kendisini tanımlayan WITH'in kapsamında CTE sayılır. Gerekirse otomatik LIMIT eklenir.
+2. `guvenli_baglanti`: `connect_readonly` (mode=ro + query_only) üstüne SQLite authorizer ve tek bir
+   değerin boyut sınırı. AST katmanı atlatılsa bile yazma, ATTACH, PRAGMA ve ham tablo okuması
+   motor seviyesinde reddedilir; gerçek bir nesneyle aynı adı taşıyan CTE adı burada tanınmaz.
 3. `calistir`: zaman aşımı (progress handler) ve modele dönen satır sınırı.
 """
 
@@ -46,10 +48,17 @@ VIEW_ICI_BAGLAMLAR = frozenset(
     }
 )
 
+IC_TABLOLAR = frozenset(
+    {"ariza_kodu_tahmin", "dq_duzeltme", "dq_karantina", "dq_bulgu", "v_mukerrer_is_emirleri"}
+)
+
+CTE_ICIN_YASAK_ONEKLER = ("sqlite_", "pragma_")
+
 YASAK_FONKSIYONLAR = frozenset({"load_extension", "readfile", "writefile", "edit", "fts3_tokenizer"})
 
 VARSAYILAN_LIMIT = 500
 VARSAYILAN_ZAMAN_ASIMI_SN = 10.0
+AZAMI_DEGER_UZUNLUGU = 5_000_000
 
 _YASAK_DUGUMLER = tuple(
     getattr(exp, ad)
@@ -99,8 +108,25 @@ def dogrula(sql: str, limit: int = VARSAYILAN_LIMIT) -> str:
     return _denetle(sql, limit)[0]
 
 
-def _denetle(sql: str, limit: int) -> tuple[str, frozenset[str]]:
-    """`dogrula`nın iç hali: çalıştırılacak SQL ile sorgudaki CTE adlarını döner."""
+def _gorunur_cte_adlari(dugum: exp.Expression) -> set[str]:
+    """Düğümün bulunduğu yerden görünen CTE adları: yalnızca onu kapsayan sorguların WITH'leri."""
+    adlar: set[str] = set()
+    ebeveyn = dugum.parent
+    while ebeveyn is not None:
+        with_ = ebeveyn.args.get("with_") or ebeveyn.args.get("with")
+        if isinstance(with_, exp.With):
+            adlar.update(cte.alias_or_name.lower() for cte in with_.expressions)
+        ebeveyn = ebeveyn.parent
+    return adlar
+
+
+def _denetle(
+    sql: str, limit: int, nesne_adlari: frozenset[str] = frozenset()
+) -> tuple[str, frozenset[str]]:
+    """`dogrula`nın iç hali: çalıştırılacak SQL ile sorgudaki CTE adlarını döner.
+
+    `nesne_adlari` veritabanındaki bütün tablo/view adlarıdır; CTE adları bunlarla çakışamaz.
+    """
     metin = (sql or "").strip()
     if not metin:
         raise SorguReddedildi("Boş sorgu gönderildi.")
@@ -131,8 +157,9 @@ def _denetle(sql: str, limit: int) -> tuple[str, frozenset[str]]:
             )
 
     cte_adlari = frozenset(cte.alias_or_name.lower() for cte in kok.find_all(exp.CTE))
+    cakisan_adlar = IZINLI_NESNELER | HAM_TABLOLAR | VIEW_ICI_BAGLAMLAR | IC_TABLOLAR | nesne_adlari
     for ad in cte_adlari:
-        if ad in IZINLI_NESNELER | HAM_TABLOLAR | VIEW_ICI_BAGLAMLAR or ad.startswith("sqlite_"):
+        if ad in cakisan_adlar or ad.startswith(CTE_ICIN_YASAK_ONEKLER):
             raise SorguReddedildi(
                 f"CTE adı '{ad}' mevcut bir tablo/view adıyla çakışıyor; farklı bir ad kullanın."
             )
@@ -149,7 +176,7 @@ def _denetle(sql: str, limit: int) -> tuple[str, frozenset[str]]:
                 f"Şema/veritabanı öneki kullanılamaz ('{tablo.sql(dialect='sqlite')}'); veritabanı SQLite'tır, "
                 f"information_schema yoktur. Yalnızca şu nesneleri adıyla kullanın: {', '.join(sorted(IZINLI_NESNELER))}."
             )
-        if ad in cte_adlari:
+        if ad in cte_adlari and ad in _gorunur_cte_adlari(tablo):
             continue
         if ad in HAM_TABLOLAR:
             raise SorguReddedildi(
@@ -176,11 +203,20 @@ def _otomatik_limitli(sql: str, limit: int) -> bool:
     return sql.startswith("SELECT * FROM (\n") and sql.endswith(f"\n) LIMIT {limit}")
 
 
-def _yetkilendirici(cte_adlari: frozenset[str] = frozenset()):
-    """Sorgudaki CTE adlarını da tanıyan bir authorizer üretir."""
+def _yetkilendirici(
+    cte_adlari: frozenset[str] = frozenset(), nesne_adlari: frozenset[str] = frozenset()
+):
+    """Sorgudaki CTE adlarını da tanıyan bir authorizer üretir.
+
+    Gerçek bir tablo/view ile aynı adı taşıyan CTE adı tanınmaz; o ad her zaman gerçek nesne sayılır.
+    """
+    gercek_adlar = IZINLI_NESNELER | HAM_TABLOLAR | VIEW_ICI_BAGLAMLAR | IC_TABLOLAR | nesne_adlari
+    yalniz_cte_adlari = frozenset(
+        ad for ad in cte_adlari if ad not in gercek_adlar and not ad.startswith(CTE_ICIN_YASAK_ONEKLER)
+    )
 
     def yetkilendir(eylem, arg1, arg2, db_adi, baglam):
-        return _yetkilendir(eylem, arg1, arg2, db_adi, baglam, cte_adlari)
+        return _yetkilendir(eylem, arg1, arg2, db_adi, baglam, yalniz_cte_adlari, cte_adlari)
 
     return yetkilendir
 
@@ -191,6 +227,7 @@ def _yetkilendir(
     arg2: str | None,
     db_adi: str | None,
     baglam: str | None,
+    yalniz_cte_adlari: frozenset[str] = frozenset(),
     cte_adlari: frozenset[str] = frozenset(),
 ) -> int:
     """SQLite authorizer: yalnızca okuma, izinli fonksiyon ve özyinelemeli CTE'ye izin verir."""
@@ -204,19 +241,37 @@ def _yetkilendir(
         if db_adi not in (None, "main"):
             return sqlite3.SQLITE_DENY
         tablo = (arg1 or "").lower()
-        if tablo in IZINLI_NESNELER or tablo == "v_mukerrer_is_emirleri" or tablo in cte_adlari:
+        if tablo in IZINLI_NESNELER or tablo == "v_mukerrer_is_emirleri" or tablo in yalniz_cte_adlari:
             return sqlite3.SQLITE_OK
-        if baglam and baglam.lower() in VIEW_ICI_BAGLAMLAR and not tablo.startswith("sqlite_"):
+        baglam_adi = (baglam or "").lower()
+        if (
+            baglam_adi in VIEW_ICI_BAGLAMLAR
+            and baglam_adi not in cte_adlari
+            and not tablo.startswith("sqlite_")
+        ):
             return sqlite3.SQLITE_OK
         return sqlite3.SQLITE_DENY
     return sqlite3.SQLITE_DENY
 
 
 def guvenli_baglanti(path: Path | None = None) -> sqlite3.Connection:
-    """Salt-okunur bağlantı açar ve authorizer'ı kurar."""
+    """Salt-okunur bağlantı açar, tek bir değerin boyutunu sınırlar ve authorizer'ı kurar."""
     conn = connect_readonly(path)
+    conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, AZAMI_DEGER_UZUNLUGU)
     conn.set_authorizer(_yetkilendirici())
     return conn
+
+
+def _veritabani_nesneleri(conn: sqlite3.Connection) -> frozenset[str]:
+    """Veritabanındaki bütün tablo ve view adları (CTE çakışma kontrolü için)."""
+    conn.set_authorizer(None)
+    try:
+        satirlar = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
+        ).fetchall()
+    finally:
+        conn.set_authorizer(_yetkilendirici())
+    return frozenset(str(ad).lower() for (ad,) in satirlar)
 
 
 def calistir(
@@ -226,9 +281,10 @@ def calistir(
     zaman_asimi_sn: float = VARSAYILAN_ZAMAN_ASIMI_SN,
 ) -> SorguSonucu:
     """Sorguyu doğrular, zaman aşımıyla çalıştırır ve en fazla `max_satir` satır döner."""
-    calisacak_sql, cte_adlari = _denetle(sql, max_satir)
+    nesne_adlari = _veritabani_nesneleri(conn)
+    calisacak_sql, cte_adlari = _denetle(sql, max_satir, nesne_adlari)
 
-    conn.set_authorizer(_yetkilendirici(cte_adlari))
+    conn.set_authorizer(_yetkilendirici(cte_adlari, nesne_adlari))
     bitis = time.monotonic() + zaman_asimi_sn
     conn.set_progress_handler(lambda: 1 if time.monotonic() > bitis else 0, 10_000)
     baslangic = time.perf_counter()

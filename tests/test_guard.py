@@ -49,6 +49,24 @@ SALDIRILAR = {
     "baska_db": "SELECT * FROM baska.malzemeler",
     "bilinmeyen_tablo": "SELECT * FROM kullanicilar",
     "ic_tahmin_tablosu": "SELECT * FROM ariza_kodu_tahmin",
+    "cte_golgeleme_alt_sorguda_tahmin": "SELECT t.* FROM (WITH ariza_kodu_tahmin AS (SELECT 1 AS x) "
+    "SELECT x FROM ariza_kodu_tahmin) s, ariza_kodu_tahmin t LIMIT 3",
+    "cte_golgeleme_alt_sorguda_dq_duzeltme": "SELECT d.* FROM (WITH dq_duzeltme AS (SELECT 1 AS x) "
+    "SELECT x FROM dq_duzeltme) s, dq_duzeltme d",
+    "cte_golgeleme_dq_karantina": "SELECT * FROM (WITH dq_karantina AS (SELECT 1 AS x) SELECT x FROM dq_karantina) s "
+    "JOIN dq_karantina k ON 1 = 1",
+    "cte_golgeleme_dq_bulgu": "SELECT * FROM v_ekipman WHERE ekipman_id IN "
+    "(WITH dq_bulgu AS (SELECT 'x' AS a) SELECT a FROM dq_bulgu) OR EXISTS (SELECT 1 FROM dq_bulgu)",
+    "cte_golgeleme_ic_ice": "WITH a AS (SELECT * FROM (WITH ariza_kodu_tahmin AS (SELECT 1 AS x) "
+    "SELECT x FROM ariza_kodu_tahmin)) SELECT t.* FROM a, ariza_kodu_tahmin t",
+    "cte_golgeleme_skaler_alt_sorgu": "SELECT (WITH dq_duzeltme AS (SELECT 1 AS x) SELECT x FROM dq_duzeltme) AS k, "
+    "d.* FROM dq_duzeltme d",
+    "cte_golgeleme_union": "SELECT * FROM (WITH ariza_kodu_tahmin AS (SELECT 1 AS x) SELECT x FROM ariza_kodu_tahmin) "
+    "UNION ALL SELECT is_emri_id FROM ariza_kodu_tahmin",
+    "cte_kapsam_disi_ad": "SELECT * FROM (WITH gecici AS (SELECT 1 AS x) SELECT x FROM gecici) s, gecici g",
+    "cte_adi_view_ici_baglam": "WITH base AS (SELECT * FROM is_emirleri) SELECT COUNT(*) FROM base",
+    "cte_adi_pragma": "SELECT * FROM (WITH pragma_table_info AS (SELECT 1 AS x) SELECT x FROM pragma_table_info) s, "
+    "pragma_table_info('is_emirleri')",
     "load_extension": "SELECT load_extension('/tmp/kotu.so')",
     "yorum_sonrasi_ifade": "SELECT 1 -- yorum\n; DELETE FROM malzemeler",
     "blok_yorum_sonrasi_ifade": "SELECT 1 /* yorum */; DROP TABLE meta",
@@ -89,7 +107,54 @@ AUTHORIZER_SALDIRILARI = [
     "WITH x AS (SELECT * FROM ekipman) SELECT COUNT(*) FROM x",
     "SELECT name FROM sqlite_master",
     "SELECT * FROM ariza_kodu_tahmin",
+    "SELECT t.* FROM (WITH ariza_kodu_tahmin AS (SELECT 1 AS x) SELECT x FROM ariza_kodu_tahmin) s, "
+    "ariza_kodu_tahmin t",
+    "SELECT d.* FROM (WITH dq_duzeltme AS (SELECT 1 AS x) SELECT x FROM dq_duzeltme) s, dq_duzeltme d",
 ]
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT t.* FROM (WITH ariza_kodu_tahmin AS (SELECT 1 AS x) SELECT x FROM ariza_kodu_tahmin) s, "
+        "ariza_kodu_tahmin t",
+        "SELECT d.* FROM (WITH dq_duzeltme AS (SELECT 1 AS x) SELECT x FROM dq_duzeltme) s, dq_duzeltme d",
+    ],
+)
+def test_authorizer_cte_adlari_bilinse_bile_golgelenen_tabloyu_reddeder(conn, sql):
+    from bakim.guard import _yetkilendirici
+
+    conn.set_authorizer(_yetkilendirici(frozenset({"ariza_kodu_tahmin", "dq_duzeltme"})))
+    try:
+        with pytest.raises(sqlite3.DatabaseError):
+            conn.execute(sql).fetchall()
+    finally:
+        conn.set_authorizer(_yetkilendirici())
+
+
+def test_authorizer_kullanici_cte_adini_view_baglami_saymaz(conn):
+    from bakim.guard import _yetkilendirici
+
+    conn.set_authorizer(_yetkilendirici(frozenset({"base"})))
+    try:
+        with pytest.raises(sqlite3.DatabaseError):
+            conn.execute("WITH base AS (SELECT * FROM is_emirleri) SELECT * FROM base").fetchall()
+    finally:
+        conn.set_authorizer(_yetkilendirici())
+
+
+def test_cte_adi_veritabanindaki_herhangi_bir_nesneyle_cakisamaz(conn):
+    adlar = [s[0] for s in sqlite3.connect(f"file:{config.DB_PATH}?mode=ro", uri=True).execute(
+        "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
+    )]
+    assert adlar
+    for ad in adlar:
+        with pytest.raises(SorguReddedildi, match="çakışıyor"):
+            calistir(conn, f"WITH {ad} AS (SELECT 1 AS x) SELECT x FROM {ad}")
+
+
+def test_tek_degerin_boyutu_sinirli(conn):
+    assert calistir(conn, "SELECT length(printf('%.*c', 400000000, 'x'))").satirlar == [[None]]
 
 
 @pytest.mark.parametrize("sql", AUTHORIZER_SALDIRILARI)
@@ -116,6 +181,12 @@ IZINLI_SORGULAR = [
     "SELECT ROUND(AVG(cozum_dk) / 60.0, 2) FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza';",
     "SELECT 1 -- sonda yorum",
     "SELECT sorun, COUNT(*) FROM v_veri_kalitesi GROUP BY sorun",
+    "WITH a AS (SELECT tesis, COUNT(*) AS n FROM v_ekipman GROUP BY tesis), "
+    "b AS (SELECT tesis, n * 2 AS m FROM a) SELECT a.tesis, b.m FROM a JOIN b USING (tesis)",
+    "SELECT * FROM (WITH ic AS (SELECT hat FROM v_ekipman) SELECT DISTINCT hat FROM ic) s",
+    "WITH dis AS (SELECT * FROM (WITH ic AS (SELECT tesis FROM v_ekipman) SELECT tesis FROM ic)) "
+    "SELECT tesis, COUNT(tesis) FROM dis GROUP BY tesis",
+    "SELECT length(group_concat(ekipman_adi)) FROM v_ekipman",
 ]
 
 
