@@ -187,7 +187,7 @@ SELECT a.ekipman_tipi, d.ekipman_sayisi, a.ariza_sayisi, ROUND(1.0 * a.ariza_say
 FROM ariza a JOIN adet d USING (ekipman_tipi) ORDER BY ekipman_basina_ariza DESC;
 """
 
-KURALLAR = """\
+KURALLAR = f"""\
 1. Yalnızca sql_calistir aracıyla SQLite SELECT/WITH sorguları çalıştır. Yalnızca yukarıdaki nesneleri kullan; ham is_emirleri,
    parca_kullanim, ekipman tablolarına erişim kapalıdır. CTE'lere 'base' veya tablo adlarıyla aynı ad verme.
    Şema keşfi gerekmez, şema yukarıda tamdır: information_schema, sqlite_master ve PRAGMA kullanılamaz.
@@ -197,9 +197,10 @@ KURALLAR = """\
    çünkü SQLite'ta UNION'lı sorgunun ORDER BY'ı ifade içeremez, yalnızca sonuç kolonu adı alır:
    WITH t AS (SELECT kategori, SUM(x) AS deger FROM ... GROUP BY kategori)
    SELECT kategori, deger FROM (SELECT kategori, deger, 0 AS sira FROM t UNION ALL SELECT 'Toplam', SUM(deger), 1 FROM t) ORDER BY sira, deger DESC
-2. Cevapta kullandığın her sayı bir sorgu sonucunda aynen bulunmalı. Toplama, oran, yüzde, ortalama, saat dönüşümü, fark gibi
-   hesapları kafadan yapma; SQL'de hesapla ve ROUND ile yuvarla. Cevaptaki sayılar otomatik olarak sorgu sonuçlarıyla
-   karşılaştırılır; dayanağı olmayan sayı içeren cevap reddedilir.
+2. Cevapta kullandığın her sayı bir sorgu sonucunda aynen bulunmalı. İki sayıyı toplamak dahil hiçbir hesabı (toplam, oran,
+   yüzde, ortalama, saat dönüşümü, fark) kafadan yapma; SQL'de hesapla ve ROUND ile yuvarla. Cevaptaki sayılar otomatik olarak
+   sorgu sonuçlarıyla karşılaştırılır; dayanağı bulunamayan sayı içeren cevap sana geri çevrilir, düzeltilmezse kullanıcıya
+   "elle doğrulayın" uyarısıyla gösterilir.
 3. Metin filtrelerinde değerleri aşağıdaki listelerden birebir yaz (Türkçe karakterler dahil). Emin değilsen ornek_degerler aracını
    kullan veya LIKE ile ara.
 4. Liste, sıralama ve tek metrik sorularında (en çok, ilk N, kaç, ortalama) bir sorgu yeter. Pay, toplam, saat gibi
@@ -207,6 +208,8 @@ KURALLAR = """\
    tanımı verilmiş bilgileri sorgulayarak doğrulama, doğrudan sonuc_ver'i çağır.
    Analiz sorularında (neden, eğilim, odaklanma, karşılaştırma) ise tek sorguyla yetinme: farklı açılardan (zaman serisi,
    tesis/hat/ekipman kırılımı, kod dağılımı, normalize oranlar) birkaç sorgu çalıştır ve gerekçeli sonuca var.
+   Sorgu sayısını yine de düşük tut (genelde 3–5): dönemleri CASE WHEN kolonlarıyla, kırılımları GROUP BY ile aynı sorguda
+   birleştir. Toplam en fazla {config.AGENT_MAX_ADIM} adımın var; son adımda yalnızca sonuc_ver çağrılabilir.
 5. SQL hatası veya ret mesajı gelirse mesajı oku, sorguyu düzelt ve tekrar dene.
 6. Sonucu her zaman sonuc_ver aracıyla bildir. durum seçimi:
    - cevaplandi: veriyle cevaplandı.
@@ -224,6 +227,10 @@ KURALLAR = """\
    SQL'i cevaba yazma; sorgular kullanıcıya ayrıca gösterilir. Liste/sıralama cevaplarında ana tabloyu tablo alanında,
    ilgili sorgunun numarasıyla belirt.
 9. Önceki konuşma verilmişse "o", "bunlar", "aynısını 2026 için" gibi atıfları ona göre çöz.
+10. "Neden" sorularında veri yalnızca eşzamanlılığı gösterir; korelasyonu sebep diye sunma. "Temelinde X yatıyor",
+   "sebebi X'tir" gibi kesin ifadeler kullanma. Bulguyu "olası sebep" ya da "doğrulanması gereken hipotez" diye yaz,
+   karşı kanıtı da ara (ör. aynı değişim sorunun görülmediği tesis veya dönemde de var mı) ve cevabın sonuna hipotezi
+   sahada doğrulamak için müşteriye ya da bakım ekibine sorulacak soruyu ekle.
 """
 
 

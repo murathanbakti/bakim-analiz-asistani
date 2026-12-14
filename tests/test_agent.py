@@ -291,6 +291,29 @@ def test_cevaptaki_sayilar(metin, beklenen):
     assert degerler == beklenen
 
 
+@pytest.mark.parametrize(
+    "metin",
+    [
+        "Rulman 22320 E ve Rulman 6312-2RS kullanımı arttı",
+        "En çok 6312-2RS rulmanı kullanıldı",
+        "22320 E tipinde artış var",
+    ],
+)
+def test_parca_adlarindaki_kodlar_sayi_sayilmaz(metin):
+    assert cevaptaki_sayilar(metin) == []
+
+
+def test_metin_hucrelerindeki_sayilar_kaynak_sayilir():
+    kaynaklar = kaynak_sayilari([[["Yatak 95 dereceye kadar ısınıyor", 7]]], [])
+    assert dayanaksiz_sayilar("Notlarda 95 derece ısınma geçiyor", kaynaklar) == []
+    assert dayanaksiz_sayilar("Notlarda 97 derece ısınma geçiyor", kaynaklar) == ["97"]
+
+
+def test_dayanak_dogru_satiri_kanitlamaz():
+    kaynaklar = kaynak_sayilari([[["Redüktör 4", 1234], ["Pompa 7", 980]]], [])
+    assert dayanaksiz_sayilar("Pompa 7'nin duruşu 1.234 dk", kaynaklar) == []
+
+
 def test_dayanak_yuvarlama_ve_yuzde():
     kaynaklar = kaynak_sayilari([[[12.746, 0.2531, 1234567.0]]], ["2025 yılında 5 ekipman"])
     assert dayanaksiz_sayilar("MTTR 12,7 saat, pay %25,3, maliyet 1.234.567 TL (1,2 milyon TL)", kaynaklar) == []

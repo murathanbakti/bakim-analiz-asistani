@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from bakim import config
 from bakim.agent import araclar
 from bakim.agent.dayanak import dayanaksiz_sayilar, kaynak_sayilari
 from bakim.agent.semantik import sistem_promptu
@@ -12,7 +13,7 @@ from bakim.contracts import AgentResult, QueryStep, SonucTablosu
 from bakim.guard import SorguReddedildi, guvenli_baglanti
 from bakim.llm import get_client, get_model
 
-MAX_ADIM = 8
+MAX_ADIM = config.AGENT_MAX_ADIM
 GECMIS_MAX_MESAJ = 12
 
 SON_ADIM_NOTU = (

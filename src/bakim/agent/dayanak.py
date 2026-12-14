@@ -1,8 +1,13 @@
 """Sayı-dayanak kontrolü: cevaptaki her sayının bir sorgu sonucunda karşılığı var mı?
 
-Basit ve bilerek hoşgörülü bir kontroldür: yuvarlama, Türkçe/İngilizce ondalık ayırıcı,
-yüzde ↔ oran ve "bin/milyon" ölçekleri kabul edilir. Yıl (2010–2039 arası tek başına duran dört haneli sayılar), tarih, kod (EKP-0050, M01, 2025-Q3)
-ve sorunun kendisinde geçen sayılar kontrol dışıdır.
+Kaba bir ağdır: kaynağı hiçbir sorguda olmayan sayıyı (kafadan hesap, uydurma) yakalar, ama sayının
+doğru satırdan ve doğru iddia için alındığını kanıtlamaz. Sayı bütün sorgu sonuçlarında aranır;
+sonuç kümesi büyükse rastgele bir sayı da tesadüfen eşleşebilir.
+
+Bilerek hoşgörülüdür: yuvarlama, Türkçe/İngilizce ondalık ayırıcı, yüzde ↔ oran ve "bin/milyon"
+ölçekleri kabul edilir. Yıl (2010–2039 arası tek başına duran dört haneli sayılar), tarih, kod
+(EKP-0050, M01, 2025-Q3, 6312-2RS, 22320 E), küçük sabitler (SABIT_SAYILAR) ve sorunun kendisinde
+geçen sayılar kontrol dışıdır. Metin hücrelerindeki sayılar (parça adı, teknisyen notu) kaynak sayılır.
 """
 
 import math
@@ -20,6 +25,8 @@ _KOD_DESENI = re.compile(
     | \b[Qq][1-4]\b
     | \b[A-Za-zÇĞİÖŞÜçğıöşü]+[-_]?\d[\w-]*
     | \b\d+[-_][A-Za-z][\w-]*
+    | \b\d+-\d+[A-Za-z][\w-]*
+    | \b\d{4,}\s[A-Z]\b
     | \d{1,2}:\d{2}
     | (?<![\d.,])20[1-3]\d(?![\d.,])
     """,
@@ -85,6 +92,14 @@ def _sayiya_cevir(deger: Any) -> float | None:
     return None
 
 
+def _metindeki_sayilar(metin: str) -> set[float]:
+    sayilar: set[float] = set()
+    for _, adaylar in cevaptaki_sayilar(metin):
+        sayilar.update(d for d, _ in adaylar)
+    sayilar.update(float(y) for y in re.findall(r"\d+", metin))
+    return sayilar
+
+
 def kaynak_sayilari(satir_kumeleri: Iterable[list[list[Any]]], ekstra_metinler: Iterable[str] = ()) -> list[float]:
     """Sorgu sonuçlarındaki ve verilen metinlerdeki (ör. soru) tüm sayıları toplar."""
     sayilar: set[float] = set(SABIT_SAYILAR)
@@ -96,10 +111,10 @@ def kaynak_sayilari(satir_kumeleri: Iterable[list[list[Any]]], ekstra_metinler: 
                     sayilar.add(deger)
                     sayilar.add(abs(deger))
                     sayilar.add(deger * 100)
+                elif isinstance(hucre, str) and any(k.isdigit() for k in hucre):
+                    sayilar.update(_metindeki_sayilar(hucre))
     for metin in ekstra_metinler:
-        for _, adaylar in cevaptaki_sayilar(metin):
-            sayilar.update(d for d, _ in adaylar)
-        sayilar.update(float(y) for y in re.findall(r"\d+", metin or ""))
+        sayilar.update(_metindeki_sayilar(metin or ""))
     return list(sayilar)
 
 
