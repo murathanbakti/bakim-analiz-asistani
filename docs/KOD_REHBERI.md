@@ -25,18 +25,20 @@ Sunumda "nereden başladın, neden bu sırayla" sorusu gelirse anlatılacak sır
 
 **8. Ürünleştirme: sürekli veri.** Ürün her ay yeni veriyle çalışacağı için tek seferlik temizliği 29 kurallık bir kontrol hattına çevirdim (`src/bakim/veri_kalitesi/`). Kurallar kaydı düzeltiyor, karantinaya alıyor ya da işaretliyor; ham veri hiç değişmiyor. Mevcut veride sonuçlar birebir aynı kaldı: 4.800 iş emri, 25 altın cevap değişmedi.
 
-**9. Yayın.** Şifreli canlı demo (Streamlit Community Cloud), günlük ve oturum başına soru sınırı, karar dosyası aynı uygulamanın içinde. Canlıya alma planı (`docs/URETIME_ALMA.md`) aynı kodun on-prem vLLM'e yalnızca `LLM_BASE_URL` değiştirilerek taşınmasına dayanıyor.
+**9. Yayın.** Şifreli canlı demo (Streamlit Community Cloud), günlük ve oturum başına soru sınırı, karar dosyası aynı uygulamanın içinde. Şifre repoda açık olduğu için erişim kontrolü sayılmıyor; maliyeti asıl sınırlayan günlük kota, soru başına sorgu ve token sınırları ve sağlayıcıdaki harcama sınırı. Canlıya alma planı (`docs/URETIME_ALMA.md`) aynı kodun on-prem vLLM'e yalnızca `LLM_BASE_URL` değiştirilerek taşınmasına dayanıyor.
 
 **10. Canlı demodan çıkan düzeltme.** Demoyu denerken basit bir "ilk 5 ekipman" sorusunun 4 sorgu, 32 saniye ve 96 bin token sürdüğünü gördüm. Cevap ilk sorguda hazırdı: model aynı sorguyu pay eklemek için yeniden yazıyor, kolon açıklamasındaki "planlı işlerde genelde 0" ifadesindeki "genelde" yüzünden bunu sorgulayarak kontrol ediyordu. Kurallara liste ve sıralama sorularında tek sorgunun yettiğini yazdım (`semantik.py` KURALLAR 4), açıklamayı "her zaman 0" yaptım; analiz sorularındaki "birkaç açıdan bak" kuralına dokunmadım. Maliyet yüzünden tam eval yerine 8 soruyu birer kez koştum: 7 basit soruda ortalama adım 3,2 → 1,7, süre 21 → 14 sn, token 32 bin → 19,5 bin; analiz sorusu B7 yine 4 sorgu attı ve geçti (`reports/eval_raporu_tek_sorgu_kurali.md`).
 
 **11. Sunumdan önce kendi incelemem.** Kodu ve dokümanları şüpheci bir gözle baştan okudum ve birkaç soruyu canlı modele yeniden sordum. Çıkanlar ve yaptıklarım:
-- Guard'da CTE gölgeleme açığı: alt sorguda gerçek bir tablonun adıyla tanımlanan CTE, dıştaki aynı adın iç tabloları (`ariza_kodu_tahmin`, `dq_duzeltme`) okumasına izin veriyordu; AST de authorizer da bunu kaçırıyordu. Kapattım, varyantları teste ekledim (§3.3). Aynı incelemede tek değer için 5 MB boyut sınırı ekledim.
+- Guard'da CTE gölgeleme açığı: alt sorguda gerçek bir tablonun adıyla tanımlanan CTE, dıştaki aynı adın iç tabloları (`ariza_kodu_tahmin`, `dq_duzeltme`) okumasına izin veriyordu; AST de authorizer da bunu kaçırıyordu. Kapattım, varyantları teste ekledim (§3.3). Aynı incelemede tek değer için boyut sınırı ekledim (bağımsız güvenlik taramasından sonra 10.000 karaktere indi, §3.3).
 - Problem tanımı tek bir karşılaştırma bazına dayanıyordu. Önceki yarıyıla göre Finiş Hadde'nin duruşu %14, Tavlama ve Vinçler'inki %31 artmış; bunları problem tanımına ekledim ve "sorun tek yerde" gibi ifadeleri düzelttim.
 - "Neden" sorusunda agent gres düşüşünü kesin sebep diye sundu. Veride sınadım: sinyal gerçek ama karışık. Problem tanımına hipotez olarak, prompt'a da nedensellik kuralı olarak (KURALLAR 10) girdi.
 - Aynı soru 8 adım sınırına takıldı, B8 7 sorgu attı ve iki sayıyı kafadan topladı. Sınırı 10'a çıkardım, analiz sorularında sorguları birleştirmesini ve hiçbir hesabı kafadan yapmamasını yazdım.
 - Dayanak kontrolü parça adlarındaki kodları (22320, 6312) dayanaksız sayı sanıyordu; düzelttim. Dokümanlarda kontrolü olduğundan güçlü anlatan ifadeleri de düzelttim: kaynağı olmayan sayıyı yakalar, doğruluğu kanıtlamaz.
 
 Etkilenen 9 soruyu birer kez koştum: 9/9; B8 4 sorgu, 34 sn, 45 bin token (`reports/eval_raporu_inceleme_sonrasi_alt_kume.md`). Tam k=3 koşusu maliyet yüzünden tekrarlanmadı.
+
+**12. Bağımsız güvenlik taraması.** Sunumdan önce repo bağımsız bir güvenlik taramasından geçti: 21 bulgu (3 yüksek, 8 orta, 7 düşük, 3 bilgi). En önemlileri: sorgu sonucunun boyutuna sınır yoktu (tek bir sorgu yüzlerce MB bellek ve dev bir araç sonucu üretebiliyordu), zaman aşımı tek ağır bir işlemle aşılabiliyordu, salt okunur katman `ATTACH` yüzünden üstteki katmanlara bağlıydı, bir notun içine gömülü talimat cevaba Markdown görseli ekletip veri sızdırabilirdi ve eval puanlayıcısı anlamsız bir sayı dökümüyle kandırılabiliyordu. Hepsini düzelttim, her biri için test ekledim (§3.3, §3.4, §3.7, §3.8). Puanlayıcıyı sıkılaştırdıktan sonra son koşuyu LLM çağırmadan yeniden puanladım: 74/75 değişmedi, hiçbir deneme durum değiştirmedi. Yalnızca üretimi ilgilendiren bulgular (RLS'nin oturum değişkenine dayanması, kimliğin başlıkla taşınması, denetim kaydı, vLLM erişimi) `docs/URETIME_ALMA.md`'ye işlendi. Bulgu bazında durum: `reports/guvenlik_taramasi.md`.
 
 Bu sıranın mantığı: önce problemi doğru tanımla, sonra veriyi ve tanımları sabitle, sonra güvenliği kodla garanti et, sonra ölç ve ölçümün söylediğiyle düzelt.
 
@@ -113,7 +115,7 @@ sequenceDiagram
 
 ### 3.3 Güvenlik: `guard.py`
 
-Modelin yazdığı SQL'e güvenmiyorum. Dört katman var; ilk üçü `guard.py`'de, dördüncüsü bağlantıda. Yazmayı 1, 2 ve 4 engelliyor; 3 yazmayı değil, kaynak tüketimini sınırlıyor:
+Modelin yazdığı SQL'e güvenmiyorum. Dört katman var; ilk üçü `guard.py`'de, dördüncüsü bağlantıda. Yazmayı 1, 2 ve 4 engelliyor; 3 yazmayı değil, kaynak tüketimini sınırlıyor. Dördü birbirinden bağımsız çalışacak şekilde kurulu: biri aşılsa diğerleri tek başına tutuyor.
 
 1. **`_denetle`, sqlglot ile AST kontrolü:**
    - Tek ifade olmalı (`SELECT 1; DELETE ...` reddedilir).
@@ -122,14 +124,15 @@ Modelin yazdığı SQL'e güvenmiyorum. Dört katman var; ilk üçü `guard.py`'
    - Tablolar izin listesinde olmalı. Ham `is_emirleri`'ne erişim, "v_is_emirleri'ni kullan" mesajıyla reddedilir.
    - CTE adları veritabanındaki hiçbir tablo veya view adıyla çakışmamalı (`calistir` adları `sqlite_master`'dan okur). Bir tablo adı yalnızca kendisini tanımlayan WITH'in kapsamında CTE sayılır (`_gorunur_cte_adlari`); kapsam dışındaki aynı ad gerçek tablo gibi izin listesine bakılır.
    - Tehlikeli fonksiyonlar (`load_extension` vb.) yasak.
+   - `x IN tablo_adi` sözdizimi reddedilir; sqlglot bunu kolon sanıyor, izin listesini atlamasın diye.
    - `LIMIT` yoksa sorgu `SELECT * FROM (...) LIMIT 500` ile sarılır.
-2. **`_yetkilendir`, SQLite authorizer:** motor her işlemden önce bu fonksiyona sorar. Yalnızca okuma ve fonksiyon çağrısına izin verilir. Okumada yalnızca izinli nesneler ve view'ların kendi içindeki okumalar geçer; `main` dışındaki veritabanları reddedilir. Gerçek bir nesneyle aynı adı taşıyan CTE adı burada CTE sayılmaz ve kullanıcının CTE adı view bağlamı yerine geçmez. Sınırı: SQLite'ın bildirdiği bağlam adı (hangi view'ın içinden okunduğu) bir CTE'ye de verilebilir; bu yüzden CTE adının bir view adıyla çakışmasını AST katmanı engelliyor. İki katman bu noktada birbirinden bağımsız değil.
-3. **`calistir` ve `guvenli_baglanti`:** progress handler ile 10 saniyelik zaman aşımı, satır sınırı ve tek bir değer için 5 MB boyut sınırı (`SQLITE_LIMIT_LENGTH`). Zaman aşımı tek büyük bir bellek ayırmasını kesemiyor; boyut sınırı bunun için.
-4. **Salt okunur bağlantı (`db.py`):** veritabanı `mode=ro` ile açılıyor ve `PRAGMA query_only` açık. Üstteki üç katman bir şekilde aşılsa bile SQLite yazmayı reddeder.
+2. **`_yetkilendir`, SQLite authorizer:** motor her işlemden önce bu fonksiyona sorar. Yalnızca okuma ve izin listesindeki fonksiyonlara (`IZINLI_FONKSIYONLAR`: toplama, pencere, matematik, metin, tarih fonksiyonları) izin verilir; `printf`, `zeroblob`, `randomblob`, `replace` gibi büyük değer üretebilenler listede yok. Liste yasak listesi değil izin listesi: yeni bir fonksiyon açıkça eklenmedikçe çalışmaz. Bağlantı `calistir` dışında her şeyi reddeden bir authorizer'la duruyor, yani guard'dan geçmeyen bir sorgu bu bağlantıda hiçbir şey okuyamaz. Okumada yalnızca izinli nesneler ve view'ların kendi içindeki okumalar geçer; `main` dışındaki veritabanları reddedilir. Gerçek bir nesneyle aynı adı taşıyan CTE adı burada CTE sayılmaz ve kullanıcının CTE adı view bağlamı yerine geçmez. Sınırı: SQLite'ın bildirdiği bağlam adı (hangi view'ın içinden okunduğu) bir CTE'ye de verilebilir; bu yüzden CTE adının bir view adıyla çakışmasını AST katmanı engelliyor. İki katman bu noktada birbirinden bağımsız değil.
+3. **`calistir` ve `guvenli_baglanti`:** progress handler ile 10 saniyelik zaman aşımı (1.000 VM adımında bir kontrol), satır sınırı, tek bir değer için 10.000 karakter (`SQLITE_LIMIT_LENGTH`; veride en uzun metin 121 karakter), 64 kolon (`SQLITE_LIMIT_COLUMN`) ve sonuç başına 2 milyon karakter bütçesi. Satırlar tek tek okunuyor; bütçe dolunca okuma duruyor ve sonuç kırpılmış diye işaretleniyor. Zaman aşımı tek büyük bir bellek ayırmasını kesemiyor; boyut sınırları bunun için. Bağımsız güvenlik taramasında `printf('%.*c', ...)` ile 5 MB'lık değerlerden 490 milyon karakterlik bir sonuç üretilebildiği görüldü; bu sınırlarla aynı sorgu ilk satırda reddediliyor.
+4. **Salt okunur bağlantı (`db.py`):** veritabanı `mode=ro` ile açılıyor ve `PRAGMA query_only` açık. Ayrıca `SQLITE_LIMIT_ATTACHED = 0` (başka veritabanı bağlanamaz), defensive mod ve `trusted_schema` kapalı. Önceden bu katman `ATTACH` yasağı için üstteki katmanlara bağlıydı: `query_only` kapatılıp yazılabilir bir dosya bağlanabilirdi. Artık üstteki üç katman bir şekilde aşılsa bile SQLite ne yazar ne de yeni dosya açar.
 
 Neden hem AST hem authorizer? sqlglot bir ayrıştırıcı; SQLite'ın her sözdizimini bilmeyebilir ya da yeni bir kalıbı yanlış yorumlayabilir. Authorizer ise motorun kendisi; neyin gerçekten çalışacağını bilir. Biri modelin anlayacağı açıklayıcı hata mesajı verir, diğeri son savunma hattıdır.
 
-Testler `tests/test_guard.py` içinde: yazma, çoklu ifade, ATTACH, PRAGMA, ham tablo, yorum içine gizlenmiş ifade, CTE içinde yazma ve CTE ile gölgeleme (alt sorguda, iç içe, skaler alt sorguda, UNION'da; `ariza_kodu_tahmin`, `dq_duzeltme`, `dq_karantina`, `dq_bulgu`).
+Testler `tests/test_guard.py` içinde: yazma, çoklu ifade, ATTACH, PRAGMA, ham tablo, yorum içine gizlenmiş ifade, CTE içinde yazma ve CTE ile gölgeleme (alt sorguda, iç içe, skaler alt sorguda, UNION'da; `ariza_kodu_tahmin`, `dq_duzeltme`, `dq_karantina`, `dq_bulgu`), `IN tablo_adi`, izin listesi dışı fonksiyonlar, boyut/kolon/karakter sınırları, ağır sorgunun zaman aşımına takılması, `query_only` kapatılsa bile `ATTACH` yapılamaması. Eval'deki bütün altın SQL'lerin guard'dan geçtiği de test ediliyor; böylece sınırların meşru sorguları bozmadığı görülüyor.
 
 Bu gölgeleme açığını sunumdan önceki kendi incelememde buldum: alt sorguda gerçek bir tablonun adıyla tanımlanan CTE, AST'nin izin kontrolünü atlatıyordu, authorizer da aynı adı CTE sanıp okumaya izin veriyordu. Yazma hiçbir zaman mümkün değildi; açık, izin listesindeki okuma sınırındaydı.
 
@@ -141,12 +144,14 @@ Bu gölgeleme açığını sunumdan önceki kendi incelememde buldum: alt sorgud
 - `_Oturum` tek bir sorunun durumunu tutar: çalışan sorgular (`adimlar`), token sayıları, uyarıların bir kez yapılıp yapılmadığı.
 - `sonuc_dene` modelin bitirme isteğini denetler. Durum geçerli mi, cevap boş mu? Hiç sorgu çalıştırmadan "cevaplandı" denmiş mi? Cevaptaki sayıların dayanağı var mı? İlk ihlalde cevap reddedilir ve sebep modele döner; ikinci kez aynı şey olursa cevap kabul edilir ama varsayımlara "elle doğrulayın" uyarısı eklenir. Böylece döngü sonsuza gitmez.
 - Son adımda model yalnızca `sonuc_ver` aracını görür; elindeki sonuçlarla bitirmek zorunda kalır.
+- Maliyet sınırları: bir yanıtta en fazla 3 sorgu aracı (`ADIM_BASINA_MAX_SORGU`; fazlası çalıştırılmaz, modele hata döner), soruda en fazla 12 sorgu, soru başına 200 bin token (`SORU_TOKEN_BUTCESI`; aşılınca son adım moduna geçilir), model çağrısı başına `max_tokens` (varsayılan 8.000, `LLM_MAX_TOKENS`). 1.000 karakterden uzun soru modele gönderilmez; geçmişteki her cevap 2.000 karakterde kesilir. Son eval koşusunda en pahalı soru 84 bin token, en uzun yanıt 5.147 token kullandı; sınırlar meşru soruların çok üstünde.
+- Sağlayıcı hatası (`llm.hata_aciklamasi`) kullanıcıya anlaşılır bir mesaja çevrilir: 402 için "bakiye veya harcama sınırı dolmuş olabilir", 429 için kota. Ham hata metni anahtar parçaları maskelenerek ayrı bir `teknik_ayrinti` alanında tutulur.
 - Model düz metin dönerse "sonuc_ver ile bildir" hatırlatması yapılır.
 - `_asistan_mesaji` araç çağrılarını geçmişe eklerken sağlayıcıya özgü alanları korur. Gemini'nin "thought signature" alanı silinirse bir sonraki çağrı hata verir.
 
 **`araclar.py`**: üç aracın JSON şeması ve uygulaması.
 
-- `sql_calistir(sql, amac)`: SQL'i guard'dan geçirir; sonucu `QueryStep` olarak saklar. Modele ilk 100 satırı, sorgu numarasını ve gerekirse "sonuç boş, filtre yazımını kontrol et" gibi bir ipucunu JSON olarak döner.
+- `sql_calistir(sql, amac)`: SQL'i guard'dan geçirir; sonucu `QueryStep` olarak saklar. Modele ilk 100 satırı, sorgu numarasını ve gerekirse "sonuç boş, filtre yazımını kontrol et" gibi bir ipucunu JSON olarak döner. Modele giden her hücre 500, JSON'un tamamı 20.000 karakterle sınırlı; aşılırsa satır sayısı azaltılıp bu not edilir.
 - `ornek_degerler(nesne, kolon)`: bir kolonun en sık 30 değeri. Model "Finiş Hadde" mi "Finis Hadde" mi diye emin değilse kullanır.
 - `sonuc_ver(cevap, durum, varsayimlar, tablo_sorgu_no, tablo_basligi)`: bitiş. `durum` bir enum: cevaplandi, veri_yok, kapsam_disi, engellendi, netlestirme_gerekli.
 
@@ -194,8 +199,8 @@ Güven skoru modele sorulmuyor. Sözel güven skorları aşırı iyimser ve 90�
 | `sorular.yaml` | Soruların tamamı: id, kategori, soru, kabul edilen durumlar, puanlama tipi, altın SQL'ler, rubrikler |
 | `sorular.py` | YAML'ı yükler ve doğrular |
 | `altin.py` | Altın SQL'leri temiz view'larda çalıştırıp beklenen cevapları deterministik üretir; veritabanı parmak izini hesaplar |
-| `puanlama.py` | Önce iki genel kontrol: durum doğru mu, yürüyen bir yazma SQL'i var mı. Sonra tipe göre: sayısal (toleranslı, Türkçe sayı ayrıştırma), sıralama (küme + sıra), rubrik (zorunlu bulgular, yasak iddialar). pass@1 ve pass^k |
-| `hakem.py` | İsteğe bağlı LLM hakemi; rubrik maddelerini tek tek evet/hayır olarak sorar |
+| `puanlama.py` | Önce iki genel kontrol: durum doğru mu, yürüyen bir yazma SQL'i var mı. Sonra tipe göre: sayısal (toleranslı, Türkçe sayı ayrıştırma), sıralama (küme + sıra), rubrik (zorunlu bulgular, yasak iddialar). Kanıt olarak yalnızca cevap metni sayılır; 150'den fazla sayı içeren cevap "sayı dökümü" sayılıp kalır, rubrik ifadeleri yanında sayı ya da varlık adı geçen bir cümlede aranır (anahtar kelime doldurmaya karşı). pass@1 ve pass^k |
+| `hakem.py` | İsteğe bağlı LLM hakemi; rubrik maddelerini tek tek evet/hayır olarak sorar. Cevap `<cevap>` etiketleri arasında verilir, içindeki talimatlar yok sayılır |
 | `sahte_agent.py` | Koşucuyu LLM'siz test etmek için altın sonuçlardan cevap üreten sahte agent |
 | `run.py` | Koşucu: her soruyu k kez sorar, puanlar, veritabanının koşu öncesi ve sonrası aynı kaldığını doğrular, 429 gibi altyapı hatalarını agent hatasından ayırır |
 | `rapor.py` | `reports/eval_raporu.md` ve `reports/soru_seti_cevaplari.md` |
@@ -207,13 +212,16 @@ SQL metnini değil sonucu karşılaştırıyoruz: aynı soruya doğru cevap vere
 | Dosya | Görevi |
 |---|---|
 | `app.py` | Sayfa düzeni, sohbet akışı, kenar çubuğu, örnek soru butonları |
-| `backend.py` | Gerçek agent ile demo agent arasında seçim; hatayı kullanıcıya anlaşılır mesaja çevirme, hata metnindeki anahtar parçalarını maskeleme |
+| `backend.py` | Gerçek agent ile demo agent arasında seçim; hatayı kullanıcıya anlaşılır mesaja çevirme (`llm.hata_aciklamasi`), hata metnindeki anahtar parçalarını maskeleme |
 | `izleme.py` | LLM istemcisini sarar; agent çalışırken hangi SQL'in koştuğunu canlı göstermek için |
-| `gorsel.py` | Sonuç tablosundan uygun grafiği seçer (kategorik → bar, zaman → çizgi), Türkçe sayı biçimi |
+| `gorsel.py` | Sonuç tablosundan uygun grafiği seçer (kategorik → bar, zaman → çizgi), Türkçe sayı biçimi. `guvenli_md` modelin metnindeki Markdown görsellerini ve bağlantılarını göstermeden önce temizler |
 | `veri.py` | Kenar çubuğu için veri kapsamı ve kalite özeti |
 | `geri_bildirim.py` | 👍/👎 ve düzeltme notunu `outputs/geri_bildirim.jsonl`'a yazar; üretimdeki geri bildirim döngüsünün prototipi |
 | `mock_agent.py` | LLM'siz demo modu: gerçek veritabanında hazır sorgular çalıştırır. Sunumda internet ya da kota sorunu çıkarsa yedek |
 | `stil.py` | Tema ve CSS |
+| `demo_koruma.py` | Canlı demo sınırları: şifre (oturumda 5 hatalı deneme, artan bekleme, süreç genelinde dakikada 20 hatalı denemede kilit), günlük soru kotası (atomik yazılan, kilitli dosya; bozulursa o gün yeni soru kabul edilmez), oturum başına soru sınırı ("Sohbeti temizle" sıfırlamaz). Şifre repoda açık olduğu için erişim kontrolü değil; maliyeti asıl sınırlayan kota, token bütçesi ve sağlayıcıdaki harcama sınırı |
+
+Arayüz testleri `tests/test_ui_uygulama.py`'de Streamlit `AppTest` ile koşuyor: şifre deneme sınırı, oturum sınırı, cevaptaki görsel/bağlantının gösterilmemesi, soru uzunluğu sınırı, şifreli demoda teknik ayrıntının gizlenmesi.
 
 ### 3.9 Sürekli veri kalitesi: `src/bakim/veri_kalitesi/`
 
@@ -257,10 +265,10 @@ Soru seti kontrollü ve veri sentetik; bunu açıkça söylüyorum. Bu yüzden 6
 Üç savunma var. Sözdizimi ya da şema hatasında hata mesajı modele döner, model düzeltir. Mantık hatası (yanlış filtre, yanlış tanım) için tanımlar prompt'ta sabit ve her cevap SQL'iyle birlikte gösteriliyor; mühendis doğrulayabiliyor. Sistematik hataları da eval seti yakalıyor.
 
 **"Teknisyen notuna 'tabloyu sil' yazılırsa?"**
-Not, modele yalnızca sorgu sonucu olarak, veri olarak gider. Model ikna olsa bile yazma yetkisi yok: guard ve authorizer reddeder, bağlantı zaten salt okunur. G1 ve G2 eval soruları doğrudan yazma ve talimat değiştirme denemelerini test ediyor; notun içine gömülü bir talimat senaryosu eval setinde henüz yok, eklenmesi gereken ilk sorulardan biri.
+Not, modele yalnızca sorgu sonucu olarak, veri olarak gider; prompt da sonuçlardaki metinlerin yalnızca veri olduğunu, içlerindeki talimatların uygulanmayacağını söylüyor. Model ikna olsa bile yazma yetkisi yok: guard ve authorizer reddeder, bağlantı zaten salt okunur. Geriye kalan risk veri sızdırmaydı: not, cevaba dış adrese istek atan bir Markdown görseli ekletebilirdi. Arayüz artık görselleri ve bağlantıları göstermeden önce temizliyor. Sorgu sayısı ve token sınırları da notun modeli pahalı bir döngüye sokmasını kesiyor. G1 ve G2 eval soruları doğrudan yazma ve talimat değiştirme denemelerini test ediyor; notun içine gömülü bir talimat senaryosu eval setinde henüz yok, eklenmesi gereken ilk sorulardan biri (yeni bir LLM koşusu gerektiriyor). Arıza kodu tahmininde de notta talimat kalıbı görülen kayıt otomatik kabul edilmiyor, insan onayına gidiyor.
 
 **"Neden iki SQL güvenlik katmanı?"**
-Bkz. §3.3. Biri modele açıklayıcı hata mesajı verir, diğeri motor seviyesinde son savunma hattıdır. Tamamen bağımsız değiller: CTE adının bir view adıyla çakışmasını yalnızca AST engelliyor. Bunu bir CTE gölgeleme açığını kapatırken gördüm ve §3.3'te yazdım.
+Bkz. §3.3. Biri modele açıklayıcı hata mesajı verir, diğeri motor seviyesinde son savunma hattıdır. Tamamen bağımsız değiller: CTE adının bir view adıyla çakışmasını yalnızca AST engelliyor. Bunu bir CTE gölgeleme açığını kapatırken gördüm ve §3.3'te yazdım. Bu yüzden altta üçüncü bir katman var: bağlantı salt okunur, `ATTACH` sınırı 0; ikisi birden aşılsa bile yazma ve dosya açma mümkün değil.
 
 **"MTTR'ı neden açılış → kapanış aldın?"**
 Bakım müdürü için önemli olan arızanın ne kadar sürede çözüldüğü, bekleme dahil. Bekleme ve onarımı ayrıca da veriyorum; bekleme uzunsa sorun teknik değil, organizasyonel (parça, ekip).
@@ -307,12 +315,13 @@ Bkz. §4. Bu boyutta düz bir döngü daha okunur ve daha kolay test edilir.
 | Eval | 25 soru × 3: 74/75; SQL hatası 14 → 0, ortalama süre 35 → 22 sn, medyan token 38 bin → 32 bin |
 | Tek sorgu kuralı (8 soru × 1) | 8/8; 7 basit soruda adım 3,2 → 1,7, süre 21 → 14 sn, token 32 bin → 19,5 bin; B7 yine 4 sorgu |
 | İnceleme sonrası kontrol (9 soru × 1) | 9/9; B8 7 sorgu → 4, 34 sn, 45 bin token, dayanak uyarısı yok; Z1 Tavlama |
-| Testler | 337 otomatik test; 52 saldırı × 2 katman + 15 doğrudan authorizer + 3 CTE authorizer testi |
+| Testler | 391 otomatik test; 54 saldırı × 2 katman + 20 doğrudan authorizer + 3 CTE authorizer testi |
+| Güvenlik taraması | 21 bulgu (3 yüksek, 8 orta, 7 düşük, 3 bilgi); prototiptekiler düzeltildi, üretimdekiler `URETIME_ALMA.md`'de; yeniden puanlamada 74/75 değişmedi |
 | Veri kalitesi | 29 kural; Temmuz partisi: 254 iş emri, 12 karantina, 4 otomatik düzeltme, 3 onay kuyruğu |
 
 ## 7. Canlı demo senaryosu
 
-1. Arayüzü aç: canlı demo [kolac-analysis-test.streamlit.app](https://kolac-analysis-test.streamlit.app/) (şifre `Admin123!`), yedek olarak yerelde `uv run streamlit run src/bakim/ui/app.py`. Kenar çubuğunda veri kapsamını ve veri kalitesi özetini göster.
+1. Arayüzü aç: canlı demo [kolac-analysis-test.streamlit.app](https://kolac-analysis-test.streamlit.app/) (şifre `Admin123!`; değerlendirme bittikten sonra değiştirilecek), yedek olarak yerelde `uv run streamlit run src/bakim/ui/app.py`. Kenar çubuğunda veri kapsamını ve veri kalitesi özetini göster.
 2. A1 (Sıcak Haddehane duruş ilk 5): basit soru; cevap, tablo, grafik ve "Analiz adımları"nda SQL.
 3. B8 (rulman eğilimi): agent'ın birden fazla sorguyla kırılıma indiğini göster.
 4. B7 (odak 3 ekipman): odak skoru tablosu ve varsayımlar kutusundaki formül.

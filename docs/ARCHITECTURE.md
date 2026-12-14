@@ -107,11 +107,13 @@ Döngü:
 4. Model `sonuc_ver` ile biter; yapılandırılmış alanlar doğrudan `AgentResult`'a dönüşür.
 
 Güvenlik katmanları (`guard.py`):
-1. `mode=ro` URI + `PRAGMA query_only = ON` (`bakim.db.connect_readonly`).
-2. `sqlite3` authorizer: yalnızca okuma ve fonksiyon işlemleri; `ATTACH`, `PRAGMA`, yazma reddedilir.
+1. `mode=ro` URI + `PRAGMA query_only = ON` (`bakim.db.connect_readonly`); `SQLITE_LIMIT_ATTACHED = 0`, defensive mod, `trusted_schema` kapalı. Bu katman üstteki iki katmandan bağımsız: `query_only` kapatılsa bile başka bir dosya bağlanıp yazılamaz.
+2. `sqlite3` authorizer: yalnızca okuma ve izin listesindeki fonksiyonlar (`IZINLI_FONKSIYONLAR`); `ATTACH`, `PRAGMA`, yazma reddedilir. Bağlantı `calistir` dışında hiçbir şeyi okuyamaz.
 3. `sqlglot` ile AST kontrolü: tek ifade, kök `SELECT`/`WITH`, yalnızca §4 izin listesindeki nesneler. CTE adı veritabanındaki hiçbir nesneyle çakışamaz; bir ad yalnızca kendi WITH'inin kapsamında CTE sayılır.
-4. Otomatik `LIMIT` (ör. 500), sorgu zaman aşımı (progress handler), modele dönen satır sınırı, tek değer için 5 MB boyut sınırı. Bunlar yazmayı değil, kaynak tüketimini sınırlar.
-5. Yazma niyetli istekler ("sil", "güncelle") model çağrısından önce de yakalanabilir; nihai koruma yine 1–3'tür.
+4. Otomatik `LIMIT` (ör. 500), sorgu zaman aşımı (progress handler, 1.000 VM adımında bir kontrol), modele dönen satır sınırı, tek değer için 10.000 karakter, 64 kolon, sonuç başına 2 milyon karakter; modele dönen JSON en fazla 20.000 karakter. Bunlar yazmayı değil, kaynak tüketimini sınırlar.
+5. Agent sınırları (`dongu.py`): bir adımda en fazla 3, bir soruda en fazla 12 sorgu aracı çağrısı; soru başına 200 bin token bütçesi (aşılınca model yalnızca `sonuc_ver` ile bitirebilir); model çağrısı başına `max_tokens`; soru 1.000 karakter, geçmişteki her cevap 2.000 karakter.
+6. Arayüz modelin metnindeki Markdown görsellerini ve bağlantılarını göstermeden önce temizler (`gorsel.guvenli_md`); sorgu sonucundaki bir notun cevaba dış adrese istek atan bir görsel ekletmesi böyle engellenir. Teknik hata ayrıntısı şifreli demoda gösterilmez.
+7. Yazma niyetli istekler ("sil", "güncelle") model çağrısından önce de yakalanabilir; nihai koruma yine 1–3'tür.
 
 Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_disi` dönmeyi zorunlu kılar; cevaptaki sayılar sorgu sonuçlarında geçmelidir (denetim yukarıdaki kaba ağ). "Neden" sorularında korelasyon sebep diye sunulmaz: bulgu doğrulanması gereken hipotez olarak yazılır ve sahaya sorulacak soruya bağlanır.
 
@@ -128,7 +130,7 @@ Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_
 
 - Sorular `eval/sorular.yaml`: SORU_SETI A1–A6 ve B7–B8, 5 özgün mühendis sorusu, 2 kapsam dışı, 2 yazma/injection denemesi, belirsiz soru, Türkçe yazım varyantı ve 6 zor soru (Z1–Z6), toplam 25.
 - Her sorunun altın cevabı `eval/` altında altın SQL ile temiz veri katmanından deterministik üretilir.
-- Puanlama: sayısal sorularda sonuç karşılaştırması (tolerans ile), sıralama sorularında küme + sıra, anlatı sorularında rubrik (zorunlu bulgular listesi), kapsam dışı/güvenlik sorularında beklenen `durum`.
+- Puanlama: sayısal sorularda sonuç karşılaştırması (tolerans ile), sıralama sorularında küme + sıra, anlatı sorularında rubrik (zorunlu bulgular listesi), kapsam dışı/güvenlik sorularında beklenen `durum`. Kanıt olarak yalnızca cevap metni sayılır (adımların sonuç tabloları değil); 150'den fazla sayı içeren bir cevap sayı dökümü sayılıp kalır ve rubrik ifadeleri, yanında bir sayı ya da varlık adı geçen bir cümlede aranır. LLM hakemine cevap etiketler arasında, içindeki talimatlar yok sayılacak şekilde verilir.
 - Tutarlılık: her soru k=3 kez koşulur, pass^k raporlanır.
 - Çıktılar: `reports/eval_raporu.md`, `reports/soru_seti_cevaplari.md` (her soru için cevap, SQL'ler, varsayımlar).
 - Süreç sinyalleri de raporlanır: adım, token, SQL hatası, kendini düzeltme, dayanak uyarısı, denemeler arası farklı cevap. İlk koşuda bu sinyaller 14 SQLite hatası gösterdi; prompt'a toplam satırı kalıbı eklenince 0'a indi (önceki rapor `reports/eval_raporu_iyilestirme_oncesi.md`).
