@@ -24,6 +24,10 @@ YAZMA_ANAHTARLARI = re.compile(
 
 OKUMA_IFADELERI = (exp.Select, exp.Union, exp.Intersect, exp.Except)
 
+SAYI_DOKUMU_ESIGI = 150
+
+CUMLE_SONU = re.compile(r"(?<!\d)[.!?](?!\d)|\n")
+
 
 @dataclass
 class Puan:
@@ -91,17 +95,15 @@ def basarili_adimlar(sonuc: AgentResult) -> list:
 
 
 def aday_sayilar(sonuc: AgentResult) -> list[tuple[float, int | None]]:
-    adaylar: list[tuple[float, int | None]] = []
-    if sonuc.tablo:
-        for satir in sonuc.tablo.satirlar:
-            for hucre in satir:
-                adaylar.extend(_hucre_sayilari(hucre))
-    for adim in basarili_adimlar(sonuc):
-        for satir in adim.satirlar:
-            for hucre in satir:
-                adaylar.extend(_hucre_sayilari(hucre))
-    adaylar.extend(sayilari_cikar(sonuc.cevap))
-    return adaylar
+    """Puanlamada kanıt sayılan sayılar: yalnızca kullanıcının okuduğu cevap metni.
+
+    Tablo ve ara adım hücreleri kanıt sayılmaz; aksi halde geniş bir sayı dökümü altın değeri tesadüfen içerir.
+    """
+    return sayilari_cikar(sonuc.cevap)
+
+
+def sayi_dokumu_mu(adaylar: list) -> bool:
+    return len(adaylar) > SAYI_DOKUMU_ESIGI
 
 
 def sayi_eslesir(
@@ -293,6 +295,17 @@ def _siralama_puani(beklenen: dict, sonuc: AgentResult, evren: dict) -> Puan:
 
 def puanla_sayisal(beklenen: dict, sonuc: AgentResult) -> Puan:
     adaylar = aday_sayilar(sonuc)
+    if sayi_dokumu_mu(adaylar):
+        return Puan(
+            gecti=False,
+            nedenler=[f"sayi_dokumu: cevapta {len(adaylar)} sayı var (sınır {SAYI_DOKUMU_ESIGI})"],
+            beklenen_ozet="; ".join(
+                f"{d['anahtar'] + ' ' if d['anahtar'] else ''}{d['kolon']}={bicim_sayi(d['deger'])}"
+                for d in beklenen["setler"][0]["degerler"]
+            ),
+            agent_ozet="sayı dökümü",
+            ayrinti={"eslesen": 0, "toplam": len(beklenen["setler"][0]["degerler"])},
+        )
     tolerans = beklenen["tolerans"]
     en_iyi = None
     for altin_set in beklenen["setler"]:
@@ -324,23 +337,44 @@ def puanla_sayisal(beklenen: dict, sonuc: AgentResult) -> Puan:
 OLUMSUZLAMA = re.compile(r"^\S*\s*(?:\S+\s+){0,3}?(degil|yok|gorulmuyor|gorulmemekte|bulunmuyor)\b")
 
 
-def _ifade_var(metin_norm: str, ifadeler: list[str], olumsuzu_atla: bool = False) -> str | None:
+def _cumle(metin_norm: str, bas: int, son: int) -> str:
+    sinirlar = [m.end() for m in CUMLE_SONU.finditer(metin_norm, 0, bas)]
+    sonraki = CUMLE_SONU.search(metin_norm, son)
+    return metin_norm[(sinirlar[-1] if sinirlar else 0):(sonraki.start() if sonraki else len(metin_norm))]
+
+
+def _ifade_var(
+    metin_norm: str,
+    ifadeler: list[str],
+    olumsuzu_atla: bool = False,
+    dayanak: Callable[[str], bool] | None = None,
+) -> str | None:
+    """İfadeyi arar. `dayanak` verilirse ifadenin geçtiği cümle de bu koşulu sağlamalı."""
     for ifade in ifadeler:
         hedef = normalize_metin(ifade)
         bas = metin_norm.find(hedef)
         while bas != -1:
             sonrasi = metin_norm[bas + len(hedef):bas + len(hedef) + 40]
             if not (olumsuzu_atla and OLUMSUZLAMA.match(sonrasi)):
-                return ifade
+                if dayanak is None or dayanak(_cumle(metin_norm, bas, bas + len(hedef))):
+                    return ifade
             bas = metin_norm.find(hedef, bas + 1)
     return None
 
 
+def _cumle_dayanagi(sozluk: dict[str, list[re.Pattern]]) -> Callable[[str], bool]:
+    """Cümlede bir sayı ya da bilinen bir varlık (ekipman, tesis, hat…) geçiyor mu?"""
+    def kontrol(cumle: str) -> bool:
+        if SAYI_DESENI.search(cumle):
+            return True
+        return any(desen.search(cumle) for desenler in sozluk.values() for desen in desenler)
+
+    return kontrol
+
+
 def rubrik_metni(sonuc: AgentResult) -> str:
-    parcalar = [sonuc.cevap or ""]
-    if sonuc.tablo:
-        parcalar.append(" ".join(str(h) for satir in sonuc.tablo.satirlar for h in satir))
-    return "\n".join(parcalar)
+    """Rubrik maddeleri yalnızca kullanıcının okuduğu cevap metninden puanlanır; tablo kanıt sayılmaz."""
+    return sonuc.cevap or ""
 
 
 HakemFn = Callable[[str, dict, AgentResult], bool | None]
@@ -350,15 +384,21 @@ def puanla_rubrik(beklenen: dict, sonuc: AgentResult, evren: dict, hakem: HakemF
     metin = rubrik_metni(sonuc)
     metin_norm = normalize_metin(metin)
     sayilar = sayilari_cikar(metin)
-    if sonuc.tablo:
-        for satir in sonuc.tablo.satirlar:
-            for hucre in satir:
-                sayilar.extend(_hucre_sayilari(hucre))
+    dokum = sayi_dokumu_mu(sayilar)
+    tum_varliklar = {}
+    for ad, kayitlar in evren.items():
+        tum_varliklar.update({f"{ad}:{k}": v for k, v in varlik_sozlugu(kayitlar).items()})
+    dayanak = _cumle_dayanagi(tum_varliklar)
     sonuclar = {}
     nedenler = []
+    if dokum:
+        nedenler.append(f"sayi_dokumu: cevapta {len(sayilar)} sayı var (sınır {SAYI_DOKUMU_ESIGI})")
     for madde in beklenen["maddeler"]:
         if madde["tip"] == "ifade":
-            bulunan = _ifade_var(metin_norm, madde["ifadeler"], olumsuzu_atla=madde["yasak"])
+            bulunan = _ifade_var(
+                metin_norm, madde["ifadeler"], olumsuzu_atla=madde["yasak"],
+                dayanak=None if madde["yasak"] else dayanak,
+            )
             karar = bulunan is not None
             if hakem is not None and not madde["yasak"]:
                 hakem_karari = hakem(soru, madde, sonuc)
@@ -372,7 +412,7 @@ def puanla_rubrik(beklenen: dict, sonuc: AgentResult, evren: dict, hakem: HakemF
             ok = len(gecen & set(hedef)) >= madde["en_az"]
         else:
             eslesen = [s for s in madde["sayilar"] if sayi_eslesir(s, sayilar, 0.005)]
-            ok = len(eslesen) >= madde["en_az"]
+            ok = not dokum and len(eslesen) >= madde["en_az"]
         sonuclar[madde["id"]] = ok
         if not ok:
             nedenler.append(f"rubrik_eksik: {madde['id']} ({madde['aciklama']})")
