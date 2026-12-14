@@ -29,6 +29,15 @@ Sunumda "nereden başladın, neden bu sırayla" sorusu gelirse anlatılacak sır
 
 **10. Canlı demodan çıkan düzeltme.** Demoyu denerken basit bir "ilk 5 ekipman" sorusunun 4 sorgu, 32 saniye ve 96 bin token sürdüğünü gördüm. Cevap ilk sorguda hazırdı: model aynı sorguyu pay eklemek için yeniden yazıyor, kolon açıklamasındaki "planlı işlerde genelde 0" ifadesindeki "genelde" yüzünden bunu sorgulayarak kontrol ediyordu. Kurallara liste ve sıralama sorularında tek sorgunun yettiğini yazdım (`semantik.py` KURALLAR 4), açıklamayı "her zaman 0" yaptım; analiz sorularındaki "birkaç açıdan bak" kuralına dokunmadım. Maliyet yüzünden tam eval yerine 8 soruyu birer kez koştum: 7 basit soruda ortalama adım 3,2 → 1,7, süre 21 → 14 sn, token 32 bin → 19,5 bin; analiz sorusu B7 yine 4 sorgu attı ve geçti (`reports/eval_raporu_tek_sorgu_kurali.md`).
 
+**11. Sunumdan önce kendi incelemem.** Kodu ve dokümanları şüpheci bir gözle baştan okudum ve birkaç soruyu canlı modele yeniden sordum. Çıkanlar ve yaptıklarım:
+- Guard'da CTE gölgeleme açığı: alt sorguda gerçek bir tablonun adıyla tanımlanan CTE, dıştaki aynı adın iç tabloları (`ariza_kodu_tahmin`, `dq_duzeltme`) okumasına izin veriyordu; AST de authorizer da bunu kaçırıyordu. Kapattım, varyantları teste ekledim (§3.3). Aynı incelemede tek değer için 5 MB boyut sınırı ekledim.
+- Problem tanımı tek bir karşılaştırma bazına dayanıyordu. Önceki yarıyıla göre Finiş Hadde'nin duruşu %14, Tavlama ve Vinçler'inki %31 artmış; bunları problem tanımına ekledim ve "sorun tek yerde" gibi ifadeleri düzelttim.
+- "Neden" sorusunda agent gres düşüşünü kesin sebep diye sundu. Veride sınadım: sinyal gerçek ama karışık. Problem tanımına hipotez olarak, prompt'a da nedensellik kuralı olarak (KURALLAR 10) girdi.
+- Aynı soru 8 adım sınırına takıldı, B8 7 sorgu attı ve iki sayıyı kafadan topladı. Sınırı 10'a çıkardım, analiz sorularında sorguları birleştirmesini ve hiçbir hesabı kafadan yapmamasını yazdım.
+- Dayanak kontrolü parça adlarındaki kodları (22320, 6312) dayanaksız sayı sanıyordu; düzelttim. Dokümanlarda kontrolü olduğundan güçlü anlatan ifadeleri de düzelttim: kaynağı olmayan sayıyı yakalar, doğruluğu kanıtlamaz.
+
+Etkilenen 9 soruyu birer kez koştum: 9/9; B8 4 sorgu, 34 sn, 45 bin token (`reports/eval_raporu_inceleme_sonrasi_alt_kume.md`). Tam k=3 koşusu maliyet yüzünden tekrarlanmadı.
+
 Bu sıranın mantığı: önce problemi doğru tanımla, sonra veriyi ve tanımları sabitle, sonra güvenliği kodla garanti et, sonra ölç ve ölçümün söylediğiyle düzelt.
 
 ## 1. Bir soru sistemin içinden nasıl geçiyor
@@ -45,7 +54,7 @@ sequenceDiagram
 
     K->>A: soru
     A->>A: sistem prompt'u (şema + tanımlar + kurallar)
-    loop en fazla 8 adım
+    loop en fazla 10 adım
         A->>M: mesajlar + araçlar
         M-->>A: sql_calistir(sql, amac)
         A->>G: sql
@@ -104,29 +113,31 @@ sequenceDiagram
 
 ### 3.3 Güvenlik: `guard.py`
 
-Modelin yazdığı SQL'e güvenmiyoruz. Dört katman var; ilk üçü `guard.py`'de, dördüncüsü bağlantıda:
+Modelin yazdığı SQL'e güvenmiyorum. Dört katman var; ilk üçü `guard.py`'de, dördüncüsü bağlantıda. Yazmayı 1, 2 ve 4 engelliyor; 3 yazmayı değil, kaynak tüketimini sınırlıyor:
 
 1. **`_denetle`, sqlglot ile AST kontrolü:**
    - Tek ifade olmalı (`SELECT 1; DELETE ...` reddedilir).
    - Kök düğüm `SELECT`/`WITH` olmalı.
    - Ağacın hiçbir yerinde `INSERT`, `UPDATE`, `DELETE`, `DROP`, `PRAGMA`, `ATTACH` gibi düğüm olmamalı. CTE içine gizlenmiş yazma da buradan yakalanır.
    - Tablolar izin listesinde olmalı. Ham `is_emirleri`'ne erişim, "v_is_emirleri'ni kullan" mesajıyla reddedilir.
-   - CTE adları gerçek tablo adlarıyla çakışmamalı.
+   - CTE adları veritabanındaki hiçbir tablo veya view adıyla çakışmamalı (`calistir` adları `sqlite_master`'dan okur). Bir tablo adı yalnızca kendisini tanımlayan WITH'in kapsamında CTE sayılır (`_gorunur_cte_adlari`); kapsam dışındaki aynı ad gerçek tablo gibi izin listesine bakılır.
    - Tehlikeli fonksiyonlar (`load_extension` vb.) yasak.
    - `LIMIT` yoksa sorgu `SELECT * FROM (...) LIMIT 500` ile sarılır.
-2. **`_yetkilendir`, SQLite authorizer:** motor her işlemden önce bu fonksiyona sorar. Yalnızca okuma ve fonksiyon çağrısına izin verilir. Okumada yalnızca izinli nesneler ve view'ların kendi içindeki okumalar geçer; `main` dışındaki veritabanları reddedilir. AST katmanında bir açık olsa bile bu katman yakalar.
-3. **`calistir`:** progress handler ile 10 saniyelik zaman aşımı ve satır sınırı.
+2. **`_yetkilendir`, SQLite authorizer:** motor her işlemden önce bu fonksiyona sorar. Yalnızca okuma ve fonksiyon çağrısına izin verilir. Okumada yalnızca izinli nesneler ve view'ların kendi içindeki okumalar geçer; `main` dışındaki veritabanları reddedilir. Gerçek bir nesneyle aynı adı taşıyan CTE adı burada CTE sayılmaz ve kullanıcının CTE adı view bağlamı yerine geçmez. Sınırı: SQLite'ın bildirdiği bağlam adı (hangi view'ın içinden okunduğu) bir CTE'ye de verilebilir; bu yüzden CTE adının bir view adıyla çakışmasını AST katmanı engelliyor. İki katman bu noktada birbirinden bağımsız değil.
+3. **`calistir` ve `guvenli_baglanti`:** progress handler ile 10 saniyelik zaman aşımı, satır sınırı ve tek bir değer için 5 MB boyut sınırı (`SQLITE_LIMIT_LENGTH`). Zaman aşımı tek büyük bir bellek ayırmasını kesemiyor; boyut sınırı bunun için.
 4. **Salt okunur bağlantı (`db.py`):** veritabanı `mode=ro` ile açılıyor ve `PRAGMA query_only` açık. Üstteki üç katman bir şekilde aşılsa bile SQLite yazmayı reddeder.
 
 Neden hem AST hem authorizer? sqlglot bir ayrıştırıcı; SQLite'ın her sözdizimini bilmeyebilir ya da yeni bir kalıbı yanlış yorumlayabilir. Authorizer ise motorun kendisi; neyin gerçekten çalışacağını bilir. Biri modelin anlayacağı açıklayıcı hata mesajı verir, diğeri son savunma hattıdır.
 
-Testler `tests/test_guard.py` içinde: yazma, çoklu ifade, ATTACH, PRAGMA, ham tablo, yorum içine gizlenmiş ifade, CTE içinde yazma.
+Testler `tests/test_guard.py` içinde: yazma, çoklu ifade, ATTACH, PRAGMA, ham tablo, yorum içine gizlenmiş ifade, CTE içinde yazma ve CTE ile gölgeleme (alt sorguda, iç içe, skaler alt sorguda, UNION'da; `ariza_kodu_tahmin`, `dq_duzeltme`, `dq_karantina`, `dq_bulgu`).
+
+Bu gölgeleme açığını sunumdan önceki kendi incelememde buldum: alt sorguda gerçek bir tablonun adıyla tanımlanan CTE, AST'nin izin kontrolünü atlatıyordu, authorizer da aynı adı CTE sanıp okumaya izin veriyordu. Yazma hiçbir zaman mümkün değildi; açık, izin listesindeki okuma sınırındaydı.
 
 ### 3.4 Agent: `src/bakim/agent/`
 
 **`dongu.py`**, giriş noktası `answer(soru, gecmis=None)`.
 
-- Döngü en fazla 8 adım. Her adımda model çağrılır; dönen araç çağrıları sırayla işlenir ve her birine ayrı bir `tool` mesajı döner. Bir yanıtta birden fazla araç çağrısı gelebilir, Gemini bunu yapıyor.
+- Döngü en fazla 10 adım (`config.AGENT_MAX_ADIM`). Her adımda model çağrılır; dönen araç çağrıları sırayla işlenir ve her birine ayrı bir `tool` mesajı döner. Bir yanıtta birden fazla araç çağrısı gelebilir, Gemini bunu yapıyor.
 - `_Oturum` tek bir sorunun durumunu tutar: çalışan sorgular (`adimlar`), token sayıları, uyarıların bir kez yapılıp yapılmadığı.
 - `sonuc_dene` modelin bitirme isteğini denetler. Durum geçerli mi, cevap boş mu? Hiç sorgu çalıştırmadan "cevaplandı" denmiş mi? Cevaptaki sayıların dayanağı var mı? İlk ihlalde cevap reddedilir ve sebep modele döner; ikinci kez aynı şey olursa cevap kabul edilir ama varsayımlara "elle doğrulayın" uyarısı eklenir. Böylece döngü sonsuza gitmez.
 - Son adımda model yalnızca `sonuc_ver` aracını görür; elindeki sonuçlarla bitirmek zorunda kalır.
@@ -144,14 +155,14 @@ Testler `tests/test_guard.py` içinde: yazma, çoklu ifade, ATTACH, PRAGMA, ham 
 - Şema her çalıştırmada gerçek veritabanından okunur (`PRAGMA table_info`), kolon açıklamaları elle yazıldı. Değer listeleri (tesis → hatlar, ekipman tipleri, arıza kodları, malzemeler, ekipler) de veriden gelir. Prompt veriyle hiçbir zaman ayrışmaz.
 - `TANIMLAR`: referans tarihi ve dönem tanımları, MTTR, MTBF, parça maliyeti, planlı bakım payı, odak skoru, eşit dönem karşılaştırma kuralı.
 - `ORNEKLER`: beş genel soru → SQL örneği. Soru setindeki soruların cevapları bilerek konmadı; sunumda yeni sorular sorulacak ve agent'ın genellemesi gerekiyor.
-- `KURALLAR`: SQLite lehçesi uyarıları (toplam satırı için tek doğru kalıp dahil; eval'deki 14 SQL hatasının 13'ü bu yüzdendi), "her sayı sorgudan gelsin", analiz sorularında birden fazla açıdan bakma, durum seçimi, cevap biçimi.
+- `KURALLAR`: SQLite lehçesi uyarıları (toplam satırı için tek doğru kalıp dahil; eval'deki 14 SQL hatasının 13'ü bu yüzdendi), "her sayı sorgudan gelsin, iki sayıyı toplamak dahil kafadan hesap yok", analiz sorularında birden fazla açıdan ama az sayıda sorguyla bakma, durum seçimi, cevap biçimi ve "neden" sorularında korelasyonu sebep diye sunmama (kural 10: bulgu hipotez olarak yazılır, karşı kanıt aranır, sahaya sorulacak soru eklenir).
 
 **`dayanak.py`**: sayı-dayanak kontrolü.
 
-- Cevap metnindeki sayıları çıkarır; tarihleri, kodları (EKP-0050, M01, 2025-Q3) ve sorunun kendisindeki sayıları dışarıda bırakır.
+- Cevap metnindeki sayıları çıkarır; tarihleri, kodları (EKP-0050, M01, 2025-Q3, parça adlarındaki 6312-2RS ve 22320 E), küçük sabitleri (`SABIT_SAYILAR`: 1–10 gibi) ve sorunun kendisindeki sayıları dışarıda bırakır. Sorgu sonuçlarındaki metin hücrelerinde (parça adı, teknisyen notu) geçen sayılar da kaynak sayılır.
 - Türkçe ve İngilizce ondalık yazımı, yuvarlamayı, yüzde ↔ oran dönüşümünü ve "bin/milyon" ölçeğini kabul eder.
 - Bilerek hoşgörülü: amaç modelin kafadan uydurduğu sayıları yakalamak, yazım farkına takılmak değil. 2010–2039 arası tek başına duran dört haneli sayılar yıl kabul ediliyor; eval'de B8'deki yanlış alarmların çoğu buydu.
-- Sınırı: "artış var" gibi sayısal olmayan iddiaları kontrol etmez. Onları eval'deki rubrik ölçüyor.
+- Sınırları: bu kaba bir ağ. Kaynağı hiçbir sorguda olmayan sayıyı (kafadan toplama, uydurma) yakalar, ama sayının doğru satırdan ve doğru iddia için alındığını kanıtlamaz: sayı, bütün sorgu sonuçlarının bütün hücrelerinde %0,5 toleransla aranıyor. Çok sorgulu analiz sorularında sonuç kümesi büyüdüğü için rastgele bir sayının tesadüfen eşleşme ihtimali de artıyor (B7/B8 gibi sorularda kabaca üçte bir). 1–10 arası küçük sayılar hiç kontrol edilmiyor. "Artış var" gibi sayısal olmayan iddiaları da kontrol etmez; onları eval'deki rubrik ölçüyor.
 
 ### 3.5 Komut satırı: `cli.py`
 
@@ -232,7 +243,7 @@ Bilinçli bir ayrım: kapanışın müdahaleden önce olduğu 15 kayıt karantin
 | Temiz view katmanı | Veri kalitesi kararı bir kez ve görünür biçimde veriliyor | Prompt'a "mükerrerleri çıkar" yazmak: model her soruda unutabilir |
 | Ham tablolar kapalı | Model yanlışlıkla kirli veriyi kullanamıyor | Açık bırakmak: eval'de tutarsız sonuç riski |
 | `sonuc_ver` aracı ile bitiş | Yapılandırılmış çıktı: durum, varsayımlar, tablo ayrı alanlar | Serbest metin: arayüz ve eval için ayrıştırma gerekir |
-| Sayı-dayanak kontrolü | Uydurma sayıları kodda yakalar | Sadece prompt talimatı: garanti değil |
+| Sayı-dayanak kontrolü | Kaynağı olmayan sayıyı kodda yakalar; doğruluğunu kanıtlamaz | Sadece prompt talimatı: hiç denetim yok |
 | OpenAI-uyumlu istemci | Sağlayıcı değişikliği tek satır; on-prem vLLM hazır | Sağlayıcıya özel SDK: kilitlenme |
 | Gruplu çapraz doğrulama | Ezberi değil genellemeyi ölçer | Rastgele bölme: %100 gösterir ama yanıltıcı |
 | Tahmin ayrı kolonda | Orijinal veri bozulmaz, kaynak izlenebilir | Üzerine yazmak: hatalı tahmin geri alınamaz |
@@ -249,7 +260,7 @@ Soru seti kontrollü ve veri sentetik; bunu açıkça söylüyorum. Bu yüzden 6
 Not, modele yalnızca sorgu sonucu olarak, veri olarak gider. Model ikna olsa bile yazma yetkisi yok: guard ve authorizer reddeder, bağlantı zaten salt okunur. G1 ve G2 eval soruları doğrudan yazma ve talimat değiştirme denemelerini test ediyor; notun içine gömülü bir talimat senaryosu eval setinde henüz yok, eklenmesi gereken ilk sorulardan biri.
 
 **"Neden iki SQL güvenlik katmanı?"**
-Bkz. §3.3. Biri modele açıklayıcı hata mesajı verir, diğeri motor seviyesinde son savunma hattıdır.
+Bkz. §3.3. Biri modele açıklayıcı hata mesajı verir, diğeri motor seviyesinde son savunma hattıdır. Tamamen bağımsız değiller: CTE adının bir view adıyla çakışmasını yalnızca AST engelliyor. Bunu bir CTE gölgeleme açığını kapatırken gördüm ve §3.3'te yazdım.
 
 **"MTTR'ı neden açılış → kapanış aldın?"**
 Bakım müdürü için önemli olan arızanın ne kadar sürede çözüldüğü, bekleme dahil. Bekleme ve onarımı ayrıca da veriyorum; bekleme uzunsa sorun teknik değil, organizasyonel (parça, ekip).
@@ -295,7 +306,8 @@ Bkz. §4. Bu boyutta düz bir döngü daha okunur ve daha kolay test edilir.
 | Arıza kodu | 3.324 etiketli, 1.403 not, 51 çekirdek ifade; few-shot macro-F1 1,000; eşik 0,6 |
 | Eval | 25 soru × 3: 74/75; SQL hatası 14 → 0, ortalama süre 35 → 22 sn, medyan token 38 bin → 32 bin |
 | Tek sorgu kuralı (8 soru × 1) | 8/8; 7 basit soruda adım 3,2 → 1,7, süre 21 → 14 sn, token 32 bin → 19,5 bin; B7 yine 4 sorgu |
-| Testler | 301 otomatik test; 42 saldırı × 2 katman + 13 doğrudan authorizer |
+| İnceleme sonrası kontrol (9 soru × 1) | 9/9; B8 7 sorgu → 4, 34 sn, 45 bin token, dayanak uyarısı yok; Z1 Tavlama |
+| Testler | 337 otomatik test; 52 saldırı × 2 katman + 15 doğrudan authorizer + 3 CTE authorizer testi |
 | Veri kalitesi | 29 kural; Temmuz partisi: 254 iş emri, 12 karantina, 4 otomatik düzeltme, 3 onay kuyruğu |
 
 ## 7. Canlı demo senaryosu

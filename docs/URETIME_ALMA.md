@@ -170,7 +170,7 @@ Her soru bir iz: kök span soru, altında her LLM çağrısı (model, token, sü
 İzlenecek metrikler:
 
 - Gecikme: soru başına medyan ve p95; LLM çağrısı ve SQL süresi ayrı.
-- Hata: `durum = 'hata'` oranı, SQL hata oranı (model düzeltse bile), tool call parse hatası, 8 adım sınırına takılan sorular.
+- Hata: `durum = 'hata'` oranı, SQL hata oranı (model düzeltse bile), tool call parse hatası, adım sınırına (10) takılan sorular.
 - Reddetme: `kapsam_disi`, `veri_yok`, `netlestirme_gerekli` oranları. Tek başına iyi ya da kötü değil; ani değişim önemli. Model sürümü değişip reddetme oranı yarıya inerse model uydurmaya başlamış olabilir.
 - Guard blokları: `engellendi` sayısı ve nedenleri (yazma denemesi, izin dışı nesne, çoklu ifade).
 - Token: soru başına girdi/çıktı token'ı, prefix cache isabet oranı.

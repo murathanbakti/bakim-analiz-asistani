@@ -7,7 +7,7 @@ Bu doküman projenin tek doğruluk kaynağıdır: KPI tanımları, modüllerin s
 Bakım mühendislerinin Türkçe sorularını, IT'ye veya rapor ekibine gitmeden, bakım veritabanı üzerinden **doğrulanabilir** şekilde cevaplayan bir analiz asistanı.
 
 Üç ilke:
-1. **Her sayı bir sorgudan gelir.** Cevapta geçen her rakam, kullanıcıya gösterilen bir SQL sonucuna dayanır.
+1. **Her sayı bir sorgudan gelir.** Cevapta geçen her rakam, kullanıcıya gösterilen bir SQL sonucuna dayanmalı. Bu ilke prompt'ta kural; kodda kaba bir ağla denetleniyor (`dayanak.py`): kaynağı hiçbir sorguda olmayan sayı yakalanır, sayının doğru satırdan alındığı kanıtlanmaz.
 2. **Bilmediğini söyler.** Veride karşılığı olmayan veya kapsam dışı sorular reddedilir, uydurulmaz.
 3. **Veriyi değiştiremez.** Salt okunurluk prompt'ta değil, kodda ve veritabanı katmanında uygulanır.
 
@@ -103,17 +103,17 @@ result: AgentResult = answer(soru: str, gecmis: list[dict] | None = None)
 Döngü:
 1. Sistem prompt'u: rol, izinli nesnelerin şeması + kolon açıklamaları + örnek değerler, §5 tanımları, referans tarihi, cevap formatı kuralları, birkaç örnek soru→SQL.
 2. Araçlar (OpenAI tool calling): `sql_calistir(sql, amac)` ve `sonuc_ver(cevap, durum, varsayimlar, tablo)`. İsteğe bağlı `sema_getir(nesne)` ve `ornek_degerler(nesne, kolon)`.
-3. En fazla ~8 adım; SQL hatası modele geri verilir, model düzeltir.
+3. En fazla 10 adım (`config.AGENT_MAX_ADIM`); SQL hatası modele geri verilir, model düzeltir.
 4. Model `sonuc_ver` ile biter; yapılandırılmış alanlar doğrudan `AgentResult`'a dönüşür.
 
 Güvenlik katmanları (`guard.py`):
 1. `mode=ro` URI + `PRAGMA query_only = ON` (`bakim.db.connect_readonly`).
 2. `sqlite3` authorizer: yalnızca okuma ve fonksiyon işlemleri; `ATTACH`, `PRAGMA`, yazma reddedilir.
-3. `sqlglot` ile AST kontrolü: tek ifade, kök `SELECT`/`WITH`, yalnızca §4 izin listesindeki nesneler.
-4. Otomatik `LIMIT` (ör. 500), sorgu zaman aşımı (progress handler), modele dönen satır sınırı.
+3. `sqlglot` ile AST kontrolü: tek ifade, kök `SELECT`/`WITH`, yalnızca §4 izin listesindeki nesneler. CTE adı veritabanındaki hiçbir nesneyle çakışamaz; bir ad yalnızca kendi WITH'inin kapsamında CTE sayılır.
+4. Otomatik `LIMIT` (ör. 500), sorgu zaman aşımı (progress handler), modele dönen satır sınırı, tek değer için 5 MB boyut sınırı. Bunlar yazmayı değil, kaynak tüketimini sınırlar.
 5. Yazma niyetli istekler ("sil", "güncelle") model çağrısından önce de yakalanabilir; nihai koruma yine 1–3'tür.
 
-Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_disi` dönmeyi zorunlu kılar; cevaptaki sayılar sorgu sonuçlarında geçmelidir.
+Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_disi` dönmeyi zorunlu kılar; cevaptaki sayılar sorgu sonuçlarında geçmelidir (denetim yukarıdaki kaba ağ). "Neden" sorularında korelasyon sebep diye sunulmaz: bulgu doğrulanması gereken hipotez olarak yazılır ve sahaya sorulacak soruya bağlanır.
 
 ## 8. Arıza kodu tahmini
 

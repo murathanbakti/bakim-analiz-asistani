@@ -23,7 +23,7 @@ Canlı demo: https://kolac-analysis-test.streamlit.app/ (şifre `Admin123!`). Gi
 
 ## Sonuçlar
 
-Veriye ilk baktığımda beklediğimden farklı bir tablo çıktı. Toplam duruş artmıyor, en kötü çeyrek 2025'in ilk çeyreği. Artış tek bir yerde: Sıcak Haddehane'nin Finiş Hadde hattında rulman arızaları Ocak 2026'dan itibaren neredeyse iki katına çıkmış. Diğer arızalar azaldığı için toplamda görünmüyor. Ayrıntısı problem tanımında.
+Veriye ilk baktığımda beklediğimden farklı bir tablo çıktı. Toplam duruş artmıyor, en kötü çeyrek 2025'in ilk çeyreği. Ama bazı hatlarda duruş gerçekten artmış: önceki yarıyıla göre Finiş Hadde'de %14, Tavlama ve Vinçler'de %31. En belirgin değişim rulmanda: Sıcak Haddehane'de rulman arızaları Ocak 2026'dan itibaren neredeyse iki katına çıkmış. Artış en çok Finiş Hadde'de, ama tesisin bütün hatlarında var; diğer tesislerde yatay. Aynı dönemde planlı bakımda gres kullanımı yarıya inmiş. Bu düşüş bütün tesislerde olduğu için sebep değil, müşteriye götüreceğim ilk hipotez. Ayrıntısı problem tanımında.
 
 Agent'ı 25 soruluk bir setle ölçtüm: case'teki sorular, benim eklediğim mühendis soruları, kapsam dışı sorular, veriyi silmeye çalışan istekler ve belirsiz sorular. Her soru gerçek modelle (`gemini-3.8-flash`) üç kez soruldu ve 75 denemenin 74'ü geçti. Kalan bir deneme aslında doğru bir cevaptı ama anahtar kelimeli puanlayıcı yakalayamadı. Puanlayıcıyı sonradan değiştirmedim, raporda öyle duruyor.
 
@@ -33,7 +33,9 @@ Canlı demoyu denerken basit bir "ilk 5 ekipman" sorusunun 4 sorgu ve 32 saniye 
 
 Arıza kodu tahmininde, rastgele bölünmüş testte basit bir TF-IDF modeli bile %100 çıkıyordu. Sebebi notların az sayıda kalıp cümleden üretilmiş olması: model ezberliyordu. Aynı cümlenin hem eğitimde hem testte olmaması için gruplu doğrulama yaptım. Bu şekilde ölçünce macro-F1 TF-IDF'te 0,80, benzer geçmiş notları örnek veren LLM'de 1,00 çıktı. 25 eksik kodun hepsi güven eşiğinin üstünde kaldı; eşiğin altında kalanlar insana gidecek şekilde tasarlandı.
 
-`uv run pytest` 301 test koşuyor, LLM gerektirmiyor ve 13 saniye kadar sürüyor. Bunların 115'i SQL güvenliği için.
+Sunumdan önce kodu ve dokümanları şüpheci bir gözle baştan okudum, birkaç soruyu da canlı modele yeniden sordum. Dört şey çıktı ve dördünü de düzelttim. SQL guard'ında bir CTE gölgeleme açığı vardı (aşağıda "Nasıl çalışıyor"da). "Finiş Hadde'de rulman neden arttı" sorusunda agent gres düşüşünü kesin sebep diye sundu; prompt'a korelasyonu sebep diye sunmama kuralı ekledim, şimdi bulguyu doğrulanması gereken hipotez olarak yazıp sahaya sorulacak soruyu ekliyor. Aynı soru 8 adım sınırına takılıyordu; sınırı 10'a çıkardım ve analiz sorularında sorguları birleştirmesini istedim. B8 7 sorgu atıyor ve iki sayıyı kafadan topladığı için dayanak uyarısı çıkıyordu; kafadan hesap yasağını netleştirdim. Bu değişikliklerden sonra etkilenen 9 soruyu birer kez koştum: 9/9 geçti, B8 4 sorguya, 34 saniyeye ve 45 bin tokene indi, dayanak uyarısı çıkmadı. Tek deneme olduğu için bunu tam eval yerine koymuyorum; manşetteki 74/75 bu kurallardan önceki prompt'a ait. Rapor: [reports/eval_raporu_inceleme_sonrasi_alt_kume.md](reports/eval_raporu_inceleme_sonrasi_alt_kume.md).
+
+`uv run pytest` 337 test koşuyor, LLM gerektirmiyor ve 12 saniye kadar sürüyor. Bunların 146'sı SQL güvenliği için: 52 saldırı hem AST'de hem gerçek bağlantıda, 15 saldırı yalnızca authorizer'da deneniyor, 14 meşru sorgunun da çalıştığı kontrol ediliyor.
 
 ## Kurulum
 
@@ -70,17 +72,20 @@ flowchart LR
     EV[Eval koşucusu] --> AG
 ```
 
-Agent, LangChain gibi bir çerçeve kullanmadan yazılmış 250 satırlık bir döngü. Modelin üç aracı var: SQL çalıştırmak, bir kolondaki örnek değerlere bakmak ve cevabı vermek. En fazla 8 adımda cevaba ulaşması gerekiyor. Ayrıntılar [ARCHITECTURE.md](docs/ARCHITECTURE.md)'de; en çok üzerinde durduğum birkaç karar:
+Agent, LangChain gibi bir çerçeve kullanmadan yazıldı. Döngünün kendisi yaklaşık 250 satır; araçlar, dayanak kontrolü ve semantik katmanla birlikte agent yaklaşık 890 satır. Modelin üç aracı var: SQL çalıştırmak, bir kolondaki örnek değerlere bakmak ve cevabı vermek. En fazla 10 adımda cevaba ulaşması gerekiyor. Ayrıntılar [ARCHITECTURE.md](docs/ARCHITECTURE.md)'de; en çok üzerinde durduğum birkaç karar:
 
 Model ham tablolara değil, temiz bir view katmanına bakıyor. Mükerrer kayıtlar, tutarsız saatler ve farklı yazılmış ekip adları SQL'de bir kez çözülüyor. Böylece model bu hataları her soruda yeniden yapamıyor.
 
-Salt okunurluğu prompt'a bırakmadım. Model ne yazarsa yazsın, yazma işlemini dört ayrı katman durduruyor:
+Salt okunurluğu prompt'a bırakmadım. Model ne yazarsa yazsın:
 - sqlglot sorguyu ayrıştırıp yalnızca SELECT'e ve izinli view'lara izin veriyor;
 - SQLite'ın authorizer'ı aynı kuralı motor seviyesinde tekrar uyguluyor;
-- sorguya zaman aşımı ve satır sınırı konuyor;
 - bağlantının kendisi salt okunur açılıyor.
 
-Model cevabı verdiğinde, cevaptaki her sayı çalıştırılan sorguların sonuçlarında aranıyor. Bulunamayan sayı varsa cevap modele geri gönderiliyor. Bilmediği ya da kapsam dışı sorularda model bunu açıkça söylüyor.
+Yazmayı bu üçü engelliyor. Zaman aşımı, satır sınırı ve tek değer için 5 MB boyut sınırı ise yazmayı değil, kaynak tüketimini sınırlıyor.
+
+Kendi incelememde bir açık buldum: alt sorguda gerçek bir tablonun adıyla tanımlanan bir CTE, dıştaki aynı adın izin listesinden kaçmasını sağlıyordu ve bu, iki katmanı birden aşıyordu. Kapattım: CTE adı veritabanındaki hiçbir nesneyle çakışamıyor, bir ad yalnızca kendi WITH'inin kapsamında CTE sayılıyor ve authorizer gerçek bir nesne adını CTE olarak tanımıyor. Saldırının varyantları testlerde.
+
+Model cevabı verdiğinde, cevaptaki sayılar çalıştırılan sorguların sonuçlarında aranıyor. Bu kaba bir ağ: kaynağı hiçbir sorguda olmayan sayıyı (kafadan hesap, uydurma) yakalıyor, ama sayının doğru satırdan alındığını kanıtlamıyor; sonuç kümesi büyükse rastgele bir sayı da tesadüfen eşleşebiliyor. Bulunamayan sayı varsa cevap modele bir kez geri gönderiliyor; model düzeltmezse cevap "elle doğrulayın" uyarısıyla gösteriliyor. "Neden" sorularında model bulguyu sebep diye değil, doğrulanması gereken hipotez diye yazıyor ve sahada sorulacak soruyu ekliyor. Bilmediği ya da kapsam dışı sorularda model bunu açıkça söylüyor.
 
 MTTR, duruş, "önümüzdeki çeyrek" gibi case'te bilerek tanımsız bırakılmış kavramları tek bir yerde tanımladım. Agent'ın prompt'u, eval'in altın cevapları ve dokümanlar aynı tanımı kullanıyor.
 
