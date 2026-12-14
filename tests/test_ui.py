@@ -196,3 +196,15 @@ def test_mock_odak_skoru_bilesenleri_normalize():
     skorlar = [satir[1] for satir in sonuc.tablo.satirlar]
     assert sonuc.durum == "cevaplandi" and all(0 <= s <= 1 for s in skorlar)
     assert skorlar == sorted(skorlar, reverse=True)
+
+
+def test_400_hatasi_ayar_kontrolune_yonlendirir():
+    BadRequestError = type("BadRequestError", (Exception,), {})
+    assert "API anahtarı" in backend.hata_aciklamasi(BadRequestError("Error code: 400"))
+
+
+def test_llm_ayarlarindaki_bosluk_ve_tirnak_temizlenir(monkeypatch):
+    from bakim import llm
+
+    monkeypatch.setenv("LLM_MODEL", '  "gemini-3.8-flash"\n')
+    assert llm.get_model() == "gemini-3.8-flash"

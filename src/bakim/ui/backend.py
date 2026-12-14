@@ -61,6 +61,13 @@ def hata_aciklamasi(exc: Exception) -> str:
         return "LLM bağlantı ayarları eksik veya hatalı (`.env`). Demo için `BAKIM_UI_MOCK=1` ile başlatabilirsiniz."
     if ad in {"APIConnectionError", "APITimeoutError", "ConnectError", "TimeoutError"}:
         return "LLM sunucusuna ulaşılamadı veya yanıt zaman aşımına uğradı. Bağlantıyı kontrol edip tekrar deneyin."
+    if ad == "BadRequestError":
+        return (
+            "LLM sağlayıcısı isteği reddetti (400). En sık sebep geçersiz API anahtarı ya da yanlış model adı; "
+            "`LLM_API_KEY` ve `LLM_MODEL` ayarlarını kontrol edin."
+        )
+    if ad in {"NotFoundError", "PermissionDeniedError"}:
+        return "LLM sağlayıcısı modeli bulamadı veya erişim izni vermedi. `LLM_MODEL` ve `LLM_BASE_URL` ayarlarını kontrol edin."
     if ad == "RateLimitError":
         return "LLM sağlayıcısı istek sınırına ulaştı. Biraz bekleyip tekrar deneyin."
     return "Soru işlenirken beklenmeyen bir hata oluştu."
