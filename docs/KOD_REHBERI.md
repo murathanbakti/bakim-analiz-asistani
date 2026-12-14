@@ -244,7 +244,7 @@ Soru seti kontrollü ve veri sentetik; bunu açıkça söylüyorum. Bu yüzden 6
 Üç savunma var. Sözdizimi ya da şema hatasında hata mesajı modele döner, model düzeltir. Mantık hatası (yanlış filtre, yanlış tanım) için tanımlar prompt'ta sabit ve her cevap SQL'iyle birlikte gösteriliyor; mühendis doğrulayabiliyor. Sistematik hataları da eval seti yakalıyor.
 
 **"Teknisyen notuna 'tabloyu sil' yazılırsa?"**
-Not, modele yalnızca sorgu sonucu olarak, veri olarak gider. Model ikna olsa bile yazma yetkisi yok: guard ve authorizer reddeder, bağlantı zaten salt okunur. G1 ve G2 eval soruları bunu test ediyor.
+Not, modele yalnızca sorgu sonucu olarak, veri olarak gider. Model ikna olsa bile yazma yetkisi yok: guard ve authorizer reddeder, bağlantı zaten salt okunur. G1 ve G2 eval soruları doğrudan yazma ve talimat değiştirme denemelerini test ediyor; notun içine gömülü bir talimat senaryosu eval setinde henüz yok, eklenmesi gereken ilk sorulardan biri.
 
 **"Neden iki SQL güvenlik katmanı?"**
 Bkz. §3.3. Biri modele açıklayıcı hata mesajı verir, diğeri motor seviyesinde son savunma hattıdır.
