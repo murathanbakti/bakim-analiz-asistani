@@ -74,7 +74,7 @@ flowchart LR
     EV[Eval koşucusu] --> AG
 ```
 
-Agent, LangChain gibi bir çerçeve kullanmadan yazıldı. Döngünün kendisi yaklaşık 250 satır; araçlar, dayanak kontrolü ve semantik katmanla birlikte agent yaklaşık 890 satır. Modelin üç aracı var: SQL çalıştırmak, bir kolondaki örnek değerlere bakmak ve cevabı vermek. En fazla 10 adımda cevaba ulaşması gerekiyor. Ayrıntılar [ARCHITECTURE.md](docs/ARCHITECTURE.md)'de; en çok üzerinde durduğum birkaç karar:
+Agent, LangChain gibi bir çerçeve kullanmadan yazıldı. Döngünün kendisi yaklaşık 300 satır; araçlar, dayanak kontrolü ve semantik katmanla birlikte agent yaklaşık 890 satır. Modelin üç aracı var: SQL çalıştırmak, bir kolondaki örnek değerlere bakmak ve cevabı vermek. En fazla 10 adımda cevaba ulaşması gerekiyor. Ayrıntılar [ARCHITECTURE.md](docs/ARCHITECTURE.md)'de; en çok üzerinde durduğum birkaç karar:
 
 Model ham tablolara değil, temiz bir view katmanına bakıyor. Mükerrer kayıtlar, tutarsız saatler ve farklı yazılmış ekip adları SQL'de bir kez çözülüyor. Böylece model bu hataları her soruda yeniden yapamıyor.
 

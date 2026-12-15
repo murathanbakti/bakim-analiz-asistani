@@ -247,7 +247,7 @@ Bilinçli bir ayrım: kapanışın müdahaleden önce olduğu 15 kayıt karantin
 | Karar | Neden | Alternatif ve neden seçilmedi |
 |---|---|---|
 | Text-to-SQL agent | Sorular önceden bilinmiyor, bir cevap bir sonraki soruyu doğuruyor | Sabit dashboard: IT bağımlılığını çözmüyor. RAG: tablolu veride hesap yapamaz |
-| Düz Python döngüsü (~250 satır) | Her adım görünür, test edilebilir, on-prem'e taşımak kolay | LangChain/LangGraph: bu boyutta ek soyutlama getiriyor, hata ayıklamayı zorlaştırıyor |
+| Düz Python döngüsü (~300 satır) | Her adım görünür, test edilebilir, on-prem'e taşımak kolay | LangChain/LangGraph: bu boyutta ek soyutlama getiriyor, hata ayıklamayı zorlaştırıyor |
 | Temiz view katmanı | Veri kalitesi kararı bir kez ve görünür biçimde veriliyor | Prompt'a "mükerrerleri çıkar" yazmak: model her soruda unutabilir |
 | Ham tablolar kapalı | Model yanlışlıkla kirli veriyi kullanamıyor | Açık bırakmak: eval'de tutarsız sonuç riski |
 | `sonuc_ver` aracı ile bitiş | Yapılandırılmış çıktı: durum, varsayımlar, tablo ayrı alanlar | Serbest metin: arayüz ve eval için ayrıştırma gerekir |
