@@ -176,11 +176,11 @@ def test_siralama_olcusu_donem_grubundan_once_gelir():
             "durus_son_6a_dk": [4747, 4976, 3100],
             "durus_onceki_6a_dk": [4503, 1458, 900],
             "degisim_yuzde": [5.4, 241.3, 244.4],
-            "odak_skoru": [0.7707, 0.7703, 0.72],
+            "son12_durus_dk": [9250, 6434, 5202],
         }
     )
     plan = gorsel.grafik_plani(df)
-    assert plan.y == "odak_skoru" and plan.seriler == ("odak_skoru",)
+    assert plan.y == "son12_durus_dk" and plan.seriler == ("son12_durus_dk",)
     assert any(o.startswith(gorsel.GRUP_ONEKI) for o in plan.olculer)
 
 
@@ -191,11 +191,11 @@ def test_tanimlayicilari_kodla():
 
 
 @veritabani_var
-def test_mock_odak_skoru_bilesenleri_normalize():
+def test_mock_odak_durusa_gore_siralar_ve_skor_kullanmaz():
     sonuc = mock_agent.answer("Sıcak Haddehane'de önümüzdeki çeyrekte hangi 3 ekipmana odaklanmalıyız?")
-    skorlar = [satir[1] for satir in sonuc.tablo.satirlar]
-    assert sonuc.durum == "cevaplandi" and all(0 <= s <= 1 for s in skorlar)
-    assert skorlar == sorted(skorlar, reverse=True)
+    duruslar = [satir[1] for satir in sonuc.tablo.satirlar]
+    assert sonuc.durum == "cevaplandi" and duruslar == sorted(duruslar, reverse=True)
+    assert "skor" not in " ".join(sonuc.adimlar[0].sql.lower().split()) and "Seçim kuralı" in sonuc.cevap
 
 
 def test_400_hatasi_ayar_kontrolune_yonlendirir():
@@ -206,5 +206,5 @@ def test_400_hatasi_ayar_kontrolune_yonlendirir():
 def test_llm_ayarlarindaki_bosluk_ve_tirnak_temizlenir(monkeypatch):
     from bakim import llm
 
-    monkeypatch.setenv("LLM_MODEL", '  "gemini-3.8-flash"\n')
+    monkeypatch.setenv("GEMINI_MODEL", '  "gemini-3.8-flash"\n')
     assert llm.get_model() == "gemini-3.8-flash"

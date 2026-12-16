@@ -120,3 +120,16 @@ def test_teknik_ayrinti_sifreli_demoda_gosterilmez(ortam):
     ortam.delenv("DEMO_SIFRE")
     at.run()
     assert any("Teknik ayrıntı" in e.label for e in at.expander)
+
+
+def _meta_metni(at: AppTest) -> str:
+    return " ".join(str(e.proto) for e in at.main if "ba-meta" in str(getattr(e, "proto", "")))
+
+
+def test_motor_secici_yok_cevap_altinda_model_gorunur(ortam):
+    at = _uygulama()
+    at.run()
+    assert not [s for s in at.selectbox if s.key == "motor_secici"]
+    at.chat_input[0].set_value("soru").run()
+    assert at.session_state["mesajlar"][-1]["model"] == "sahte-model"
+    assert "sahte-model" in _meta_metni(at)

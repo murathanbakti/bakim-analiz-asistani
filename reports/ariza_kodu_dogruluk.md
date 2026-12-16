@@ -4,9 +4,9 @@
 
 Arıza kodu boş 25 iş emrinin hepsine kod atandı: `outputs/ariza_kodu_tahminleri.csv`. Kullanılan yöntem, benzer geçmiş notları örnek olarak veren LLM sınıflandırması (few-shot, model `gemini-3.8-flash`, her not için 3 örnekleme). LLM gerçekten koşuldu; değerlendirme ve 25 kaydın tahmini dahil yaklaşık 520 başarılı çağrı yapıldı.
 
-25 tahminin hepsi üç kontrolden geçiyor: LLM'in üç cevabı aynı, TF-IDF modeli aynı kodu veriyor ve kod, iş emrini kapatan ekibin alanıyla uyumlu. Güven skorları 0,997 ile 0,9995 arasında. Önerdiğim insan onayı eşiği 0,6; bu 25 kayıttan hiçbiri eşiğin altında kalmıyor.
+25 tahminin hepsinde LLM'in üç cevabı aynı kod; model her biri için hangi ipucuna dayandığını yazdı. Kodların hepsi iş emrini kapatan ekibin alanıyla uyumlu ve hiçbir notta talimat şüphesi yok, bu yüzden hiçbiri insan onayına düşmüyor. Karar sayısal bir eşik içermiyor.
 
-Bunu "model %100 doğru" diye okumamak gerekiyor. Aşağıda anlattığım gibi bu veri seti alışılmadık derecede düzenli. Asıl değer, sahadaki dağınık notlar için kurulan ölçüm düzeninde ve eşik mekanizmasında.
+Bunu "model %100 doğru" diye okumamak gerekiyor. Aşağıda anlattığım gibi bu veri seti alışılmadık derecede düzenli. Asıl değer, sahadaki dağınık notlar için kurulan ölçüm düzeninde ve modelin kararını gerekçesiyle yazmasında.
 
 ## Veriye ilk bakış
 
@@ -97,7 +97,7 @@ LLM few-shot'ın 204 satırda hatası yok, matrisi tamamen köşegen. Bilgi vere
 | O01 | | | | | | | | | | | 264 | |
 | O02 | | | | | | | | | | | | 28 |
 
-Tam tablolar, sınıf bazında precision/recall ve eşik tabloları `outputs/ariza_kodu_sonuclar.md` dosyasında. Satır bazında tahminler `outputs/ariza_kodu_eval_tahminleri.csv` (LLM kümesi) ve `outputs/ariza_kodu_oof_tahminleri.csv` (tüm etiketli veri) dosyalarında.
+Tam tablolar, sınıf bazında precision/recall tabloları `outputs/ariza_kodu_sonuclar.md` dosyasında. Satır bazında tahminler `outputs/ariza_kodu_eval_tahminleri.csv` (LLM kümesi) ve `outputs/ariza_kodu_oof_tahminleri.csv` (tüm etiketli veri) dosyalarında.
 
 ## Hata analizi
 
@@ -122,35 +122,24 @@ Model "conta değişti" kısmını parça olarak alıp sızdırmazlığa gidiyor
 
 **Few-shot'ın hatası yok**, ama bu sonucu iki şeyle birlikte okumak gerekiyor: test 51 ifadeden ibaret ve notlar şablon düzeninde. Sahadaki gerçek notlarda birden fazla arıza, belirsiz ifade ya da yanlış girilmiş etiket olacak. Ayrıca bu sonuç tek bir model sürümüyle alındı; model değişirse ölçüm tekrarlanmalı.
 
-## Güven skoru ve insan onayı eşiği
+## Kod kararı ve insan onayı
 
-Modele "ne kadar eminsin" diye sorulmadı; sözel güven skorları iyimser ve 90–100 bandında toplanıyor. Skor üç sinyalden türetiliyor (`metrikler.guven_skoru`):
+Modele "ne kadar eminsin" diye sorulmadı; sözel güven skorları iyimser ve 90–100 bandında toplanıyor. İlk sürümde üç sinyali birleştiren bir güven formülü ve 0,6 eşiği vardı: oy oranı ile TF-IDF olasılığının ortalaması, ekip uyumsuzsa × 0,5, eşiğin tabanı 0,6 ve hedef doğruluk %98. Bu sayıların bir kaynağı yoktu, hepsini kaldırdım.
 
-- **Örnekleme oyu:** aynı not 3 kez sınıflandırılıyor (temperature 0,7); seçilen kodun aldığı oy oranı.
-- **LLM–TF-IDF uyuşması:** TF-IDF modelinin (ekip kısıtlı) LLM'in seçtiği koda verdiği olasılık. İki model ayrışırsa bu sayı düşük kalıyor.
-- **Ekip uyumu:** kod, iş emrini kapatan ekibin hiç girmediği bir kodsa skor yarıya iniyor.
+Şimdi kodu model kendisi çıkarıyor. Aynı not 3 kez sınıflandırılıyor (temperature 0,7), en çok oy alan kod seçiliyor ve model her cevapta kodu hangi ipucuna dayanarak seçtiğini yazıyor (ör. "Notta doğrudan rulman kafesinin kırık olduğu belirtildiği için rulman hasarı seçildi"). Gerekçe tahmin dosyasında `model_gerekcesi` kolonunda duruyor.
 
-`güven = (oy oranı + TF-IDF olasılığı) / 2`, ekip uyumsuzsa × 0,5. LLM yoksa yalnızca TF-IDF olasılığı kullanılıyor.
+İnsan onayına yalnızca mantıksal bir sorun varsa gidiliyor; sayısal eşik yok:
 
-Logprob kullanmadım; OpenAI-uyumlu Gemini uç noktasında desteği sağlayıcıya ve modele göre değişiyor, oy + uyuşma yaklaşımı her sağlayıcıda (on-prem vLLM dahil) aynı çalışıyor.
+- Kod, iş emrini kapatan ekibin hiç girmediği bir kod.
+- Not, geçmişte başka bir koda bağlanmış bilinen bir ifadeyle birebir aynı ama model farklı kod seçti.
+- Notta "şu kodu yaz" gibi sınıflandırıcıya yönelik bir talimat şüphesi var.
+- LLM cevap vermedi ya da oylar berabere kaldı; bu durumda TF-IDF tahmini öneri olarak gelir.
 
-**Skor işe yarıyor mu?** Zero-shot bunu iyi gösteriyor, çünkü hatası olan yöntem o:
+`guven_skoru` kolonu artık yalnızca bilgi: seçilen koda giden oyların payı (LLM cevap vermediyse TF-IDF olasılığı).
 
-| Eşik | Otomatik kabul (kapsam) | Otomatik kabul doğruluğu | Kaçan hata | İnsana giden |
-|---|---|---|---|---|
-| 0 | %100 | 0,961 | 8 | 0 |
-| 0,5 | %100 | 0,961 | 8 | 0 |
-| **0,6** | **%92** | **1,000** | **0** | **16** |
-| 0,7 | %86 | 1,000 | 0 | 28 |
-| 0,9 | %65 | 1,000 | 0 | 72 |
+Logprob kullanmadım; OpenAI-uyumlu Gemini uç noktasında desteği sağlayıcıya ve modele göre değişiyor, oylama her sağlayıcıda (on-prem vLLM dahil) aynı çalışıyor.
 
-Zero-shot'ın 8 hatasının hepsi 0,51 civarında skor alıyor: LLM üç oyda da emin ama TF-IDF aynı koda neredeyse hiç olasılık vermiyor. 0,6 eşiği bunların hepsini insana gönderiyor.
-
-Few-shot'ta (seçilen yöntem) eşik 0,6'da kapsam %96. İnsana giden 8 satır "keçe kaçağı" ve "mil çıkışından yağ sızıntısı" notları; few-shot bunları doğru biliyor, TF-IDF ise H01 diyor. Yani 0,5–0,6 bandı tam olarak iki sinyalin ayrıştığı bant. Zero-shot'ta bu bandın tamamı hata, few-shot'ta tamamı doğru. Sahada hangisinin geçerli olduğunu bilemeyiz.
-
-**Önerilen eşik: 0,6.** Seçim kuralı (`metrikler.esik_sec`): otomatik kabul edilenlerde doğruluğu en az %98 tutan en düşük eşik, ama 0,6'dan aşağı inmeden. Bu taban, LLM'in TF-IDF'le açıkça ayrıştığı durumların, test setinde hata görülmese bile otomatik kabul edilmemesi için. 66 metinlik bir testte sıfır hata, hata oranının sıfır olduğunu göstermez; "üçler kuralı" ile kabaca %5'e kadar bir hata payını dışlayamıyoruz. Hedef doğruluk (%98) bir iş kararı; `--hedef-dogruluk` ile değiştirilebilir.
-
-LLM erişilemezse yedek yöntem TF-IDF + ekip kısıtı. Onun eşiği de tüm etiketli veride aynı kuralla 0,6 çıkıyor: kapsam %80, otomatik kabul doğruluğu 1,000. Yani LLM olmadan da kayıtların beşte dördü güvenle otomatik kodlanabiliyor.
+**Bunun bedeli.** Eski formüldeki LLM–TF-IDF uyumu, zero-shot yöntemin 8 hatasının hepsini insana gönderiyordu (204 satırın hepsinde zero-shot üç oyda da aynı kodu verdi; oybirliği tek başına hatayı yakalamıyor). O şartı da biz koymuştuk, kaldırdım. Güvenceyi artık seçilen few-shot yöntemin ölçülen doğruluğu (204 satırda 204 doğru) ve yukarıdaki mantıksal kontroller sağlıyor. 66 metinlik bir testte sıfır hata, hata oranının sıfır olduğunu göstermez; "üçler kuralı" ile kabaca %5'e kadar bir hata payını dışlayamıyoruz. Sahada izlenecek metrik, insanın otomatik doldurulan kodu değiştirme oranı.
 
 ## 25 kaydın tahmini
 
@@ -195,9 +184,9 @@ CSV'nin `yontem` kolonu `llm_few_shot`. LLM bir kayıtta cevap veremezse o satı
 
 ## Canlıda kullanım önerisi
 
-1. **Ham kodun üzerine yazılmaz.** Tahmin ayrı kolonda durur, yanında kaynak etiketi ve güven skoru olur. Veri katmanı bunu zaten böyle yapıyor: `v_is_emirleri` içinde `ariza_kodu` dokunulmadan kalıyor, `ariza_kodu_tamamlanmis` ise kod boşsa tahmini alıyor ve `ariza_kodu_kaynagi = 'tahmin'`, `ariza_kodu_guven_skoru` ile işaretleniyor. Analizlerde tahmini kodların payı her zaman görünür olmalı.
-2. **En iyi an, iş emri kapanırken.** Teknisyen notu yazıp kodu boş bıraktığında sistem bir kod önerir. Skor 0,6 ve üstündeyse öneri ön seçili gelir, teknisyen ya da ustabaşı tek tıkla onaylar. Altındaysa öneri gösterilir ama onay zorunlu tutulur; ekip uyumsuzluğu varsa kayıt her zaman insana gider.
-3. **Geriye dönük toplu doldurma** (bu 25 kayıt gibi): eşik üstü otomatik doldurulur, eşik altı haftalık bir onay listesine düşer.
+1. **Ham kodun üzerine yazılmaz.** Tahmin ayrı kolonda durur, yanında kaynak etiketi, modelin gerekçesi ve insan onayı bayrağı olur. Veri katmanı bunu zaten böyle yapıyor: `v_is_emirleri` içinde `ariza_kodu` dokunulmadan kalıyor, `ariza_kodu_tamamlanmis` ise kod boşsa tahmini alıyor ve `ariza_kodu_kaynagi = 'tahmin'`, `ariza_kodu_guven_skoru` ile işaretleniyor. Analizlerde tahmini kodların payı her zaman görünür olmalı.
+2. **En iyi an, iş emri kapanırken.** Teknisyen notu yazıp kodu boş bıraktığında sistem bir kod önerir. Öneri gerekçesiyle ön seçili gelir, teknisyen ya da ustabaşı tek tıkla onaylar. Mantıksal kontrollerden biri tutarsa (ekip uyumsuz, bilinen ifadeyle çelişki, notta talimat) onay zorunlu tutulur.
+3. **Geriye dönük toplu doldurma** (bu 25 kayıt gibi): mantıksal kontrolden geçenler otomatik doldurulur, diğerleri haftalık bir onay listesine düşer.
 4. **Düzeltmeler örnek havuzuna döner.** İnsanın onayladığı ya da düzelttiği her kod etiketli veriye eklenir. Few-shot örnekleri ve TF-IDF modeli bu havuzdan beslendiği için yeni bir ifade bir kez düzeltildikten sonra tekrar sorun olmaz. TF-IDF birkaç saniyede yeniden eğitilir, LLM tarafında eğitim gerekmez.
 5. **Drift izleme**, aylık:
    - insana giden kayıt oranı (artıyorsa yeni tip notlar geliyor demektir);

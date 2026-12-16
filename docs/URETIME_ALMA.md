@@ -36,7 +36,7 @@ flowchart LR
 
     IDP[AD / LDAP<br/>Keycloak vb.] --- RP
     U --> RP --> UI --> AG
-    AG <-->|LLM_BASE_URL| VL
+    AG <-->|LLM_URL| VL
     W --> VL
     AG -->|kullanıcı rolüyle bağlantı| RV --> REP
     CMMS -->|gece / saatlik aktarım| REP
@@ -60,7 +60,7 @@ Prototipten farkları:
 
 ### 2.1 Neden vLLM
 
-Prototipte Ollama ile denemek kolay, ama çok kullanıcılı serviste eşzamanlı istekleri birlikte işleyemediği için yavaşlıyor. vLLM sürekli batch'leme yapıyor, OpenAI-uyumlu `/v1/chat/completions` sunuyor ve tool calling'i destekliyor (ARASTIRMA_NOTLARI, On-prem servisleme; [vLLM tool calling](https://docs.vllm.ai/en/stable/features/tool_calling/)). Ayrıca Prometheus formatında `/metrics` veriyor; izleme için ek bir şey yazmak gerekmiyor.
+Ollama ile denemek kolay: qwen3:14b'yi bu şekilde aynı eval setlerinde ölçtük (ana sette 25'te 21, zor analiz sorularında 12'de 5, soru başına ~46 saniye, bir cevapta stoğun yeteceğini yanlış iddia etti). Hem bu sonuç yüzünden hem de Ollama çok kullanıcılı serviste eşzamanlı istekleri birlikte işleyemediği için prototipin varsayılan modeli Gemini; yerel uç yalnızca `LLM_URL` ayarıyla açılıyor ve canlıda vLLM kullanılıyor. vLLM sürekli batch'leme yapıyor, OpenAI-uyumlu `/v1/chat/completions` sunuyor ve tool calling'i destekliyor (ARASTIRMA_NOTLARI, On-prem servisleme; [vLLM tool calling](https://docs.vllm.ai/en/stable/features/tool_calling/)). Ayrıca Prometheus formatında `/metrics` veriyor; izleme için ek bir şey yazmak gerekmiyor.
 
 Bizim iş yükü için önemli iki ayar:
 
@@ -129,10 +129,10 @@ Beklenen yük küçük. Pilotta 5–10 mühendis, günde birkaç düzine soru, t
 
 ### 2.5 Prototipten geçiş
 
-LLM tarafında kod değişmiyor. `.env` dosyasında:
+LLM tarafında kod değişmiyor (OpenAI SDK). `LLM_URL` tanımlı değilse uygulama Gemini'ye gidiyor; tanımlıysa Gemini ayarları kullanılmıyor ve istek bu uca gidiyor. Geçişte yalnızca şu üç ayar veriliyor, anahtar kasadan okunuyor:
 
 ```bash
-LLM_BASE_URL=https://llm.ic-ag.local/v1
+LLM_URL=https://llm.ic-ag.local/v1
 LLM_API_KEY=<vLLM --api-key ile aynı, kasadan>
 LLM_MODEL=bakim-llm
 ```
@@ -206,17 +206,17 @@ Her soru bir iz: kök span soru, altında her LLM çağrısı (model, token, sü
 - vLLM: bekleyen istek sayısı, KV cache doluluğu, GPU bellek ve kullanım.
 - Veri tazeliği: replikanın son güncelleme zamanı.
 - Veri kalitesi: her yüklemede karantina oranı, kural bazında ihlal trendi, karantinada bekleyen kaydın yaşı. Kural kataloğu ve işletme modeli `docs/VERI_KALITESI.md`'de; koşu geçmişi ve alarmlar prototipte `data/kalite/kalite_gecmisi.db` ile çalışıyor.
-- Arıza kodu: eşik altı kalan tahmin oranı, onay kuyruğunun yaşı, insanın tahmini değiştirme oranı.
+- Arıza kodu: insan onayına düşen tahmin oranı, onay kuyruğunun yaşı, insanın tahmini değiştirme oranı.
 
-Alarmlar (başlangıç eşikleri pilotta ayarlanacak):
+Alarmlar. Eşik değerlerini prototipte uydurmadım; pilotun ilk haftalarındaki ölçümlerden ve müşterinin hizmet hedeflerinden birlikte belirlenecek. Alarm verecek sinyaller:
 
-- p95 gecikme 15 dakika boyunca 90 sn üstü.
-- Günlük `hata` oranı %5 üstü veya tool call parse hatası %2 üstü.
-- Bir yazma girişimi engellendi: anlık bildirim değil ama günlük özette kullanıcıyla birlikte listelenir. Aynı kullanıcıdan kısa sürede çok sayıda olursa anlık.
-- Reddetme oranında önceki haftaya göre ±%50 değişim.
-- Haftalık 👎 oranı %30 üstü.
-- Replika 26 saatten eski. Bu durumda arayüz cevapla birlikte veri tarihini uyarı olarak gösterir.
-- vLLM'de bekleyen istek kuyruğu 5 dakika boyunca sıfırdan büyük.
+- p95 gecikme.
+- `hata` durumundaki cevapların ve tool call parse hatalarının oranı.
+- Bir yazma girişimi engellendi: anlık bildirim değil ama günlük özette kullanıcıyla birlikte listelenir.
+- Reddetme oranının önceki haftaya göre değişimi.
+- 👎 oranı.
+- Replika bir yenileme döngüsünü kaçırdı. Bu durumda arayüz cevapla birlikte veri tarihini uyarı olarak gösterir.
+- vLLM'de bekleyen istek kuyruğunun boşalmaması.
 
 ## 5. Versiyonlama
 
@@ -240,7 +240,7 @@ Eval regresyon kapısı. Hangi parça değişirse değişsin, yeni sürüm stagi
 
 Eval seti sürekli büyüyor (§6). Yeni sürümü yalnızca yeni sette ölçmek kapıyı yanıltır; bu yüzden kapıda hem eski hem yeni sürüm aynı güncel set üzerinde koşulup karşılaştırılır.
 
-Geri dönüş. Önceki sürümün model ağırlıkları ve git etiketi hazır tutulur. Model değişikliğinde yeni model ayrı bir vLLM sürecinde ayağa kalkar, agent servisinin `LLM_BASE_URL`'i yeni sürece çevrilir; sorun çıkarsa eski sürece geri çevrilir. 48 GB tek kartta iki model aynı anda sığmayabilir; bu durumda geri dönüş birkaç dakikalık model yükleme süresi demek, pilotta kabul edilebilir. Prompt ve semantic layer değişiklikleri git etiketiyle geri alınır.
+Geri dönüş. Önceki sürümün model ağırlıkları ve git etiketi hazır tutulur. Model değişikliğinde yeni model ayrı bir vLLM sürecinde ayağa kalkar, agent servisinin `LLM_URL`'i yeni sürece çevrilir; sorun çıkarsa eski sürece geri çevrilir. 48 GB tek kartta iki model aynı anda sığmayabilir; bu durumda geri dönüş birkaç dakikalık model yükleme süresi demek, pilotta kabul edilebilir. Prompt ve semantic layer değişiklikleri git etiketiyle geri alınır.
 
 ## 6. Kullanıcı geri bildirimi
 
@@ -254,7 +254,7 @@ Geri bildirimin işe yaraması için birinin onu okuması gerekiyor. Pilotta haf
 
 👍 da değerli: olumlu cevaplanmış ve SQL'i kontrol edilmiş sorular, eval setinde temsil edilmeyen gerçek kullanım örnekleri olarak havuza alınabilir.
 
-Arıza kodu tahmini ayrı bir akış. Tahmin ham `ariza_kodu`'nun üzerine yazılmaz; ayrı kolonda, kaynağı ve güveniyle durur. Güven eşiğinin altındaki tahminler haftalık bir onay listesine düşer; ilgili tesisin mühendisi kabul eder veya kodu değiştirir. Onaylanan kodlar etiketli havuza girer, TF-IDF modeli ve few-shot örnekleri periyodik olarak bu havuzla yenilenir. İzlenen metrik, insanın tahmini değiştirme oranı; bu oran düşmüyorsa eşik veya yöntem gözden geçirilir. Uzun vadede doğru çözüm, teknisyen kaydı açarken kod önerisini görmesi; bu CMMS entegrasyonu gerektiriyor.
+Arıza kodu tahmini ayrı bir akış. Tahmin ham `ariza_kodu`'nun üzerine yazılmaz; ayrı kolonda, kaynağı ve oy oranıyla durur. Mantıksal kontrolden geçmeyen tahminler (ekip uyumsuz, bilinen ifadeyle çelişki, notta talimat, LLM cevap vermedi) haftalık bir onay listesine düşer; ilgili tesisin mühendisi kabul eder veya kodu değiştirir. Onaylanan kodlar etiketli havuza girer, TF-IDF modeli ve few-shot örnekleri periyodik olarak bu havuzla yenilenir. İzlenen metrik, insanın tahmini değiştirme oranı; bu oran düşmüyorsa yöntem gözden geçirilir. Uzun vadede doğru çözüm, teknisyen kaydı açarken kod önerisini görmesi; bu CMMS entegrasyonu gerektiriyor.
 
 ## 7. Aşamalı canlıya geçiş
 

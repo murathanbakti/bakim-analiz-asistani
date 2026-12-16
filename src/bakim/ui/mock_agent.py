@@ -417,20 +417,18 @@ LIMIT 8""",
     ilk = sum(s[1] for s in seriler[:2])
     son = sum(s[1] for s in seriler[-2:])
     degisim = 100 * (son - ilk) / ilk if ilk else 0
-    yon = "artma" if degisim > 10 else "azalma" if degisim < -10 else "belirgin bir değişim göstermeme"
     pozitif = [s for s in tesis.satirlar if (s[4] or 0) > 0]
     toplam_artis = sum(s[4] for s in pozitif) or 1
     ilk3 = pozitif[:3]
     yogunluk = sum(s[4] for s in ilk3) / toplam_artis if ilk3 else 0
     cevap = (
-        f"Rulman kaynaklı arızalar **{yon}** eğiliminde: 2025-H1'de {ilk}, 2026-H1'de {son} arıza "
+        f"Rulman kaynaklı arızalar 2025-H1'de {ilk}, 2026-H1'de {son} arıza "
         f"({'+' if degisim >= 0 else '−'}%{sayi(abs(degisim), 1)}).\n\n"
     )
     if ilk3:
         hatlar = ", ".join(f"{s[0]} / {s[1]} (+{s[4]})" for s in ilk3)
         cevap += (
-            f"Artışın %{sayi(100 * yogunluk, 0)}'i üç hatta toplanıyor: {hatlar}. "
-            + ("Artış belirli hatlarda yoğunlaşıyor." if yogunluk >= 0.5 else "Artış hatlara geniş biçimde yayılmış durumda.")
+            f"Artışın %{sayi(100 * yogunluk, 0)}'i üç hatta toplanıyor: {hatlar}."
         )
     return Taslak(
         cevap,
@@ -447,7 +445,7 @@ def senaryo_odak(conn: sqlite3.Connection, soru: str) -> Taslak:
     tesis = _tesis_bul(soru)
     adim = sql_calistir(
         conn,
-        f"{tesis} için odak skoru bileşenleri (son 12 ay)",
+        f"{tesis} için ekipman başına son 12 ay duruş ve son 6 ay değişimi",
         f"""
 WITH durus AS (
     SELECT ekipman_id,
@@ -458,59 +456,38 @@ WITH durus AS (
     FROM v_is_emirleri
     WHERE tesis = '{tesis}' AND is_emri_tipi = 'Arıza'
     GROUP BY ekipman_id
-),
-parca AS (
-    SELECT ekipman_id, SUM(tutar_tl) AS parca_12ay
-    FROM v_parca_kullanim
-    WHERE tesis = '{tesis}' AND acilis_zamani >= '2025-07-01'
-    GROUP BY ekipman_id
-),
-birlesik AS (
-    SELECT e.ekipman_adi, e.kritiklik,
-           COALESCE(d.durus_12ay, 0) AS durus_12ay,
-           CASE WHEN COALESCE(d.durus_onceki6, 0) = 0 THEN 1.0
-                ELSE 1.0 * d.durus_son6 / d.durus_onceki6 END AS trend,
-           COALESCE(p.parca_12ay, 0) AS parca_12ay,
-           CASE e.kritiklik WHEN 'A' THEN 1.0 WHEN 'B' THEN 0.6 ELSE 0.3 END AS kritiklik_puani
-    FROM v_ekipman e
-    LEFT JOIN durus d USING (ekipman_id)
-    LEFT JOIN parca p USING (ekipman_id)
-    WHERE e.tesis = '{tesis}'
 )
-SELECT ekipman_adi, kritiklik,
-       ROUND(durus_12ay / 60.0, 1) AS durus_12ay_saat,
-       ROUND(trend, 2) AS trend_orani,
-       ROUND(parca_12ay, 0) AS parca_12ay_tl,
-       ROUND(0.4 * durus_12ay / MAX(durus_12ay) OVER ()
-           + 0.3 * trend / NULLIF(MAX(trend) OVER (), 0)
-           + 0.2 * kritiklik_puani
-           + 0.1 * parca_12ay / NULLIF(MAX(parca_12ay) OVER (), 0), 3) AS odak_skoru
-FROM birlesik
-ORDER BY odak_skoru DESC
+SELECT e.ekipman_adi, e.kritiklik,
+       ROUND(COALESCE(d.durus_12ay, 0) / 60.0, 1) AS durus_12ay_saat,
+       ROUND(COALESCE(d.durus_onceki6, 0) / 60.0, 1) AS durus_onceki6_saat,
+       ROUND(COALESCE(d.durus_son6, 0) / 60.0, 1) AS durus_son6_saat
+FROM v_ekipman e
+LEFT JOIN durus d USING (ekipman_id)
+WHERE e.tesis = '{tesis}'
+ORDER BY durus_12ay_saat DESC, e.ekipman_adi
 LIMIT 10""",
     )
     if adim.hata or not adim.satirlar:
-        return Taslak("Odak skoru hesaplanamadı.", "hata", [adim])
+        return Taslak("Ekipman duruşları hesaplanamadı.", "hata", [adim])
     ilk3 = adim.satirlar[:3]
     satirlar = "\n".join(
-        f"{i}. **{s[0]}** (kritiklik {s[1]}): skor {sayi(s[5], 2)}; son 12 ay {sayi(s[2], 1)} saat duruş, "
-        f"trend ×{sayi(s[3], 2)}, parça {sayi(s[4])} TL"
+        f"{i}. **{s[0]}** (kritiklik {s[1]}): son 12 ay {sayi(s[2], 1)} saat duruş; "
+        f"önceki 6 ay {sayi(s[3], 1)} saat, son 6 ay {sayi(s[4], 1)} saat"
         for i, s in enumerate(ilk3, 1)
     )
     cevap = (
         f"{tesis}'de önümüzdeki çeyrekte (2026-Q3) duruşu azaltmak için öncelikli 3 ekipman:\n\n{satirlar}\n\n"
-        "Gerekçe: skor, son 12 ay duruşunu, duruş eğilimini, kritikliği ve parça maliyetini birlikte tartıyor. "
-        "Bileşenlerin tamamı tabloda; ağırlıklar varsayımlarda."
+        "Seçim kuralı: son 12 ayda en çok hat duruşuna yol açan üç ekipmanı seçtim; skor ya da ağırlık kullanmadım. "
+        "Son 6 ayın önceki 6 aya göre seyri ve kritiklik tabloda; artan duruşa öncelik vermek isterseniz seçim değişebilir."
     )
     return Taslak(
         cevap,
         adimlar=[adim],
         varsayimlar=[
-            "Odak skoru = 0,4 × son 12 ay duruş (normalize) + 0,3 × trend (normalize; trend = son 6 ay / önceki 6 ay duruş, önceki 0 ise 1) "
-            "+ 0,2 × kritiklik (A=1, B=0,6, C=0,3) + 0,1 × son 12 ay parça maliyeti (normalize).",
+            "Seçim kuralı: son 12 ay (2025-07-01 – 2026-06-30) toplam arıza duruşuna göre ilk 3 ekipman.",
             "\"Önümüzdeki çeyrek\" = 2026-Q3 (referans tarihi 30.06.2026).",
         ],
-        tablo=_tablo(adim, f"{tesis} · odak skoru", ["ekipman_adi", "odak_skoru", "durus_12ay_saat", "trend_orani", "parca_12ay_tl"]),
+        tablo=_tablo(adim, f"{tesis} · son 12 ay duruş", ["ekipman_adi", "durus_12ay_saat", "durus_onceki6_saat", "durus_son6_saat"]),
     )
 
 

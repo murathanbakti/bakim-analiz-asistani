@@ -14,7 +14,6 @@ AnswerFn = Callable[..., AgentResult]
 
 __all__ = ["GIZLI_KALIP", "gizle", "hata_aciklamasi"]
 
-
 @dataclass
 class AgentKaynagi:
     answer: AnswerFn
@@ -44,7 +43,16 @@ def agent_sec() -> AgentKaynagi:
             f"`bakim.agent` yüklenemedi ({type(exc).__name__})",
             mock_agent.MODEL_ADI,
         )
-    return AgentKaynagi(answer, "canli", "`bakim.agent.answer`", os.getenv("LLM_MODEL") or "LLM_MODEL tanımsız")
+    return AgentKaynagi(answer, "canli", "`bakim.agent.answer`", model_adi())
+
+
+def model_adi() -> str:
+    try:
+        from bakim.llm import get_model
+
+        return get_model()
+    except Exception:
+        return "LLM modeli tanımsız"
 
 
 def istemci_kabul_eder(fonksiyon: AnswerFn) -> bool:

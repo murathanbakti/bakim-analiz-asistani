@@ -4,13 +4,13 @@ Bu doküman, asistan her gün kullanılırken yeni gelen bakım verisinin nasıl
 
 ## 1. Kısaca
 
-- Kurallar tek bir dosyada, bildirimsel olarak tanımlıdır: `src/bakim/veri_kalitesi/kurallar.yaml` (29 kural).
+- Kurallar tek bir dosyada, bildirimsel olarak tanımlıdır: `src/bakim/veri_kalitesi/kurallar.yaml` (28 kural).
 - Her kuralın üç şiddetinden biri vardır:
   - **otomatik_duzelt**: Anlamı belli, deterministik yazım farkları (`MEKANIK BAKIM` → `Mekanik Bakım`). Ham değer değişmez; düzeltme, eski ve yeni değeriyle denetim tablosuna yazılır.
   - **karantina**: Kayıt analize girmez, veri sorumlusunun kararını bekler (bilinmeyen ekipman, negatif duruş, mükerrer kayıt...).
   - **isaretle**: Kayıt analize girer ama bayraklıdır (kapanış < müdahale, kodu boş arıza...). İlgili metrik bu kaydı ya dışarıda bırakır ya da tahminle tamamlar.
 - **Ham veri hiçbir zaman yerinde değiştirilmez.** Düzeltmeler `dq_duzeltme`, karantina `dq_karantina` tablosundadır; view katmanı (`sql/views.sql`) bunları uygular.
-- Her koşu bir koşu kimliğiyle `data/kalite/kalite_gecmisi.db`'ye yazılır; trend buradan izlenir, eşik aşımında alarm üretilir.
+- Her koşu bir koşu kimliğiyle `data/kalite/kalite_gecmisi.db`'ye yazılır; trend buradan izlenir; bir kuralın ihlal oranı geçmişe göre istatistiksel olarak anlamlı artarsa alarm üretilir.
 
 ## 2. Veri nasıl gelir, hangi sırayla kontrol edilir
 
@@ -53,12 +53,12 @@ Bir partinin içinde kontrol sırası sabittir (`src/bakim/veri_kalitesi/motor.p
 | `baslama_acilistan_once` | karantina | Müdahale, açılıştan önce |
 | `durum_kapanis_tutarliligi` | karantina | Kapalı ama kapanış boş / açık ama kapanış dolu |
 | `durus_negatif` | karantina | Duruş < 0 ya da sayı değil |
-| `parca_kullanim_id_tekil`, `parca_is_emri_referansi`, `malzeme_referansi`, `adet_aralik` | karantina | Parça kullanımı tekillik, referans, adet 1–50 |
+| `parca_kullanim_id_tekil`, `parca_is_emri_referansi`, `malzeme_referansi`, `adet_aralik` | karantina | Parça kullanımı tekillik, referans, adet en az 1 ve sayı |
 | `zaman_tutarsiz` | isaretle | Kapanış < müdahale başlangıcı (süre metriklerinden çıkar) |
 | `durus_pencere_asimi` | isaretle | Duruş, iş emrinin açık kaldığı süreden uzun |
 | `ariza_kodu_bos` | isaretle | Arızada kod boş → tahmin + onay kuyruğu |
 | `acik_is_emri` | isaretle | Açık/bekleyen iş emri, süre ve işçilik yok |
-| `durus_ust_sinir`, `iscilik_aralik` | isaretle | Duruş > 48 saat, işçilik 0,1–80 saat dışı |
+| `iscilik_negatif` | isaretle | İşçilik < 0 ya da sayı değil |
 | `kapali_iscilik_bos`, `ariza_disi_kod_dolu` | isaretle | Tutarlılık uyarıları |
 
 Kural tipleri: `normalize`, `zorunlu`, `izinli_degerler`, `referans`, `aralik`, `tarih_bicimi` bildirimseldir ve `katalog.py` tarafından SQL'e çevrilir. Bunlara uymayan durumlar için `sql` tipiyle serbest sorgu yazılır. Her kural sorgusu `_satir`, `kayit_id` ve `detay` döndürür. SQL kurallarında kontrol edilen kayıtlar `is_emirleri` / `parca_kullanim`, mevcut veriyle birlikte tüm kayıtlar `tum_is_emirleri` / `tum_parca_kullanim` (kolon `_kaynak`: `onceki` ya da `kontrol`), referanslar `ekipman`, `malzemeler`, `ariza_kodlari` adıyla kullanılır; `:bugun` parametresi koşu günüdür.
@@ -72,7 +72,7 @@ Kurallar 4.815 kayıtlık mevcut veride koşunca bilinen bulguların hepsi aynen
 | Mükerrer iş emri (IE-004801–004815) | `mukerrer_icerik` | 15 | Karantina; `v_mukerrer_is_emirleri` ile aynı küme |
 | Kapanış < müdahale başlangıcı | `zaman_tutarsiz` | 15 | İşaretli |
 | Duruş > açık kalma süresi | `durus_pencere_asimi` | 33 | İşaretli (34. kayıt bir mükerrer, karantinada) |
-| Arızada kod boş | `ariza_kodu_bos` | 25 | İşaretli; 25'i de güven ≥ 0,6 ile tahminle tamamlandı, onay kuyruğu boş |
+| Arızada kod boş | `ariza_kodu_bos` | 25 | İşaretli; 25'inin tahmini insan onayı gerektirmedi (`insan_onayi = False`), tahminle tamamlandı, onay kuyruğu boş |
 | Ekip adı büyük harf | `ekip_yazimi` | 30 | Otomatik düzeltildi, 30 satır denetim kaydında |
 | Açık/bekleyen iş emri | `acik_is_emri` | 47 | İşaretli |
 
@@ -97,7 +97,7 @@ Analize giren iş emri sayısı **4.800**'dür. Entegrasyondan önce ve sonra `v
 | İşlem | Ne zaman | Etkisi |
 |---|---|---|
 | `duzelt` | Doğru değer biliniyor (ör. duruş -45 değil 45) | Değer `dq_duzeltme`'ye `elle` kaynağıyla yazılır, kurallar düzeltilmiş değerle yeniden koşar; sorun kalmazsa kayıt karantinadan çıkar |
-| `serbest_birak` | Değer tuhaf görünse de doğru (ör. gerçekten 50 saat süren duruş) | Kayıt olduğu gibi analize girer, bulgu kayıtta kalır |
+| `serbest_birak` | Kural takılsa da kayıt doğru (ör. aynı ekipmana aynı dakikada gerçekten iki ayrı iş emri açılmış) | Kayıt olduğu gibi analize girer, bulgu kayıtta kalır |
 | `reddet` | Kayıt gerçekten hatalı ya da test kaydı, teyit edilmiş kopya | Kalıcı olarak analiz dışında |
 
 ```csv
@@ -108,7 +108,7 @@ is_emirleri,IE-005201,reddet,,,a.yilmaz,2026-08-02,Test kaydı
 
 Elle düzeltilebilen kolonlar `kararlar.py`'de sabittir (ekipman, tip, öncelik, zamanlar, duruş, işçilik, ekip, durum). İş emri numarası ve arıza kodu bu yoldan değiştirilmez: numara kaynak sistemin işidir, arıza kodunun kendi onay döngüsü vardır.
 
-Önerilen hedef: karantinadaki kayıt **3 iş günü** içinde çözülür. Kalıcı çözüm her zaman kaynak sistemdedir; `kararlar.csv` köprüdür. CMMS'te düzeltilen kayıt bir sonraki dışa aktarımda doğru gelir.
+Karantinadaki kaydın ne kadar sürede çözüleceği veri sorumlusu ve bakım planlamayla birlikte belirlenir. Kalıcı çözüm her zaman kaynak sistemdedir; `kararlar.csv` köprüdür. CMMS'te düzeltilen kayıt bir sonraki dışa aktarımda doğru gelir.
 
 ## 6. Kaynak sistemde önleme
 
@@ -123,35 +123,37 @@ Karantinaya düşen her hata türü aslında CMMS formunda önlenebilir. Kalite 
 | `ekipman_referansi` | Ekipman listeden seçilir; yeni ekipman önce ana veriye girilir |
 | `durum_kapanis_tutarliligi` | "Kapalı" durumuna geçerken kapanış zamanı otomatik dolar |
 | `mukerrer_icerik`, `is_emri_id_tekil` | Aynı ekipmana aynı dakikada ikinci iş emri açılırken uyarı; numara sistemce verilir |
-| `durus_negatif`, `adet_aralik` | Sayısal alanlarda alt/üst sınır |
+| `durus_negatif`, `adet_aralik`, `iscilik_negatif` | Sayısal alanlarda mantıksal alt sınır (duruş ve işçilik ≥ 0, adet ≥ 1) |
 
 ## 7. Arıza kodu tahminlerinin insan onayı döngüsü
 
 ```mermaid
 flowchart LR
-    A[Kodu boş arıza] --> T[predict_codes.py<br/>LLM few-shot + güven skoru]
-    T -->|güven ≥ 0,6| OK[ariza_kodu_tamamlanmis<br/>kaynak = tahmin]
-    T -->|güven < 0,6| Q[İnsan onayı kuyruğu]
+    A[Kodu boş arıza] --> T[predict_codes.py<br/>LLM few-shot oyları + kontroller]
+    T -->|insan_onayi = 0| OK[ariza_kodu_tamamlanmis<br/>kaynak = tahmin]
+    T -->|insan_onayi = 1| Q[İnsan onayı kuyruğu]
     A -->|henüz tahmin yok| Q
     Q --> M[Bakım mühendisi kodu seçer]
     M --> C[CMMS'te kod girilir]
     M --> F[Onaylı örnek<br/>few-shot havuzuna eklenir]
 ```
 
+- Tahmin insan onayı olmadan yalnızca şu durumda kabul edilir: modelin bütün oyları aynı kodu verdi, kod iş emrini kapatan ekibin geçmişte girdiği kodlardan biri, notta bilinen bir ifade varsa o ifadenin koduyla çelişmiyor ve notta talimat şüphesi yok. Tahmin tarafı bunu `ariza_kodu_tahmin.insan_onayi` kolonunda (CSV'de `True` / `False`) verir; kalite hattı yalnızca bu bayrağa bakar, ayrı bir güven eşiği kullanmaz. Bayrak yoksa (eski biçimli tahmin dosyası) tahmin onaya gider.
 - Ham `ariza_kodu` kolonuna tahmin hiçbir zaman yazılmaz. Tahmin `ariza_kodu_tahmin` tablosunda durur, view `ariza_kodu_tamamlanmis` ve `ariza_kodu_kaynagi` (`orijinal` / `tahmin`) kolonlarıyla gösterir.
 - Kuyruk raporda "İnsan onayı kuyruğu" başlığıyla listelenir. Durum `tahmin_bekliyor` ise önce tahmin koşulur (`uv run python scripts/predict_codes.py`), `onay_bekliyor` ise bakım mühendisinin kararı beklenir.
 - Kodu onaylayan kişi doğru kodu CMMS'e girer; sonraki dışa aktarımda kayıt artık kodlu gelir ve kuyruktan kendiliğinden düşer. Onaylanan not/kod çifti, tahmin modelinin örnek havuzunu büyütür.
 
 ## 8. Kalite trendi ve alarmlar
 
-Her koşu (`kosu` tablosu) kayıt sayısını, karantina, işaretli ve düzeltme sayılarını; `kosu_kural` tablosu her kuralın ihlal sayısı ve oranını saklar. Bulgular ve düzeltmeler de koşu kimliğiyle `kosu_bulgu` ve `kosu_duzeltme` tablolarında durur. Böylece "mükerrer oranı arttı mı" sorusu tek bir sorguyla cevaplanır, rapordaki "Kalite trendi" tablosu da buradan gelir.
+Her koşu (`kosu` tablosu) kayıt sayısını, karantina, işaretli ve düzeltme sayılarını; `kosu_kural` tablosu her kuralın ihlal sayısını, kontrol edilen kayıt sayısını (`payda`) ve oranını saklar. Bulgular ve düzeltmeler de koşu kimliğiyle `kosu_bulgu` ve `kosu_duzeltme` tablolarında durur. Böylece "mükerrer oranı arttı mı" sorusu tek bir sorguyla cevaplanır, rapordaki "Kalite trendi" tablosu da buradan gelir.
 
-Alarm kuralları kataloğun başındaki `alarm` bölümünden ayarlanır:
+Alarmlar elle seçilmiş eşik ya da katsayı kullanmaz. Agent'ın `artis_testi` aracındaki testin aynısı kullanılır:
 
-- **esik**: Kuralın `alarm_esigi` değeri aşıldı. Örnek: mükerrer oranı %0,5'i geçerse.
-- **trend**: Oran, son 5 koşunun ortalamasının 2 katından büyük ve en az 3 ihlal var.
-- **yeni_hata_turu**: Son koşularda hiç görülmemiş bir karantina ihlali çıktı. Hepsi tek alarmda toplanır.
+- **artis**: Bu koşuda ihlali olan her kural için önceki oran, geçmişteki bütün koşuların toplam ihlali bölü toplam kontrol edilen kayıt sayısıdır. Bu oran doğruysa bu koşuda en az bu kadar ihlal görme olasılığı tek yönlü binom testiyle hesaplanır. Aynı koşuda birden çok kural test edildiği için p değerleri Benjamini-Hochberg ile düzeltilir; q < 0,05 ise alarm verilir. Mesajda bu koşunun oranı, önceki oran ve q yazar. Geçmişi olmayan kural için bu alarm hesaplanmaz.
+- **yeni_hata_turu**: Geçmiş koşularda hiç görülmemiş bir karantina ihlali çıktı. Hepsi tek alarmda toplanır.
 - Doğası gereği dalgalanan kurallar (`acik_is_emri`, ay sonunda kapanmamış iş emirleri) `alarm: false` ile alarm dışında tutulur.
+
+`payda` kolonundan önce yazılmış eski koşularda kontrol edilen kayıt sayısı, o koşunun `kosu` tablosundaki iş emri ya da parça satırı sayısından alınır; kural oranı da zaten bu sayıya bölünerek hesaplanıyordu.
 
 `veri_kontrol.py --sert`, karantina ya da alarm varsa 1 ile çıkar. Zamanlanmış bir işte (cron, Airflow) bu kodla e-posta ya da Teams bildirimi tetiklenebilir.
 
@@ -210,7 +212,7 @@ Partiyi eklenmiş bir analiz kopyası üretir; karantinadakiler view'larda gör�
 uv run pytest tests/test_veri_kalitesi.py tests/test_veri_kalitesi_parti.py
 ```
 
-Örnek partide beklenen sonuç: 254 iş emrinden 12'si ve 2 parça satırı karantinada (3 mükerrer, 1 numara çakışması, 2 bilinmeyen ekipman, 2 negatif duruş, ters zaman, ileri tarih, bozuk tarih biçimi, tanımsız durum), 4 ekip yazımı otomatik düzeltildi, 3 kodu boş arıza onay kuyruğunda, 2 ters zaman ve 1 duruş aşımı işaretli. Alarm: mükerrer oranı %1,18, eşik %0,50. Alarmlar geçmişle karşılaştırılarak hesaplandığı için `--gecmise-yazma` ile yapılan deneme koşusunda alarm hesaplanmaz ve 0 görünür. Trend ve yeni hata türü alarmları, geçmişte aynı kapsamda yeterli koşu biriktikçe devreye girer.
+Örnek partide beklenen sonuç: 254 iş emrinden 12'si ve 2 parça satırı karantinada (3 mükerrer, 1 numara çakışması, 2 bilinmeyen ekipman, 2 negatif duruş, ters zaman, ileri tarih, bozuk tarih biçimi, tanımsız durum), 4 ekip yazımı otomatik düzeltildi, 3 kodu boş arıza onay kuyruğunda, 2 ters zaman ve 1 duruş aşımı işaretli. Geçmişte yalnızca mevcut verinin tam koşusu varken bu parti kontrol edilirse tek alarm `yeni_hata_turu`dur (numara çakışması, bilinmeyen ekipman, negatif duruş gibi tam veride hiç görülmemiş karantina ihlalleri). Mükerrer, ekip yazımı ve kodu boş arıza oranları tam veriden yüksek çıkar ama 254 kayıtta bu fark binom testinde anlamlı değildir, bu yüzden `artis` alarmı çıkmaz. Alarmlar geçmişle karşılaştırılarak hesaplandığı için `--gecmise-yazma` ile yapılan deneme koşusunda alarm hesaplanmaz ve 0 görünür.
 
 ## 12. Neden hazır bir araç değil
 

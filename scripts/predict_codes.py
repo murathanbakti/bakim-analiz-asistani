@@ -8,7 +8,6 @@ LLM cevapları outputs/ariza_kodu_llm_onbellek.json dosyasında saklanır; tekra
 """
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -20,15 +19,21 @@ from bakim.ariza_kodu.llm_siniflandirici import LLMSiniflandirici
 from bakim.ariza_kodu.pipeline import Ayarlar, degerlendir, tahmin_et
 from bakim.ariza_kodu.rapor import yaz
 from bakim.ariza_kodu.veri import yukle
-from bakim.llm import get_client, get_model
+from bakim.llm import baglanti_ayarlari, get_client, get_model, ozel_uc
 
 CIKTI = ROOT / "outputs"
 ONBELLEK = CIKTI / "ariza_kodu_llm_onbellek.json"
+ARIZA_KODU_MODELI = "gemini-3.8-flash"
 
 
 def llm_ayarli() -> bool:
-    """`.env`'de anahtar ve model tanımlı mı (değerler okunmaz, yazdırılmaz)."""
-    return bool(os.getenv("LLM_API_KEY")) and bool(os.getenv("LLM_MODEL"))
+    """LLM ucu kullanılabilir mi (değer yazdırılmaz): `LLM_URL` tanımlı ya da Gemini anahtarı var."""
+    return ozel_uc() or bool(baglanti_ayarlari()["api_key"])
+
+
+def ariza_kodu_modeli() -> str:
+    """Gemini'de ölçülen model sabit; `LLM_URL` ile başka uca gidildiğinde o ucun modeli."""
+    return get_model() if ozel_uc() else ARIZA_KODU_MODELI
 
 
 def argumanlar() -> argparse.Namespace:
@@ -36,7 +41,6 @@ def argumanlar() -> argparse.Namespace:
     parser.add_argument("--llm-yok", action="store_true", help="LLM yöntemlerini koşma")
     parser.add_argument("--grup-basina", type=int, default=4, help="LLM alt kümesinde çekirdek ifade başına satır")
     parser.add_argument("--oy", type=int, default=3, help="LLM'in her not için örnekleme sayısı")
-    parser.add_argument("--hedef-dogruluk", type=float, default=0.98, help="Otomatik kabul için hedef doğruluk")
     return parser.parse_args()
 
 
@@ -46,7 +50,7 @@ def main() -> int:
         print("Veritabanı yok; önce `uv run python scripts/build_db.py` çalıştırın.")
         return 1
 
-    ayarlar = Ayarlar(grup_basina=args.grup_basina, oy_sayisi=args.oy, hedef_dogruluk=args.hedef_dogruluk)
+    ayarlar = Ayarlar(grup_basina=args.grup_basina, oy_sayisi=args.oy)
     kod_tablosu, etiketli, etiketsiz = yukle()
     print(f"etiketli arıza: {len(etiketli)}, kodu boş arıza: {len(etiketsiz)}")
 
@@ -54,12 +58,12 @@ def main() -> int:
     if args.llm_yok:
         print("LLM yöntemleri --llm-yok ile kapatıldı.")
     elif not llm_ayarli():
-        print("LLM_API_KEY / LLM_MODEL tanımlı değil; yalnızca LLM'siz yöntemler koşuluyor.")
+        print("LLM ayarı tanımlı değil; yalnızca LLM'siz yöntemler koşuluyor.")
     else:
-        sinif = LLMSiniflandirici(get_client(), get_model(), kod_tablosu, oy_sayisi=ayarlar.oy_sayisi, onbellek_yolu=ONBELLEK)
+        sinif = LLMSiniflandirici(get_client(), ariza_kodu_modeli(), kod_tablosu, oy_sayisi=ayarlar.oy_sayisi, onbellek_yolu=ONBELLEK)
 
     d = degerlendir(kod_tablosu, etiketli, ayarlar, sinif)
-    tahmin = tahmin_et(kod_tablosu, etiketli, etiketsiz, d.secilen, d.esik, d.yedek_esik, ayarlar, sinif)
+    tahmin = tahmin_et(kod_tablosu, etiketli, etiketsiz, d.secilen, ayarlar, sinif)
     yollar = yaz(d, tahmin, CIKTI)
 
     for yontem, m in d.ozet.items():
@@ -67,7 +71,7 @@ def main() -> int:
         ek = f"  | tüm veri acc={tum['accuracy']:.3f} macroF1={tum['macro_f1']:.3f}" if tum else ""
         print(f"{yontem:15s} karşılaştırma acc={m['accuracy']:.3f} macroF1={m['macro_f1']:.3f}{ek}")
     print(f"sızıntılı referans (rastgele bölme) acc={d.sizintili_dogruluk:.3f}")
-    print(f"seçilen: {d.secilen}, eşik: {d.esik}")
+    print(f"seçilen: {d.secilen}, kodu model seçer; insan onayı yalnızca mantıksal kontrollerde")
     print(f"insan onayına giden: {int(tahmin['insan_onayi'].sum())}/{len(tahmin)}")
     if sinif is not None:
         durum = sinif.durum()

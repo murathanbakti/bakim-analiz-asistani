@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS ariza_kodu_tahmin (
   is_emri_id TEXT PRIMARY KEY,
   tahmin_edilen_kod TEXT,
   guven_skoru REAL,
-  yontem TEXT
+  yontem TEXT,
+  insan_onayi INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS dq_karantina (
@@ -138,7 +139,7 @@ SELECT
 FROM base b
 JOIN ekipman e ON e.ekipman_id = b.ekipman_id
 LEFT JOIN ariza_kodlari ak ON ak.ariza_kodu = b.ariza_kodu
-LEFT JOIN ariza_kodu_tahmin t ON t.is_emri_id = b.is_emri_id AND b.ariza_kodu IS NULL
+LEFT JOIN ariza_kodu_tahmin t ON t.is_emri_id = b.is_emri_id AND b.ariza_kodu IS NULL AND t.insan_onayi = 0
 LEFT JOIN ariza_kodlari akt ON akt.ariza_kodu = t.tahmin_edilen_kod;
 
 DROP VIEW IF EXISTS v_parca_kullanim;

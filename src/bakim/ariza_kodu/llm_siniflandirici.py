@@ -2,7 +2,7 @@
 
 Çıktı JSON şemasıyla kod listesine kısıtlanır; sağlayıcı şemayı desteklemezse JSON moduna,
 o da yoksa serbest metne düşülür ve her durumda cevap kod listesine karşı doğrulanır.
-Güven, modele sorulmaz: aynı not birkaç kez örneklenir ve oy oranı kullanılır.
+Model her cevapta kodu hangi ipucuna dayanarak seçtiğini gerekçe olarak yazar; kod oyla seçilir.
 """
 
 import hashlib
@@ -28,7 +28,9 @@ Kurallar:
 - Notta arızalı bulunan, onarılan veya değiştirilen parça belliyse onu esas al.
 - Parça belli değilse belirtiyi esas al (titreşim, kaçak, basınç düşümü, haberleşme kopması gibi).
 - Notlar büyük harfle, yazım hatasıyla veya kısaltmayla yazılmış olabilir. Sık kısaltmalar: {kisaltmalar}, DE/NDE = motorun tahrik tarafı / karşı tarafı.
-- Cevabı yalnızca {{"ariza_kodu": "<kod>"}} biçiminde JSON olarak ver."""
+- Not belirsizse de en olası kodu kendin seç. gerekce alanına kodu hangi ipucuna (parça, belirti, kısaltma) dayanarak
+  seçtiğini tek cümleyle yaz.
+- Cevabı yalnızca {{"ariza_kodu": "<kod>", "gerekce": "<kısa gerekçe>"}} biçiminde JSON olarak ver."""
 
 KOD_RE = re.compile(r"\b([A-Z]\d{2})\b")
 
@@ -69,8 +71,11 @@ def json_semasi(gecerli_kodlar: list[str]) -> dict:
             "strict": True,
             "schema": {
                 "type": "object",
-                "properties": {"ariza_kodu": {"type": "string", "enum": gecerli_kodlar}},
-                "required": ["ariza_kodu"],
+                "properties": {
+                    "ariza_kodu": {"type": "string", "enum": gecerli_kodlar},
+                    "gerekce": {"type": "string"},
+                },
+                "required": ["ariza_kodu", "gerekce"],
                 "additionalProperties": False,
             },
         },
@@ -88,6 +93,20 @@ def cevabi_coz(icerik: str | None, gecerli_kodlar: set[str]) -> str | None:
         bulunan = KOD_RE.findall(icerik.upper())
         kod = bulunan[0] if bulunan else ""
     return kod if kod in gecerli_kodlar else None
+
+
+def gerekce_coz(icerik: str | None) -> str:
+    """Modelin kodu hangi ipucuna dayanarak seçtiği; yoksa boş."""
+    try:
+        veri = json.loads(icerik or "")
+    except json.JSONDecodeError:
+        return ""
+    return str(veri.get("gerekce") or "").strip() if isinstance(veri, dict) else ""
+
+
+def secilen_gerekce(oylar: list[tuple[str | None, str]], kod: str | None) -> str:
+    """Seçilen koda oy veren ilk cevabın gerekçesi."""
+    return next((g for k, g in oylar if k == kod and g), "")
 
 
 def oyla(cevaplar: list[str | None]) -> tuple[str | None, float]:
@@ -199,17 +218,18 @@ class LLMSiniflandirici:
         ham = json.dumps([self.model, mesajlar, i], ensure_ascii=False, sort_keys=True)
         return hashlib.sha256(ham.encode("utf-8")).hexdigest()
 
-    def _tek(self, mesajlar: list[dict], i: int) -> str | None:
+    def _tek(self, mesajlar: list[dict], i: int) -> tuple[str | None, str]:
         anahtar = self._anahtar(mesajlar, i)
         with self.kilit:
-            if anahtar in self.onbellek:
+            icerik = self.onbellek.get(anahtar)
+            if icerik is not None:
                 self.onbellek_isabeti += 1
-                return cevabi_coz(self.onbellek[anahtar], set(self.gecerli))
-        icerik = self._cagir(mesajlar)
-        if icerik is not None:
-            with self.kilit:
-                self.onbellek[anahtar] = icerik
-        return cevabi_coz(icerik, set(self.gecerli))
+        if icerik is None:
+            icerik = self._cagir(mesajlar)
+            if icerik is not None:
+                with self.kilit:
+                    self.onbellek[anahtar] = icerik
+        return cevabi_coz(icerik, set(self.gecerli)), gerekce_coz(icerik)
 
     def mesajlar(self, not_metni: str, ornekler: list[dict] | None = None) -> list[dict]:
         return [
@@ -217,17 +237,26 @@ class LLMSiniflandirici:
             {"role": "user", "content": kullanici_mesaji(not_metni, ornekler)},
         ]
 
-    def siniflandir(self, not_metni: str, ornekler: list[dict] | None = None) -> list[str | None]:
-        """Aynı not için `oy_sayisi` cevap döner (geçersizler None)."""
+    def oylar(self, not_metni: str, ornekler: list[dict] | None = None) -> list[tuple[str | None, str]]:
+        """Aynı not için `oy_sayisi` cevap: (kod ya da None, gerekçe)."""
         m = self.mesajlar(not_metni, ornekler)
         return [self._tek(m, i) for i in range(self.oy_sayisi)]
 
-    def toplu(self, notlar: list[str], ornekler: list[list[dict] | None] | None = None) -> list[list[str | None]]:
+    def siniflandir(self, not_metni: str, ornekler: list[dict] | None = None) -> list[str | None]:
+        """Aynı not için `oy_sayisi` kod döner (geçersizler None)."""
+        return [kod for kod, _ in self.oylar(not_metni, ornekler)]
+
+    def toplu_oylar(
+        self, notlar: list[str], ornekler: list[list[dict] | None] | None = None
+    ) -> list[list[tuple[str | None, str]]]:
         ornekler = ornekler or [None] * len(notlar)
         with ThreadPoolExecutor(max_workers=self.es_zamanli) as havuz:
-            sonuc = list(havuz.map(self.siniflandir, notlar, ornekler))
+            sonuc = list(havuz.map(self.oylar, notlar, ornekler))
         self.kaydet()
         return sonuc
+
+    def toplu(self, notlar: list[str], ornekler: list[list[dict] | None] | None = None) -> list[list[str | None]]:
+        return [[kod for kod, _ in oylar] for oylar in self.toplu_oylar(notlar, ornekler)]
 
     def durum(self) -> dict:
         return {

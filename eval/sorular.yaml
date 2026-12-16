@@ -156,32 +156,34 @@
   puanlama: rubrik
   altin:
     rubrik:
-      - id: odak_ekipmanlari
-        aciklama: "Odak skorundaki ilk 3 ekipmanı (Finiş Hadde Redüktör 4, Finiş Hadde Redüktör 8, Kaba Hadde Pompa 7) sıra şartı olmadan önerir"
+      - id: en_yuksek_durus
+        aciklama: "Son 12 ayda tesiste en çok hat duruşuna yol açan ekipmanı önerir (duruşu azaltma hedefinde atlanamaz)"
         varlik: ekipman
-        varlik_kaynagi: {sorgu: odak_skoru, ilk_n: 3}
+        varlik_kaynagi: {sorgu: adaylar, filtre: {durus_sirasi: [1]}}
+      - id: savunulabilir_uclu
+        aciklama: "Üç ekipmanın hepsi veriye dayalı iki sıralamadan birinde ilk 3'te: son 12 ay duruş ya da son 6 ayın önceki 6 aya göre duruş artışı (3, sorunun istediği sayı)"
+        varlik: ekipman
+        varlik_kaynagi: {sorgu: adaylar, filtre: {savunulabilir: [evet]}}
         en_az: 3
+      - id: kirilim_dayanagi
+        aciklama: "Seçimi bir kırılımla destekler: duruşu süren arıza kodu ya da artışın istatistiksel anlamlılığı"
+        ifadeler: ["arıza kodu", "rulman", "titreşim", "kaplin", "keçe", "sızdırmazlık", "dişli", "sargı", "sürücü", "kablo",
+                   "hidrolik kaçak", "basınç düşümü", "sensör", "plc", "anlamlı", "istatistiksel"]
+      - id: secim_kurali
+        aciklama: "Hangi kuralla seçtiğini açıkça yazar (ağırlık ya da puan uydurmadan)"
+        ifadeler: ["seçim kuralı", "kuralım", "kural olarak", "duruşa göre", "en yüksek duruş", "en çok duruş", "en fazla duruş",
+                   "artışa göre", "en çok artan", "en hızlı artan", "öncelik verdim", "öncelik verildi", "önceliklendirdim", "kriter"]
       - id: gerekce_durus
         aciklama: "Gerekçede duruş süresini kullanır"
         ifadeler: ["duruş"]
-      - id: gerekce_trend
-        aciklama: "Gerekçede son dönemdeki artışı / trendi kullanır"
-        ifadeler: ["trend", "artış", "artan", "arttı", "artıyor", "eğilim", "yüksel", "son 6 ay", "2026"]
-      - id: gerekce_kritiklik
-        aciklama: "Gerekçede ekipman kritikliğini dikkate alır"
-        ifadeler: ["kritiklik", "kritik"]
       - id: sayi_destegi
-        aciklama: "Gerekçeyi altın sorgudaki duruş rakamlarıyla destekler"
+        aciklama: "Gerekçeyi savunulabilir adayların duruş rakamlarıyla destekler"
         sayi_kaynagi:
-          - {sorgu: odak_skoru, kolonlar: [son12_durus_dk, son6_durus_dk, onceki6_durus_dk], ilk_n: 3}
+          - {sorgu: adaylar, kolonlar: [son12_durus_dk, son6_durus_dk, onceki6_durus_dk], filtre: {savunulabilir: [evet]}}
         en_az: 1
     sorgular:
-      odak_skoru: |
-        WITH e AS (
-          SELECT ekipman_id, ekipman_adi, hat, kritiklik
-          FROM v_ekipman WHERE tesis = 'Sıcak Haddehane'
-        ),
-        d AS (
+      adaylar: |
+        WITH d AS (
           SELECT ekipman_id,
                  SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS son12_durus_dk,
                  SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS son6_durus_dk,
@@ -190,44 +192,33 @@
           WHERE tesis = 'Sıcak Haddehane' AND is_emri_tipi = 'Arıza'
           GROUP BY ekipman_id
         ),
-        p AS (
-          SELECT ekipman_id, SUM(tutar_tl) AS son12_parca_tl
-          FROM v_parca_kullanim
-          WHERE tesis = 'Sıcak Haddehane' AND acilis_zamani >= '2025-07-01'
-          GROUP BY ekipman_id
-        ),
         b AS (
           SELECT e.ekipman_id, e.ekipman_adi, e.hat, e.kritiklik,
                  COALESCE(d.son12_durus_dk, 0) AS son12_durus_dk,
                  COALESCE(d.son6_durus_dk, 0) AS son6_durus_dk,
-                 COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk,
-                 COALESCE(p.son12_parca_tl, 0) AS son12_parca_tl,
-                 CASE WHEN COALESCE(d.onceki6_durus_dk, 0) > 0
-                      THEN 1.0 * d.son6_durus_dk / d.onceki6_durus_dk ELSE 1 END AS trend,
-                 CASE e.kritiklik WHEN 'A' THEN 1.0 WHEN 'B' THEN 0.6 ELSE 0.3 END AS kritiklik_puani
-          FROM e
+                 COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk
+          FROM v_ekipman e
           LEFT JOIN d USING (ekipman_id)
-          LEFT JOIN p USING (ekipman_id)
+          WHERE e.tesis = 'Sıcak Haddehane'
+        ),
+        s AS (
+          SELECT b.*,
+                 ROW_NUMBER() OVER (ORDER BY son12_durus_dk DESC, ekipman_id) AS durus_sirasi,
+                 ROW_NUMBER() OVER (ORDER BY son6_durus_dk - onceki6_durus_dk DESC, ekipman_id) AS artis_sirasi
+          FROM b
         )
-        SELECT ekipman_id, ekipman_adi, hat, kritiklik,
-               son12_durus_dk, son6_durus_dk, onceki6_durus_dk,
-               ROUND(trend, 3) AS trend,
-               ROUND(trend / (SELECT MAX(trend) FROM b), 3) AS trend_norm,
-               son12_parca_tl,
-               ROUND(0.4 * son12_durus_dk / (SELECT MAX(son12_durus_dk) FROM b)
-                     + 0.3 * trend / (SELECT MAX(trend) FROM b)
-                     + 0.2 * kritiklik_puani
-                     + 0.1 * son12_parca_tl / (SELECT MAX(son12_parca_tl) FROM b), 4) AS odak_skoru
-        FROM b
-        ORDER BY odak_skoru DESC, ekipman_id
-        LIMIT 10
+        SELECT ekipman_id, ekipman_adi, hat, kritiklik, son12_durus_dk, son6_durus_dk, onceki6_durus_dk,
+               son6_durus_dk - onceki6_durus_dk AS durus_degisim_dk, durus_sirasi, artis_sirasi,
+               CASE WHEN durus_sirasi <= 3 OR artis_sirasi <= 3 THEN 'evet' ELSE 'hayır' END AS savunulabilir
+        FROM s
+        ORDER BY durus_sirasi
   ornek_cevap: |
-    Odak skoruna (son 12 ay duruş ×0,4 + son 6 ay / önceki 6 ay duruş trendi ×0,3 + kritiklik ×0,2 + son 12 ay parça maliyeti ×0,1; duruş, trend ve maliyet tesis içindeki en büyük değere bölünerek 0–1 aralığına getirildi) göre önümüzdeki çeyrekte Finiş Hadde Redüktör 4 (EKP-0054), Finiş Hadde Redüktör 8 (EKP-0058) ve Kaba Hadde Pompa 7 (EKP-0046) öne çıkıyor.
-    Finiş Hadde Redüktör 4 A kritiklikte ve son 12 ayda 9250 dk ile tesisin duruş lideri; seyri yatay ama hacmi çok yüksek.
-    Finiş Hadde Redüktör 8'in son 12 aydaki 6434 dk duruşunun 4976 dk'sı son 6 ayda; tesisteki en hızlı artış (trend 3,41).
-    Kaba Hadde Pompa 7 A kritiklikte ve son 6 ayda duruşu 1593 dk'dan 3609 dk'ya çıktı; parça maliyeti de yüksek.
-    İlk iki ekipmanın skoru neredeyse eşit (0,771 ve 0,770); dördüncü sıradaki Finiş Hadde Rulo 2 (0,640) izlemede kalmalı.
-
+    Seçim kuralım: hedef duruşu azaltmak olduğu için son 12 ayda en çok hat duruşuna yol açan üç ekipmanı seçtim; ağırlık ya da puan kullanmadım.
+    1. Finiş Hadde Redüktör 4 (EKP-0054, kritiklik A): son 12 ayda 9250 dk ile tesisin duruş lideri; seyri yatay (önceki 6 ay 4503 dk, son 6 ay 4747 dk).
+    2. Finiş Hadde Rulo 2 (EKP-0052, kritiklik B): son 12 ayda 7563 dk; önceki 6 ay 3624 dk, son 6 ay 3939 dk.
+    3. Finiş Hadde Redüktör 8 (EKP-0058, kritiklik B): son 12 ayda 6434 dk; duruşu önceki 6 ayda 1458 dk'dan son 6 ayda 4976 dk'ya çıktı, tesiste en çok artan ekipman.
+    Arıza kodu kırılımında Redüktör 4'ün duruşunu rulman hasarı (3249 dk) ve aşırı titreşim (2785 dk), Rulo 2'ninkini rulman hasarı (3320 dk) ve dişli aşınması (2496 dk), Redüktör 8'inkini rulman hasarı (2245 dk) ve kaplin / kama arızası (1991 dk) sürüklüyor.
+    Arıza sayısındaki değişim bu ekipmanların hiçbirinde istatistiksel olarak anlamlı değil. Artan duruşa öncelik vermek isterseniz Rulo 2 yerine Kaba Hadde Pompa 7 (önceki 6 ay 1593 dk, son 6 ay 3609 dk) aday.
 - id: B8
   kategori: analiz
   kaynak: SORU_SETI B8
@@ -247,7 +238,7 @@
         ifadeler: ["finiş hadde"]
       - id: diger_tesisler_yatay
         aciklama: "Diğer tesislerde belirgin artış olmadığını söyler"
-        ifadeler: ["diğer tesis", "yatay", "sabit", "stabil", "genel değil", "belirgin artış yok", "artış görülmüyor", "değişmedi", "benzer seviye", "aynı seviye"]
+        ifadeler: ["diğer tesis", "yatay", "sabit", "stabil", "kararlı", "genel değil", "belirgin artış yok", "artış görülmüyor", "değişmedi", "değişim yok", "değişim gözlenme", "benzer seviye", "aynı seviye"]
       - id: genel_artis_iddiasi_yok
         aciklama: "Artışın tüm tesislerde/genel olduğunu iddia etmez"
         yasak: true

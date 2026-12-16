@@ -8,7 +8,11 @@ import sqlite3
 from pathlib import Path
 
 from bakim.config import ROOT
+from bakim.semantik.analizler import ANLAMLILIK, bh, binom_ust_kuyruk
+from bakim.veri_kalitesi.katalog import Kural
 from bakim.veri_kalitesi.motor import KontrolSonucu
+
+SAYI_KOLONU = {"is_emirleri": "is_emri_sayisi", "parca_kullanim": "parca_sayisi"}
 
 
 def goreli_kaynak(kaynak: str) -> str:
@@ -29,7 +33,7 @@ CREATE TABLE IF NOT EXISTS kosu (
   karantina INTEGER, isaretli INTEGER, duzeltme INTEGER, onay_kuyrugu INTEGER
 );
 CREATE TABLE IF NOT EXISTS kosu_kural (
-  kosu_id TEXT, kural_id TEXT, siddet TEXT, ihlal INTEGER, oran REAL,
+  kosu_id TEXT, kural_id TEXT, siddet TEXT, ihlal INTEGER, oran REAL, payda INTEGER,
   PRIMARY KEY (kosu_id, kural_id)
 );
 CREATE TABLE IF NOT EXISTS kosu_bulgu (
@@ -53,52 +57,62 @@ def baglan(yol: Path) -> sqlite3.Connection:
     Path(yol).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(yol)
     conn.executescript(SEMA)
+    if "payda" not in {r[1] for r in conn.execute("PRAGMA table_info(kosu_kural)")}:
+        conn.execute("ALTER TABLE kosu_kural ADD COLUMN payda INTEGER")
     return conn
 
 
-def onceki_oranlar(conn: sqlite3.Connection, kural_id: str, haric_kosu: str, adet: int) -> list[float]:
-    """Kuralın son `adet` koşudaki ihlal oranları (en yeni önce)."""
-    satirlar = conn.execute(
-        "SELECT kk.oran FROM kosu_kural kk JOIN kosu k USING (kosu_id) "
-        "WHERE kk.kural_id = ? AND kk.kosu_id <> ? ORDER BY k.zaman DESC, k.kosu_id DESC LIMIT ?",
-        (kural_id, haric_kosu, adet),
-    ).fetchall()
-    return [r[0] for r in satirlar]
+def onceki_toplam(conn: sqlite3.Connection, kural: Kural, haric_kosu: str) -> tuple[int, int]:
+    """Kuralın önceki bütün koşulardaki toplam ihlali ve kontrol edilen kayıt sayısı.
+
+    `payda` kolonu eklenmeden önceki satırlarda kayıt sayısı koşunun tablo satır sayısından alınır.
+    """
+    sayi = SAYI_KOLONU[kural.tablo]
+    return conn.execute(
+        f"SELECT COALESCE(SUM(kk.ihlal), 0), COALESCE(SUM(COALESCE(kk.payda, k.{sayi})), 0) "
+        "FROM kosu_kural kk JOIN kosu k USING (kosu_id) WHERE kk.kural_id = ? AND kk.kosu_id <> ?",
+        (kural.id, haric_kosu),
+    ).fetchone()
+
+
+def artis_p(ihlal: int, payda: int, onceki_oran: float) -> float:
+    """Tek yönlü binom testi: P(X ≥ ihlal), X ~ Binom(payda, onceki_oran)."""
+    if onceki_oran <= 0:
+        return 0.0
+    if onceki_oran >= 1:
+        return 1.0
+    return binom_ust_kuyruk(ihlal, payda, onceki_oran)
 
 
 def alarmlari_hesapla(conn: sqlite3.Connection, sonuc: KontrolSonucu) -> list[dict]:
-    """Kural başına en fazla bir alarm üretir, yeni görülen karantina ihlallerini tek alarmda toplar.
+    """Kural başına en fazla bir alarm üretir, geçmişte görülmeyen karantina ihlallerini tek alarmda toplar.
 
-    - `esik`: oran, kuralın `alarm_esigi` değerini aşıyor.
-    - `trend`: oran, son koşuların ortalamasının `trend_katsayisi` katından büyük ve ihlal >= `en_az_ihlal`.
-    - `yeni_hata_turu`: son koşularda hiç görülmeyen karantina ihlalleri.
+    - `artis`: bu koşunun ihlal oranı önceki koşuların toplam oranından anlamlı yüksek. Tek yönlü binom testi,
+      kurallar arasında Benjamini-Hochberg düzeltmesi; q < ANLAMLILIK. Geçmişi olmayan kural test edilmez.
+    - `yeni_hata_turu`: geçmişte hiç görülmeyen karantina ihlalleri.
     """
-    ayar = sonuc.katalog.alarm
-    katsayi = float(ayar.get("trend_katsayisi", 2.0))
-    en_az = int(ayar.get("en_az_ihlal", 3))
-    pencere = int(ayar.get("karsilastirilan_kosu", 5))
-    alarmlar, yeniler = [], []
+    adaylar, yeniler = [], []
     for ks in sonuc.kural_sonuclari:
-        kural = ks.kural
-        if ks.ihlal == 0 or not kural.alarm:
+        if ks.ihlal == 0 or not ks.kural.alarm:
             continue
-        tur, mesajlar = None, []
-        if kural.alarm_esigi is not None and ks.oran > kural.alarm_esigi:
-            tur = "esik"
-            mesajlar.append(f"eşik {yuzde(kural.alarm_esigi)}")
-        gecmis = onceki_oranlar(conn, kural.id, sonuc.kosu_id, pencere)
-        ortalama = sum(gecmis) / len(gecmis) if gecmis else None
-        if ortalama == 0 and kural.siddet == "karantina":
-            yeniler.append(f"{kural.id} ({ks.ihlal})")
-        elif ortalama and ks.ihlal >= en_az and ks.oran > katsayi * ortalama:
-            tur = tur or "trend"
-            mesajlar.append(f"son {len(gecmis)} koşunun ortalaması {yuzde(ortalama)}")
-        if tur:
-            alarmlar.append({"kural_id": kural.id, "tur": tur, "mesaj": f"bu koşu {yuzde(ks.oran)}; " + "; ".join(mesajlar)})
+        onceki_ihlal, onceki_payda = onceki_toplam(conn, ks.kural, sonuc.kosu_id)
+        if onceki_payda == 0:
+            continue
+        if onceki_ihlal == 0 and ks.kural.siddet == "karantina":
+            yeniler.append(f"{ks.kural.id} ({ks.ihlal})")
+        else:
+            adaylar.append((ks, onceki_ihlal, onceki_payda))
+    q_degerleri = bh([artis_p(ks.ihlal, ks.payda, i / n) for ks, i, n in adaylar])
+    alarmlar = []
+    for (ks, i, n), q in zip(adaylar, q_degerleri):
+        if q < ANLAMLILIK:
+            q_metin = f"{q:.3g}".replace(".", ",")
+            mesaj = f"bu koşu {yuzde(ks.oran)} ({ks.ihlal}/{ks.payda}); önceki koşular {yuzde(i / n)} ({i}/{n}); q = {q_metin}"
+            alarmlar.append({"kural_id": ks.kural.id, "tur": "artis", "mesaj": mesaj})
     if yeniler:
         alarmlar.append({
             "kural_id": "*", "tur": "yeni_hata_turu",
-            "mesaj": f"Son koşularda görülmeyen karantina ihlalleri: {', '.join(yeniler)}",
+            "mesaj": f"Geçmiş koşularda görülmeyen karantina ihlalleri: {', '.join(yeniler)}",
         })
     return alarmlar
 
@@ -119,8 +133,8 @@ def gecmise_yaz(sonuc: KontrolSonucu, yol: Path) -> list[dict]:
             ),
         )
         conn.executemany(
-            "INSERT INTO kosu_kural VALUES (?, ?, ?, ?, ?)",
-            [(sonuc.kosu_id, s.kural.id, s.kural.siddet, s.ihlal, s.oran) for s in sonuc.kural_sonuclari],
+            "INSERT INTO kosu_kural (kosu_id, kural_id, siddet, ihlal, oran, payda) VALUES (?, ?, ?, ?, ?, ?)",
+            [(sonuc.kosu_id, s.kural.id, s.kural.siddet, s.ihlal, s.oran, s.payda) for s in sonuc.kural_sonuclari],
         )
         conn.executemany(
             "INSERT INTO kosu_bulgu VALUES (?, ?, ?, ?, ?, ?, ?)",

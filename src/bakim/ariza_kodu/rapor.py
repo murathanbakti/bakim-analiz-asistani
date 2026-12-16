@@ -10,10 +10,15 @@ import pandas as pd
 from bakim.ariza_kodu.metrikler import karisiklik, sinif_bazinda
 from bakim.ariza_kodu.pipeline import LLM_YONTEMLERI, YEDEK_YONTEM, Degerlendirme
 
-CSV_KOLONLARI = ["is_emri_id", "tahmin_edilen_kod", "guven_skoru", "yontem"]
+CSV_KOLONLARI = ["is_emri_id", "tahmin_edilen_kod", "guven_skoru", "yontem", "insan_onayi"]
+INSAN_ONAYI_KURALI = (
+    "kodu model kendisi seçer ve gerekçesini yazar; formül ya da eşik yok. Yalnızca kod işi kapatan ekibin hiç "
+    "girmediği bir kodsa, bilinen bir ifadeyle çelişiyorsa, notta talimat şüphesi varsa ya da LLM cevap vermediyse "
+    "kayıt insan onayına gider"
+)
 TAHMIN_TABLOSU_KOLONLARI = [
     "is_emri_id", "ekip", "temiz", "tahmin_edilen_kod", "guven_skoru",
-    "yontem", "bilinen_ifade_kodu", "ekip_uyumlu", "insan_onayi",
+    "yontem", "bilinen_ifade_kodu", "ekip_uyumlu", "insan_onayi", "model_gerekcesi",
 ]
 
 
@@ -42,10 +47,8 @@ def degerlendirme_json(d: Degerlendirme) -> dict:
         "tum_veri": d.tum_ozet,
         "alt_kume": d.ozet,
         "secilen_yontem": d.secilen,
-        "esik": d.esik,
-        "esik_kaynagi": d.esik_kaynagi,
+        "karar_kurali": INSAN_ONAYI_KURALI,
         "yedek_yontem": YEDEK_YONTEM,
-        "yedek_esik": d.yedek_esik,
         "llm": d.llm,
     }
 
@@ -82,8 +85,8 @@ def _baslik(d: Degerlendirme) -> list[str]:
         f" tüm yöntemlerin cevap verdiği karşılaştırma kümesi: {v['karsilastirma_kumesi']} satır",
         llm_satiri,
         f"- Sızıntılı referans (rastgele bölme, TF-IDF) accuracy: {d.sizintili_dogruluk}",
-        f"- Seçilen yöntem: `{d.secilen}`, insan onayı eşiği: {d.esik} (kaynak: {d.esik_kaynagi});"
-        f" yedek `{YEDEK_YONTEM}` eşiği: {d.yedek_esik}",
+        f"- Seçilen yöntem: `{d.secilen}`, yedek yöntem: `{YEDEK_YONTEM}`",
+        f"- Karar: {INSAN_ONAYI_KURALI}",
         "",
     ]
 
@@ -121,10 +124,6 @@ def _secilen_yontem(d: Degerlendirme) -> list[str]:
         "",
         md_tablo(_yanlislar(df, d.secilen)),
         "",
-        f"## Güven eşiği tablosu: `{d.secilen}` ({d.esik_kaynagi})",
-        "",
-        md_tablo(d.secilen_esik_tablosu),
-        "",
     ]
 
 
@@ -145,19 +144,6 @@ def _yedek_yontem(d: Degerlendirme) -> list[str]:
     ]
 
 
-def _esik_tablolari(d: Degerlendirme) -> list[str]:
-    parcalar = []
-    for yontem, tablo in d.esik_tablolari.items():
-        parcalar += [f"### Eşik tablosu, karşılaştırma kümesi: `{yontem}`", "", md_tablo(tablo), ""]
-    parcalar += [
-        f"### Eşik tablosu, tüm etiketli veri: `{YEDEK_YONTEM}` (yedek yöntem)",
-        "",
-        md_tablo(d.yedek_esik_tablosu),
-        "",
-    ]
-    return parcalar
-
-
 def _diger_llm_yanlislari(d: Degerlendirme) -> list[str]:
     parcalar = []
     for yontem in LLM_YONTEMLERI:
@@ -176,7 +162,6 @@ def sonuc_markdown(d: Degerlendirme, tahmin: pd.DataFrame) -> str:
         + _yontem_karsilastirmasi(d)
         + _secilen_yontem(d)
         + _yedek_yontem(d)
-        + _esik_tablolari(d)
         + _diger_llm_yanlislari(d)
         + ["## Kodu boş 25 kayıt için tahminler", "", md_tablo(tahmin[TAHMIN_TABLOSU_KOLONLARI]), ""]
     )

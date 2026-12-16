@@ -1,12 +1,5 @@
 versiyon: "1.0"
 
-alarm:
-  trend_katsayisi: 2.0
-  en_az_ihlal: 3
-  karsilastirilan_kosu: 5
-
-ariza_kodu_guven_esigi: 0.6
-
 kurallar:
 
   - id: ekip_yazimi
@@ -66,7 +59,6 @@ kurallar:
     tip: sql
     siddet: karantina
     ele_alis: Kopya analizden çıkarılır; orijinal kayıt tutulur
-    alarm_esigi: 0.005
     sql: |
       SELECT k._satir, k.is_emri_id AS kayit_id,
              'Orijinal: ' || MIN(t.is_emri_id) AS detay
@@ -228,12 +220,11 @@ kurallar:
     ele_alis: Malzeme ana veriye eklenir ya da kod düzeltilir
 
   - id: adet_aralik
-    aciklama: Parça adedi 1 ile 50 arasında olmalı
+    aciklama: Parça adedi en az 1 olmalı ya da sayı değil
     tablo: parca_kullanim
     tip: aralik
     kolon: adet
     min: 1
-    max: 50
     siddet: karantina
     ele_alis: Kaynakta düzeltilir; maliyet toplamlarını bozmaması için analize alınmaz
 
@@ -269,7 +260,7 @@ kurallar:
     tip: sql
     siddet: isaretle
     kuyruk: ariza_kodu_onayi
-    ele_alis: Arıza kodu tahminine gönderilir; güven eşiğin altındaysa insan onayı beklenir
+    ele_alis: Arıza kodu tahminine gönderilir; tahmin insan onayı gerektiriyorsa kuyruğa düşer
     sql: |
       SELECT _satir, is_emri_id AS kayit_id, aciklama AS detay
       FROM is_emirleri
@@ -287,22 +278,12 @@ kurallar:
       FROM is_emirleri
       WHERE durum IN ('Açık', 'Beklemede')
 
-  - id: durus_ust_sinir
-    aciklama: Duruş süresi 48 saati aşıyor
-    tablo: is_emirleri
-    tip: aralik
-    kolon: durus_suresi_dk
-    max: 2880
-    siddet: isaretle
-    ele_alis: Tutulur; bakım mühendisi gerçek mi diye teyit eder
-
-  - id: iscilik_aralik
-    aciklama: İşçilik 0,1 ile 80 saat arasında olmalı
+  - id: iscilik_negatif
+    aciklama: İşçilik negatif ya da sayı değil
     tablo: is_emirleri
     tip: aralik
     kolon: iscilik_saat
-    min: 0.1
-    max: 80
+    min: 0
     siddet: isaretle
     ele_alis: Tutulur; işçilik toplamlarında dikkatle kullanılır
 

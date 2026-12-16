@@ -68,7 +68,11 @@ class OnayOgesi:
 class KuralSonucu:
     kural: Kural
     ihlal: int
-    oran: float
+    payda: int
+
+    @property
+    def oran(self) -> float:
+        return self.ihlal / self.payda if self.payda else 0.0
 
 
 @dataclass
@@ -174,18 +178,18 @@ def karantina_olustur(bulgular: list[Bulgu], kararlar: list[Karar]) -> list[Kara
     return sorted(kayitlar.values(), key=lambda k: (k.tablo, k.satir))
 
 
-def onay_kuyrugu_olustur(alan: CalismaAlani, bulgular: list[Bulgu], esik: float) -> tuple[list[OnayOgesi], int]:
-    """Kodu boş arızalar: tahmini yoksa ya da güveni eşiğin altındaysa insan onayına gider."""
+def onay_kuyrugu_olustur(alan: CalismaAlani, bulgular: list[Bulgu]) -> tuple[list[OnayOgesi], int]:
+    """Kodu boş arızalar: tahmini yoksa ya da tahmin insan onayı gerektiriyorsa (`insan_onayi` = 1) kuyruğa gider."""
     kuyruk, tamamlanan = [], 0
     for b in bulgular:
         satir = alan.conn.execute(
-            "SELECT i.ekipman_id, i.aciklama, t.tahmin_edilen_kod, t.guven_skoru "
+            "SELECT i.ekipman_id, i.aciklama, t.tahmin_edilen_kod, t.guven_skoru, t.insan_onayi "
             "FROM is_emirleri i LEFT JOIN ariza_kodu_tahmin t ON t.is_emri_id = i.is_emri_id "
             "WHERE i._satir = ?",
             (b.satir,),
         ).fetchone()
-        ekipman_id, aciklama, kod, guven = satir
-        if kod is not None and guven is not None and guven >= esik:
+        ekipman_id, aciklama, kod, guven, insan_onayi = satir
+        if kod is not None and insan_onayi == 0:
             tamamlanan += 1
             continue
         durum = "tahmin_bekliyor" if kod is None else "onay_bekliyor"
@@ -233,7 +237,7 @@ def kontrol_et(
     bulgular = karantina_bulgulari + isaret_bulgulari
 
     kuyruk_bulgulari = [b for b in isaret_bulgulari if katalog.kural(b.kural_id).kuyruk == "ariza_kodu_onayi"]
-    onay_kuyrugu, tahminle_tamamlanan = onay_kuyrugu_olustur(alan, kuyruk_bulgulari, katalog.ariza_kodu_guven_esigi)
+    onay_kuyrugu, tahminle_tamamlanan = onay_kuyrugu_olustur(alan, kuyruk_bulgulari)
 
     satir_sayilari = {tablo: alan.satir_sayisi(tablo) for tablo in TABLO_ANAHTARI}
     kural_sonuclari = []
@@ -242,8 +246,7 @@ def kontrol_et(
             ihlal = sum(1 for d in duzeltmeler if d.kural_id == kural.id)
         else:
             ihlal = sum(1 for b in bulgular if b.kural_id == kural.id)
-        payda = satir_sayilari[kural.tablo]
-        kural_sonuclari.append(KuralSonucu(kural, ihlal, ihlal / payda if payda else 0.0))
+        kural_sonuclari.append(KuralSonucu(kural, ihlal, satir_sayilari[kural.tablo]))
 
     return KontrolSonucu(
         kosu_id=kosu_kimligi(alan.kapsam, zaman),

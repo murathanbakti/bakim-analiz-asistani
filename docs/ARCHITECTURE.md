@@ -17,14 +17,14 @@ Bakım mühendislerinin Türkçe sorularını, IT'ye veya rapor ekibine gitmeden
 flowchart LR
     U[Bakım mühendisi] --> UI[Streamlit / CLI]
     UI --> AG[Agent döngüsü]
-    AG <--> LLM[LLM<br/>OpenAI-uyumlu API<br/>OpenAI · Gemini · Ollama · vLLM]
+    AG <--> LLM[Gemini 3.1 Flash-Lite<br/>OpenAI-uyumlu uç nokta]
     AG --> G[SQL Guard<br/>sqlglot + authorizer]
     G --> DB[(bakim_analiz.db<br/>salt okunur)]
     DB --- V[Temiz view katmanı<br/>v_is_emirleri, v_parca_kullanim, ...]
     RAW[(bakim.db ham)] -->|scripts/build_db.py| DB
     PRED[Arıza kodu tahmini] -->|outputs/ariza_kodu_tahminleri.csv| DB
     EV[Eval koşucusu] --> AG
-    NEW[(Yeni aylık parti)] --> DQ[Veri kalitesi hattı<br/>29 kural: düzelt · karantina · işaretle]
+    NEW[(Yeni aylık parti)] --> DQ[Veri kalitesi hattı<br/>28 kural: düzelt · karantina · işaretle]
     DQ -->|dq_duzeltme, dq_karantina| DB
 ```
 
@@ -74,7 +74,7 @@ Bu tanımlar agent prompt'una, eval altın cevaplarına ve dokümanlara aynen gi
 | Parça maliyeti | `v_parca_kullanim.tutar_tl` = adet × güncel birim fiyat (tarihsel fiyat yok) |
 | Planlı bakım payı | Varsayılan: iş emri sayısı bazında `Planlı Bakım / toplam`. Kestirimci ayrı gösterilir; istenirse işçilik saati bazında da verilir |
 | Rulman arızası | `ariza_kodu = 'M01'` |
-| Odak skoru | Ekipman bazında, ağırlıklar açıkça gösterilerek: son 12 ay duruş (normalize) × 0,4 + trend (normalize) × 0,3 + kritiklik (A=1, B=0,6, C=0,3) × 0,2 + son 12 ay parça maliyeti (normalize) × 0,1. Normalize = değer / gruptaki en büyük değer; trend = son 6 ay duruş / önceki 6 ay duruş. Tüm bileşenler 0–1 aralığında olduğu için hiçbir bileşen ağırlığının ötesinde baskın çıkmaz. Agent ham bileşenleri de tablo olarak verir |
+| Odak adayları | Ağırlıklı skor yok. Ekipman başına ölçülen olgular: son 12 ay duruş ve gruptaki payı, son 12 ay arıza sayısı, son 6 ay ve önceki 6 ay duruşu, farkı ve oranı (önceki 0 ise boş), kritiklik harfi, son 12 ay parça maliyeti; son 12 ay duruşa ve son 6 ay artışına göre sıra. Seçimi agent yapar ve uyguladığı kuralı varsayım olarak yazar |
 
 ## 6. Veri kalitesi bulguları
 
@@ -102,7 +102,7 @@ result: AgentResult = answer(soru: str, gecmis: list[dict] | None = None)
 
 Döngü:
 1. Sistem prompt'u: rol, izinli nesnelerin şeması + kolon açıklamaları + örnek değerler, §5 tanımları, referans tarihi, cevap formatı kuralları, birkaç örnek soru→SQL.
-2. Araçlar (OpenAI tool calling): `sql_calistir(sql, amac)` ve `sonuc_ver(cevap, durum, varsayimlar, tablo)`. İsteğe bağlı `sema_getir(nesne)` ve `ornek_degerler(nesne, kolon)`.
+2. Araçlar (OpenAI tool calling), `agent/araclar.py`: test edilmiş beş hesap aracı (`metrik_hesapla`, `artis_testi`, `odak_adaylari`, `stok_durumu`, `varlik_bul`; SQL'leri `semantik/` paketinde, izin listesindeki metrik, kırılım ve filtre adlarından kuruluyor, değerler veritabanındaki listeyle doğrulanıyor), bunların karşılamadığı sorular için yedek yol `sql_calistir(sql, amac)` ve bitiş için `sonuc_ver(cevap, durum, varsayimlar, tablo)`. Hepsi aynı `guard.calistir` yolundan geçiyor. `odak_adaylari` skor hesaplamıyor, ham olguları veriyor; seçimi agent yapıyor ve ardından kırılım ya da artış testi yapılmazsa döngü cevabı bir kez geri çeviriyor.
 3. En fazla 10 adım (`config.AGENT_MAX_ADIM`); SQL hatası modele geri verilir, model düzeltir.
 4. Model `sonuc_ver` ile biter; yapılandırılmış alanlar doğrudan `AgentResult`'a dönüşür.
 
@@ -122,9 +122,9 @@ Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_
 - Etiketli arıza kayıtları (~3.300) eğitim/test havuzu. Mükerrer notlar sızıntı yaratmasın diye bölme, normalize edilmiş not metni üzerinden gruplu yapılır.
 - Karşılaştırılan yöntemler: (1) çoğunluk sınıfı, (2) TF-IDF karakter n-gram + lojistik regresyon, (3) LLM zero-shot (kod listesi + açıklamalar), (4) LLM few-shot (benzer etiketli notlar dinamik örnek olarak).
 - Metrikler: accuracy, macro-F1, confusion matrix, sınıf bazında hata.
-- Güven skoru: LLM'e sözel güven sorulmaz; birden fazla örnekleme oyu, LLM ile TF-IDF modelinin uyuşması ve (sağlayıcı veriyorsa) logprob'lardan türetilir.
-- Çıktı: `outputs/ariza_kodu_tahminleri.csv` (`is_emri_id, tahmin_edilen_kod, guven_skoru, yontem`).
-- Canlı kullanım önerisi: tahmin ham kodun üzerine yazılmaz; ayrı kolonda tutulur, eşik altı insan onayına gider, düzeltmeler örnek havuzuna geri beslenir.
+- Karar: LLM'e sözel güven sorulmaz, formül ya da eşik yok. Not 3 kez sınıflandırılır, en çok oy alan kod seçilir ve model kodu hangi ipucuna dayanarak seçtiğini yazar. İnsan onayına yalnızca mantıksal sorunda gidilir: ekibin hiç girmediği kod, bilinen ifadeyle çelişki, notta talimat şüphesi, LLM'in cevap vermemesi.
+- Çıktı: `outputs/ariza_kodu_tahminleri.csv` (`is_emri_id, tahmin_edilen_kod, guven_skoru, yontem, insan_onayi`; gerekçe `ariza_kodu_tahmin_detay.csv` içinde).
+- Canlı kullanım önerisi: tahmin ham kodun üzerine yazılmaz; ayrı kolonda tutulur, insan onayı gerektiren tahmin (`insan_onayi`) onay kuyruğuna gider, düzeltmeler örnek havuzuna geri beslenir.
 
 ## 9. Eval
 
@@ -137,11 +137,11 @@ Uydurmama: prompt, veride karşılığı olmayan kavramlarda `veri_yok`/`kapsam_
 
 ## 9a. Sürekli veri kalitesi
 
-`src/bakim/veri_kalitesi/` her yüklemede 29 kurallık katalogu (`kurallar.yaml`) koşar. Kurallar bellek içi bir kopyada çalışır; ham tablolar değişmez. Sonuç `dq_duzeltme` ve `dq_karantina` tablolarına yazılır, view'lar düzeltmeyi uygular ve karantinayı dışlar. Koşu geçmişi analiz veritabanından ayrı (`data/kalite/kalite_gecmisi.db`) tutulur; böylece veritabanı her derlemede baştan üretilse de trend kaybolmaz. Ayrıntı `docs/VERI_KALITESI.md`.
+`src/bakim/veri_kalitesi/` her yüklemede 28 kurallık katalogu (`kurallar.yaml`) koşar. Kurallar bellek içi bir kopyada çalışır; ham tablolar değişmez. Sonuç `dq_duzeltme` ve `dq_karantina` tablolarına yazılır, view'lar düzeltmeyi uygular ve karantinayı dışlar. Koşu geçmişi analiz veritabanından ayrı (`data/kalite/kalite_gecmisi.db`) tutulur; böylece veritabanı her derlemede baştan üretilse de trend kaybolmaz. Ayrıntı `docs/VERI_KALITESI.md`.
 
 ## 10. LLM sağlayıcı
 
-Tüm çağrılar `bakim.llm.get_client()` (OpenAI SDK, `LLM_BASE_URL`) üzerinden yapılır. Aynı kod OpenAI, Gemini'nin OpenAI-uyumlu uç noktası, Ollama ve vLLM ile değişiklik yapılmadan çalışır. Model adı `LLM_MODEL` ile verilir. Bu, on-prem geçişin temel argümanıdır: üretimde yalnızca `LLM_BASE_URL` iç ağdaki vLLM sunucusuna çevrilir.
+Tüm çağrılar `bakim.llm.get_client()` üzerinden OpenAI SDK'sıyla, OpenAI-uyumlu bir uç noktaya yapılır. Varsayılan uç Gemini: model `gemini-3.1-flash-lite`, `reasoning_effort=medium`; anahtar `GEMINI_API_KEY`, model `GEMINI_MODEL`, uç nokta `GEMINI_URL` ile verilir. `LLM_URL` tanımlıysa Gemini ayarları kullanılmaz; uç `LLM_URL`, model `LLM_MODEL`, anahtar `LLM_API_KEY` olur ve sağlayıcıya özgü parametre gönderilmez. On-prem geçiş bu üç ayardan ibaret, kod değişmez. qwen3:14b'yi Ollama ile aynı eval setlerinde denedik ve analiz sorularında yetersiz kaldı (12 soruda 5); aday açık model önce eval kapısından geçer (URETIME_ALMA §2).
 
 ## 11. Çalıştırma
 

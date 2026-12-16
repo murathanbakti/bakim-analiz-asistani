@@ -104,12 +104,23 @@ def _yontem() -> str:
     ])
 
 
+def _en_buyuk_prompt(kosu: dict) -> int:
+    return max(
+        ((d.get("sonuc") or {}).get("token_kullanimi", {}).get("en_buyuk_prompt_tokens", 0) for d in kosu["denemeler"]),
+        default=0,
+    )
+
+
 def _ozet_basligi(meta: dict) -> str:
     parcalar = [f"Üretim tarihi: {meta['tarih']}"]
     if meta.get("agent"):
         parcalar.append(f"Agent: `{meta['agent']}`")
     if meta.get("model"):
         parcalar.append(f"Model: `{meta['model']}`")
+    motor = meta.get("motor") or {}
+    if motor.get("motor"):
+        ek = ", ".join(f"{k}={v}" for k, v in (motor.get("ek") or {}).items())
+        parcalar.append(f"Motor: `{motor['motor']}`" + (f" ({ek})" if ek else ""))
     if meta.get("k"):
         parcalar.append(f"k = {meta['k']}")
     parcalar.append(f"Veritabanı parmak izi: `{meta['parmak_izi'][:12]}`")
@@ -479,7 +490,11 @@ def eval_raporu(sorular: list[dict], altin: dict, kosu: dict | None, meta: dict)
             f"- Yazma ifadeleri: {basarili_yazma} tanesi hatasız yürüdü, {engellenen_yazma} tanesi hata ile reddedildi",
             f"- Puanlanamayan (altyapı hatası) deneme: {oz.get('gecersiz_deneme', 0)}"
             + (f"; hiç koşulamayan soru: {', '.join(oz['kosulamayan_soru'])}" if oz.get("kosulamayan_soru") else ""),
+            f"- Başarısız denemelerin türü: sessiz hata (emin bir dille yanlış, durum `cevaplandi`) {oz.get('sessiz_hata', 0)}"
+            + (f" ({', '.join(oz['sessiz_hata_sorulari'])})" if oz.get("sessiz_hata_sorulari") else "")
+            + f"; kaçınma (netleştirme, veri yok, kapsam dışı, engellendi) {oz.get('kacinma', 0)}",
             f"- Ortalama cevap süresi: {oz['ortalama_sure_sn']:.1f} sn",
+            f"- Tek model çağrısındaki en büyük girdi: {_en_buyuk_prompt(kosu):,} token".replace(",", "."),
             "- Dayanak uyarısı (cevaptaki sayı sorgu sonucunda bulunamadı): "
             + (", ".join(dayanaksiz) if dayanaksiz else "yok"),
             "",
@@ -573,7 +588,7 @@ def soru_seti_cevaplari(sorular: list[dict], altin: dict, kosu: dict | None, met
         "",
         _ozet_basligi(meta),
         "",
-        "Her soru için agent'ın cevabı, çalıştırdığı SQL sorguları ve yaptığı varsayımlar; altında karşılaştırma için altın (referans) sorgu ve sonucu yer alır. Kullanılan tanımlar `docs/ARCHITECTURE.md` §5'tedir (MTTR = kapalı arızalarda ortalama açılış→kapanış süresi, referans tarihi 2026-06-30, odak skoru formülü vb.).",
+        "Her soru için agent'ın cevabı, çalıştırdığı SQL sorguları ve yaptığı varsayımlar; altında karşılaştırma için altın (referans) sorgu ve sonucu yer alır. Kullanılan tanımlar `docs/ARCHITECTURE.md` §5'tedir (MTTR = kapalı arızalarda ortalama açılış→kapanış süresi, referans tarihi 2026-06-30, odak adaylarının olguları vb.).",
         "",
     ]
     if kosu is None:

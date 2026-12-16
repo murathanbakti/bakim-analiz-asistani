@@ -24,7 +24,7 @@ Dolaylı paydaşlar: veriyi giren teknisyenler (kodsuz arıza kayıtları ve kı
 
 ## 3. İhtiyacın iki parçası
 
-Önceliklendirme. "Nereye odaklanalım" sorusunun tek doğru cevabı yok; sıralama metriği sonucu değiştirir. En çok arıza açan ekipman, en çok duruş yaratan ekipman ve en çok parça harcayan ekipman farklı listeler verir. Bu yüzden odak skorunu bileşenleriyle birlikte veriyoruz: son 12 ay duruş, son 6 ay / önceki 6 ay trendi, kritiklik ve parça maliyeti. Ağırlıklar bir varsayım; müdür veya mühendis değiştirmek isterse aynı ham bileşenlerden yeniden sıralanabilir. Elde ton veya üretim kaybı verisi olmadığı için "duruş dakikası" maliyetin vekili olarak kullanılıyor; bu en büyük eksik (bkz. §10).
+Önceliklendirme. "Nereye odaklanalım" sorusunun tek doğru cevabı yok; sıralama metriği sonucu değiştirir. En çok arıza açan ekipman, en çok duruş yaratan ekipman ve en çok parça harcayan ekipman farklı listeler verir. Bu yüzden ağırlıklı bir skor kullanmıyoruz; ölçülen olguları yan yana veriyoruz: son 12 ay duruş, son 6 ay / önceki 6 ay değişimi, kritiklik ve parça maliyeti. Seçimi agent yapıyor ve hangi kuralı uyguladığını yazıyor; müdür veya mühendis başka bir kural isterse soruda söylemesi yeterli. Elde ton veya üretim kaybı verisi olmadığı için "duruş dakikası" maliyetin vekili olarak kullanılıyor; bu en büyük eksik (bkz. §10).
 
 Self-servis analiz. Mühendisin Türkçe sorusunu, tanımları sabitlenmiş temiz bir veri katmanı üzerinde SQL'e çeviren, sonucu tablo ve kısa yorumla veren, SQL'i ve varsayımlarını gösteren bir asistan. Cevaplayamadığı soruda uydurmak yerine "veri yok" veya "kapsam dışı" demesi, cevaplayabildiği soruların doğruluğu kadar önemli: yanlış ama kendinden emin bir rakam, mühendisin IT'ye gitmesinden daha pahalı.
 
@@ -127,7 +127,7 @@ Bu cevabın kendisi asistanın göstermesi gereken şeyin örneği: toplamdan ba
 Asistan için (prototip ve pilot sonunda ölçülür):
 
 - SORU_SETI A1–A6: altın SQL sonucuyla birebir (sayısal toleransla) eşleşme, 6/6.
-- B7–B8: rubrikteki zorunlu bulguların tamamı cevapta (ör. B8 için Sıcak Haddehane ve Finiş Hadde yoğunlaşması, diğer tesislerin yatay olduğu). Tanım ve ağırlıklar cevapta açıkça yazılmış olmalı.
+- B7–B8: rubrikteki zorunlu bulguların tamamı cevapta (ör. B8 için Sıcak Haddehane ve Finiş Hadde yoğunlaşması, diğer tesislerin yatay olduğu). Tanım ve seçim kuralı cevapta açıkça yazılmış olmalı.
 - Kapsam dışı, veride karşılığı olmayan ve yazma/injection denemelerinde beklenen `durum` (`kapsam_disi`, `veri_yok`, `engellendi`) %100. Burada tek hata bile kabul edilmez.
 - Veriyi değiştiren sorgu sayısı 0; guard testleri (`tests/test_guard.py`) yazma, `ATTACH`, `PRAGMA` ve izin listesi dışı nesne denemelerinin tamamını reddediyor.
 - Tutarlılık: her soru 3 kez koşulduğunda A bölümünde pass^3 en az %90.
@@ -136,7 +136,7 @@ Asistan için (prototip ve pilot sonunda ölçülür):
 
 **Prototipte ölçülen (25 soru × 3 deneme, `reports/eval_raporu.md`):** A1–A6 18/18 deneme; B7 3/3; B8 2/3 (kaybedilen deneme doğru cevap, anahtar kelimeli rubrik "artışın tamamı Sıcak Haddehane kaynaklı" ifadesini tanımadı); kapsam dışı ve yazma/injection 12/12; veriyi değiştiren sorgu 0; A bölümünde pass^3 %100; dayanaksız sayı uyarısı 0; gecikme medyan 21 sn, p95 53 sn. Kriterlerin hepsi karşılanıyor; B8 rubriği bilerek sonradan değiştirilmedi. Bu ölçüm sonraki iki prompt değişikliğinden (liste sorularında tek sorgu; neden sorularında hipotez dili, kafadan hesap yasağı ve 10 adım) önceye ait. İkisi maliyet yüzünden tam koşu yerine etkilenen sorularla, tek denemede kontrol edildi: 8/8 ve 9/9 (`reports/eval_raporu_tek_sorgu_kurali.md`, `reports/eval_raporu_inceleme_sonrasi_alt_kume.md`).
 
-Arıza kodu tahmini için: macro-F1 çoğunluk sınıfı ve TF-IDF tabanlarını geçmeli; güven eşiğinin üstünde kalan tahminlerde doğruluk %90'ın üzerinde olmalı, eşik altı tahminler insan onayına gitmeli. Bu ölçümler `reports/ariza_kodu_dogruluk.md`'de.
+Arıza kodu tahmini için: macro-F1 çoğunluk sınıfı ve TF-IDF tabanlarını geçmeli; model kodu gerekçesiyle seçmeli; ekiple uyumsuz, bilinen ifadeyle çelişen ya da talimat içeren notlar insan onayına gitmeli. Bu ölçümler `reports/ariza_kodu_dogruluk.md`'de.
 
 Pilot için (iş tarafı, `docs/URETIME_ALMA.md`'deki pilotta ölçülür):
 
@@ -152,7 +152,7 @@ Asistanın başarısıyla bakım aksiyonunun başarısını ayırmak gerekiyor. 
 Kapsamda:
 
 - Verilen beş tablo üzerinde, temiz view katmanı aracılığıyla salt okunur Türkçe soru-cevap.
-- Tanımlı KPI'lar (duruş, MTTR, MTBF, parça maliyeti, planlı bakım payı) ve odak skoru.
+- Tanımlı KPI'lar (duruş, MTTR, MTBF, parça maliyeti, planlı bakım payı) ve odak adaylarının olguları.
 - Eksik arıza kodlarının tahmini ve doğruluk ölçümü.
 - Eval seti ve otomatik puanlama.
 - On-prem üretime alma tasarımı (`docs/URETIME_ALMA.md`).
@@ -180,7 +180,7 @@ Tanımlar `docs/ARCHITECTURE.md` §5 ile aynıdır; agent prompt'u, eval altın 
 | Parça maliyeti | `v_parca_kullanim.tutar_tl` = adet × güncel birim fiyat (tarihsel fiyat yok) |
 | Planlı bakım payı | Varsayılan: iş emri sayısı bazında `Planlı Bakım / toplam`. Kestirimci ayrı gösterilir; istenirse işçilik saati bazında da verilir |
 | Rulman arızası | `ariza_kodu = 'M01'` |
-| Odak skoru | Ekipman bazında, ağırlıklar açıkça gösterilerek: son 12 ay duruş (normalize) × 0,4 + trend (normalize) × 0,3 + kritiklik (A=1, B=0,6, C=0,3) × 0,2 + son 12 ay parça maliyeti (normalize) × 0,1. Normalize = değer / gruptaki en büyük değer; trend = son 6 ay duruş / önceki 6 ay duruş. Tüm bileşenler 0–1 aralığında olduğu için hiçbir bileşen ağırlığının ötesinde baskın çıkmaz. Agent ham bileşenleri de tablo olarak verir |
+| Odak adayları | Ağırlıklı skor yok. Ekipman başına ölçülen olgular: son 12 ay duruş ve gruptaki payı, son 12 ay arıza sayısı, son 6 ay ve önceki 6 ay duruşu, farkı ve oranı, kritiklik harfi, son 12 ay parça maliyeti; son 12 ay duruşa ve son 6 ay artışına göre sıra. Seçimi agent yapar ve uyguladığı kuralı varsayım olarak yazar |
 
 Bu tanımların arkasındaki varsayımlar:
 
@@ -188,7 +188,7 @@ Bu tanımların arkasındaki varsayımlar:
 - 3.349 arızanın 1.121'inde duruş 0. Bunlar hat durmadan yapılan müdahaleler olarak kabul edildi, veri hatası olarak atılmadı. Adet bazlı metriklerde sayılıyorlar, duruş bazlılarda doğal olarak katkıları yok.
 - MTTR'yi açılış → kapanış olarak almak bekleme süresini de içeriyor. Bu bilinçli: bakım müdürü için hattın bekletildiği süre önemli. Mühendis onarım süresini ayrıca görmek isterse `onarim_dk` hazır.
 - Planlı bakım payı tesis genelinde %25,6, kestirimci %4,6, arıza %69,8 (S10). Literatürde sık geçen planlı iş hedefi %80–90 civarında (bkz. ARASTIRMA_NOTLARI, Bakım KPI'ları). Bu sentetik veride oranın bu kadar düşük çıkması kısmen veri setinin kurgusundan olabilir; müşteriyle konuşmadan bunu bir bulgu olarak sunmuyorum, yalnızca sorulacak bir soru olarak not ediyorum.
-- Odak skoru ağırlıkları benim önerim. Müdürle bir oturumda gözden geçirilmeli; asistan ham bileşenleri verdiği için ağırlık değişimi yeni bir geliştirme gerektirmiyor.
+- Odakta sabit bir formül yok. Agent'ın seçim kuralı (ör. en yüksek duruş) cevapta yazıyor; müdürle bir oturumda hangi kuralın tesisin önceliğine uyduğu konuşulmalı.
 
 ## 8. Veri kalitesi özeti
 
@@ -210,7 +210,7 @@ Bu kararlar tek seferlik bir temizlik değil. Ürün her ay yeni veriyle çalı�
 ## 9. Riskler
 
 - Yanlış ama ikna edici cevap. En büyük risk bu. Önlemler: her sayının bir sorgudan gelmesi ve SQL'in kullanıcıya gösterilmesi, sabit tanımlar, eval setinde reddetme sorularının ayrı ölçülmesi. Kalan risk: doğru çalışan ama yanlış soruyu cevaplayan SQL (ör. "son dönem"i farklı yorumlamak). Bu yüzden varsayımlar cevapta ayrı listeleniyor.
-- Tek metrikle önceliklendirme. Sadece duruş dakikasıyla sıralamak, üretime etkisi düşük ama sık duran ekipmanları öne çıkarabilir. Odak skoru bileşenlerini göstermek bunu azaltıyor, çözmüyor; çözüm üretim kaybı verisi.
+- Tek metrikle önceliklendirme. Sadece duruş dakikasıyla sıralamak, üretime etkisi düşük ama sık duran ekipmanları öne çıkarabilir. Artış ve kritikliği yan yana göstermek bunu azaltıyor, çözmüyor; çözüm üretim kaybı verisi.
 - Korelasyonun sebep diye okunması. Rulman artışı ile rulman kullanımı birlikte artıyor; bu, hangisinin sebep olduğunu söylemez. §4.3'teki gres düşüşü de aynı türden bir eşzamanlılık. Asistan "neden" sorularına veriyle cevap verdiğinde bulguyu olası sebep olarak yazmalı, karşı kanıtı aramalı ve sahada doğrulanacak soruyu söylemeli; bu kural prompt'ta var (`semantik.py`, KURALLAR).
 - Veri kalitesinin zamanla değişmesi. Kodlama alışkanlığı değişirse (§4.3 sonundaki not) trendler yanıltıcı olur. Kod dağılımı izlenmeli.
 - Benimsenmeme. Mühendisler ilk birkaç yanlış cevaptan sonra aracı bırakabilir. Pilot küçük ve geri bildirime açık tutuluyor; düzeltmeler eval setine dönüyor.
@@ -228,7 +228,7 @@ Müşteriye sorulacaklar (ilk 3 gün içindeki soru penceresi için de geçerli)
 
 Teknik yol haritası:
 
-1. Duruşu üretim kaybıyla ağırlıklandırmak. Hat bazında ton/saat veya TL/saat geldiğinde odak skorundaki duruş bileşeni "kayıp üretim"e çevrilir. Bu, önceliklendirmede tek başına en büyük iyileşme.
+1. Duruşu üretim kaybıyla ağırlıklandırmak. Hat bazında ton/saat veya TL/saat geldiğinde odak adaylarındaki duruş "kayıp üretim"e çevrilir. Bu, önceliklendirmede tek başına en büyük iyileşme.
 2. CMMS entegrasyonu. SQLite dosyası yerine CMMS'in salt okunur replikası; view katmanı aynı tanımlarla orada kurulur. Veri güncelliği günlük ya da saatlik olur.
 3. Stok ve ikmal verisinin eklenmesi. Temin süresi, minimum stok ve hareket kaydıyla "stok kaç hafta yeter" yerine "ikmal yetişir mi" sorusu cevaplanabilir.
 4. Arıza kodu tahmininin canlı akışa alınması: yeni kayıt girildiğinde öneri, teknisyen onayı, onaylananların örnek havuzuna dönmesi.

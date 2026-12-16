@@ -109,8 +109,9 @@ def markdown(sonuc: KontrolSonucu, gecmis_yolu: Path | None = None) -> str:
         "",
         "## İnsan onayı kuyruğu (arıza kodu)",
         "",
-        f"Güven eşiği {sonuc.katalog.ariza_kodu_guven_esigi}. Eşiğin üstündeki {sonuc.tahminle_tamamlanan} tahmin "
-        "`ariza_kodu_tamamlanmis` kolonunda kaynak `tahmin` olarak kullanılır.",
+        "Tahmin yalnızca modelin oyları oybirliğiyle aynı kodu verdiyse ve ekip ile bilinen ifade kontrollerinden "
+        f"geçtiyse insan onayı olmadan kabul edilir. Bu koşulu sağlayan {sonuc.tahminle_tamamlanan} tahmin "
+        "`ariza_kodu_tamamlanmis` kolonunda kaynak `tahmin` olarak kullanılır; diğerleri aşağıdaki kuyrukta onay bekler.",
         "",
     ]
     if sonuc.onay_kuyrugu:

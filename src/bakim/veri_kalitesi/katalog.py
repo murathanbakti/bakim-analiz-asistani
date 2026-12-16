@@ -29,7 +29,6 @@ class Kural:
     kolon: str | None = None
     degerler: tuple = ()
     kuyruk: str | None = None
-    alarm_esigi: float | None = None
     alarm: bool = True
 
 
@@ -38,8 +37,6 @@ class Katalog:
     versiyon: str
     ozet: str
     kurallar: tuple[Kural, ...]
-    alarm: dict
-    ariza_kodu_guven_esigi: float
 
     def siddete_gore(self, siddet: str) -> list[Kural]:
         return [k for k in self.kurallar if k.siddet == siddet]
@@ -160,7 +157,6 @@ def kural_olustur(tanim: dict) -> Kural:
         kolon=tanim.get("kolon"),
         degerler=tuple(tanim.get("degerler", ())),
         kuyruk=tanim.get("kuyruk"),
-        alarm_esigi=tanim.get("alarm_esigi"),
         alarm=bool(tanim.get("alarm", True)),
     )
 
@@ -178,6 +174,4 @@ def katalog_yukle(yol: Path | None = None) -> Katalog:
         versiyon=str(ham["versiyon"]),
         ozet=hashlib.sha256(metin.encode("utf-8")).hexdigest()[:12],
         kurallar=kurallar,
-        alarm=dict(ham.get("alarm", {})),
-        ariza_kodu_guven_esigi=float(ham.get("ariza_kodu_guven_esigi", 0.6)),
     )

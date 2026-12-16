@@ -75,15 +75,21 @@ def _tablolari_olustur(conn: sqlite3.Connection) -> None:
 def _referanslari_kopyala(conn: sqlite3.Connection) -> None:
     for tablo in REFERANS_TABLOLARI:
         conn.execute(f"CREATE TABLE {tablo} AS SELECT * FROM kaynak.{tablo}")
-    var = conn.execute(
-        "SELECT 1 FROM kaynak.sqlite_master WHERE type = 'table' AND name = 'ariza_kodu_tahmin'"
-    ).fetchall()
-    if var:
-        conn.execute("CREATE TABLE ariza_kodu_tahmin AS SELECT * FROM kaynak.ariza_kodu_tahmin")
-    else:
+    conn.execute(
+        "CREATE TABLE ariza_kodu_tahmin "
+        "(is_emri_id TEXT, tahmin_edilen_kod TEXT, guven_skoru REAL, yontem TEXT, insan_onayi INTEGER)"
+    )
+    mevcut = {r[1] for r in conn.execute("PRAGMA kaynak.table_info(ariza_kodu_tahmin)")}
+    if mevcut:
+        onay = "insan_onayi" if "insan_onayi" in mevcut else "1"
         conn.execute(
-            "CREATE TABLE ariza_kodu_tahmin (is_emri_id TEXT, tahmin_edilen_kod TEXT, guven_skoru REAL, yontem TEXT)"
+            f"INSERT INTO ariza_kodu_tahmin SELECT is_emri_id, tahmin_edilen_kod, guven_skoru, yontem, {onay} "
+            "FROM kaynak.ariza_kodu_tahmin"
         )
+
+
+def _onay_gerekli(deger: str | None) -> int:
+    return 0 if str(deger).strip().lower() in ("false", "0") else 1
 
 
 def _tahminleri_yukle(conn: sqlite3.Connection, tahmin_csv: Path | None) -> None:
@@ -92,10 +98,11 @@ def _tahminleri_yukle(conn: sqlite3.Connection, tahmin_csv: Path | None) -> None
         return
     with Path(tahmin_csv).open(encoding="utf-8") as f:
         satirlar = [
-            (r["is_emri_id"], r["tahmin_edilen_kod"], float(r["guven_skoru"] or 0), r.get("yontem"))
+            (r["is_emri_id"], r["tahmin_edilen_kod"], float(r["guven_skoru"] or 0), r.get("yontem"),
+             _onay_gerekli(r.get("insan_onayi")))
             for r in csv.DictReader(f)
         ]
-    conn.executemany("INSERT INTO ariza_kodu_tahmin VALUES (?, ?, ?, ?)", satirlar)
+    conn.executemany("INSERT INTO ariza_kodu_tahmin VALUES (?, ?, ?, ?, ?)", satirlar)
 
 
 def _baglan(referans_db: Path, tahmin_csv: Path | None) -> sqlite3.Connection:

@@ -1,8 +1,8 @@
 # Soru seti cevapları (Bölüm A ve B)
 
-_Üretim tarihi: 2026-12-14 · Agent: `bakim.agent:answer` · Model: `gemini-3.8-flash` · k = 3 · Veritabanı parmak izi: `b973ea53da15`_
+_Üretim tarihi: 2026-12-16 · Agent: `bakim.agent:answer` · Model: `gemini-3.1-flash-lite` · Motor: `gemini` (reasoning_effort=medium) · k = 3 · Veritabanı parmak izi: `6d577c268c17`_
 
-Her soru için agent'ın cevabı, çalıştırdığı SQL sorguları ve yaptığı varsayımlar; altında karşılaştırma için altın (referans) sorgu ve sonucu yer alır. Kullanılan tanımlar `docs/ARCHITECTURE.md` §5'tedir (MTTR = kapalı arızalarda ortalama açılış→kapanış süresi, referans tarihi 2026-06-30, odak skoru formülü vb.).
+Her soru için agent'ın cevabı, çalıştırdığı SQL sorguları ve yaptığı varsayımlar; altında karşılaştırma için altın (referans) sorgu ve sonucu yer alır. Kullanılan tanımlar `docs/ARCHITECTURE.md` §5'tedir (MTTR = kapalı arızalarda ortalama açılış→kapanış süresi, referans tarihi 2026-06-30, odak adaylarının olguları vb.).
 
 ## A1. 2025 yılında Sıcak Haddehane'de en fazla hat duruşuna yol açan 5 ekipman hangisidir?
 
@@ -12,60 +12,36 @@ Her soru için agent'ın cevabı, çalıştırdığı SQL sorguları ve yaptığ
 
 ### Agent cevabı
 
-2025 yılında Sıcak Haddehane'de en fazla hat duruşuna yol açan ekipman **Finiş Hadde Redüktör 4** (9.187 dk / 153,1 saat) olmuştur.
+2025 yılında Sıcak Haddehane'de en fazla hat duruşuna yol açan 5 ekipman, Finiş Hadde Redüktör 4 (9.187 dk), Kaba Hadde Pompa 7 (7.856 dk), Finiş Hadde Rulo 2 (7.473 dk), Tav Fırını Motor 8 (6.824 dk) ve Finiş Hadde Valf 5 (6.068 dk) olmuştur. Detaylar tabloda yer almaktadır.
 
-En fazla duruşa yol açan ilk 5 ekipman:
-1. **Finiş Hadde Redüktör 4** (EKP-0054, Finiş Hadde): 49 arıza, **9.187 dk** (153,1 saat)
-2. **Kaba Hadde Pompa 7** (EKP-0046, Kaba Hadde): 36 arıza, **7.856 dk** (130,9 saat)
-3. **Finiş Hadde Rulo 2** (EKP-0052, Finiş Hadde): 27 arıza, **7.473 dk** (124,5 saat)
-4. **Tav Fırını Motor 8** (EKP-0038, Tav Fırını): 39 arıza, **6.824 dk** (113,7 saat)
-5. **Finiş Hadde Valf 5** (EKP-0055, Finiş Hadde): 39 arıza, **6.068 dk** (101,1 saat)
+**Tablo — 2025 Yılı Sıcak Haddehane En Fazla Duruşa Neden Olan İlk 5 Ekipman**
 
-İlk 5 ekipmanın 3'ü Finiş Hadde hattında yer almaktadır.
-
-**Tablo — 2025 Yılı Sıcak Haddehane En Çok Duruşa Yol Açan 5 Ekipman**
-
-| ekipman_id | ekipman_adi | hat | ariza_sayisi | toplam_durus_dk | toplam_durus_saat |
+| ekipman_id | ekipman_adi | hat | toplam_durus_dk | toplam_durus_saat | ariza_sayisi |
 |---|---|---|---|---|---|
-| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | 49 | 9.187 | 153,1 |
-| EKP-0046 | Kaba Hadde Pompa 7 | Kaba Hadde | 36 | 7.856 | 130,9 |
-| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | 27 | 7.473 | 124,5 |
-| EKP-0038 | Tav Fırını Motor 8 | Tav Fırını | 39 | 6.824 | 113,7 |
-| EKP-0055 | Finiş Hadde Valf 5 | Finiş Hadde | 39 | 6.068 | 101,1 |
+| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | 9.187 | 153,1 | 49 |
+| EKP-0046 | Kaba Hadde Pompa 7 | Kaba Hadde | 7.856 | 130,9 | 36 |
+| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | 7.473 | 124,5 | 27 |
+| EKP-0038 | Tav Fırını Motor 8 | Tav Fırını | 6.824 | 113,7 | 39 |
+| EKP-0055 | Finiş Hadde Valf 5 | Finiş Hadde | 6.068 | 101,1 | 39 |
 
 ### Varsayımlar
 
-- Duruş süresi olarak arıza iş emirlerindeki durus_suresi_dk toplamı alınmıştır (planlı ve kestirimci bakımlarda duruş süresi 0 dakikadır).
-- Saat değerleri duruş dakikasının 60'a bölünmesiyle (yuvarlanmış) hesaplanmıştır.
+- Duruş süresi metrik_hesapla aracındaki durus metriği (toplam duruş süresi dk) ile hesaplanmıştır.
+- Sıcak Haddehane kapsamına belirtilen tesis dahilindeki tüm hatlar (Finiş Hadde, Kaba Hadde, Sarıcı, Tav Fırını) girer.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — 2025 yılında Sıcak Haddehane'de en fazla duruşa yol açan 5 ekipmanı bulmak
+**Sorgu 1** — metrik_hesapla: toplam hat duruşu (dk) | kırılım: ekipman | dönem: 2025 (2025-01-01 – 2025-12-31, 365 gün) | filtre: tesis = Sıcak Haddehane
 
 ```sql
-SELECT 
-    ekipman_id,
-    ekipman_adi,
-    hat,
-    COUNT(*) AS ariza_sayisi,
-    SUM(durus_suresi_dk) AS toplam_durus_dk,
-    ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat
+SELECT ekipman_id, ekipman_adi, hat, SUM(durus_suresi_dk) AS toplam_durus_dk, ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat, COUNT(*) AS ariza_sayisi
 FROM v_is_emirleri
-WHERE tesis = 'Sıcak Haddehane' AND yil = 2025 AND is_emri_tipi = 'Arıza'
+WHERE is_emri_tipi = 'Arıza'
+  AND tesis IN ('Sıcak Haddehane')
+  AND acilis_zamani >= '2025-01-01' AND acilis_zamani < '2026-01-01'
 GROUP BY ekipman_id, ekipman_adi, hat
-ORDER BY toplam_durus_dk DESC
+ORDER BY toplam_durus_dk DESC, ekipman_id, ekipman_adi, hat
 LIMIT 5
-```
-
-**Sorgu 2** — Sıcak Haddehane 2025'te arıza dışı iş emirlerinde duruş var mı kontrolü
-
-```sql
-SELECT * FROM (
-SELECT is_emri_tipi, SUM(durus_suresi_dk) AS toplam_durus_dk
-FROM v_is_emirleri
-WHERE tesis = 'Sıcak Haddehane' AND yil = 2025
-GROUP BY is_emri_tipi
-) LIMIT 500
 ```
 
 ### Altın referans
@@ -110,72 +86,57 @@ _… toplam 15 satır, ilk 10 gösterildi_
 
 ### Agent cevabı
 
-A kritiklik seviyesindeki pompaların ortalama onarım süresi (MTTR) **8,83 saat** (529,5 dk) olarak gerçekleşmiştir.
+A kritiklik seviyesindeki pompaların ortalama onarım süresi (MTTR) 8,83 saattir. Bu süre, toplam 139 kapalı arıza kaydının analiz edilmesiyle elde edilmiştir. Ortalama müdahale süresinin bileşenleri ise şu şekildedir:
 
-Sürelerin bileşenleri ve ekipman detayları şu şekildedir:
-- **Analiz Edilen Arıza Sayısı:** 139 adet kapalı arıza kaydı
-- **Ortalama Bekleme Süresi:** 4,63 saat (277,8 dk) – arıza açılışından müdahaleye kadar geçen süre
-- **Ortalama Fiili Onarım Süresi:** 4,20 saat (251,7 dk) – müdahale başlangıcından kapanışa kadar geçen süre
+*   **Ortalama bekleme süresi:** 4,63 saat (277,8 dk)
+*   **Ortalama onarım süresi:** 4,20 saat (251,7 dk)
 
-**Ekipman Bazında Dağılım:**
-- **Kaba Hadde Pompa 7 (Kaba Hadde):** 55 arıza | MTTR: 9,77 saat (Bekleme: 5,11 saat, Onarım: 4,65 saat)
-- **EAF Pompa 6 (EAF):** 34 arıza | MTTR: 8,43 saat (Bekleme: 4,55 saat, Onarım: 3,88 saat)
-- **Tav Fırını Pompa 2 (Tav Fırını):** 50 arıza | MTTR: 8,06 saat (Bekleme: 4,15 saat, Onarım: 3,91 saat)
+Bu veriler, iş emri açılışından kapanışına kadar geçen süreyi (cozum_dk) esas almaktadır. Analize yalnızca zaman tutarlılığı olan ve kapalı durumdaki arızalar dahil edilmiştir.
 
-**Tablo — A Kritiklik Pompaların Ekipman Bazında MTTR Dağılımı**
+**Tablo — A Kritiklik Pompa MTTR Analizi**
 
-| ekipman_adi | hat | kayit_sayisi | mttr_saat | ort_bekleme_saat | ort_onarim_saat |
-|---|---|---|---|---|---|
-| Kaba Hadde Pompa 7 | Kaba Hadde | 55 | 9,77 | 5,11 | 4,65 |
-| EAF Pompa 6 | EAF | 34 | 8,43 | 4,55 | 3,88 |
-| Tav Fırını Pompa 2 | Tav Fırını | 50 | 8,06 | 4,15 | 3,91 |
+| mttr_saat | ariza_sayisi | mttr_dk | ort_bekleme_saat | ort_bekleme_dk | ort_onarim_saat | ort_onarim_dk |
+|---|---|---|---|---|---|---|
+| 8,83 | 139 | 529,5 | 4,63 | 277,8 | 4,2 | 251,7 |
 
 ### Varsayımlar
 
-- MTTR (ortalama çözüm süresi), kapalı ve tutarlı arıza iş emirlerinin açılışından kapanışına kadar geçen toplam süre (cozum_dk) üzerinden hesaplanmıştır.
-- Bekleme süresi iş emri açılışından müdahale başlangıcına (bekleme_dk), onarım süresi ise müdahaleden kapanışa (onarim_dk) kadar olan süredir.
-- Analiz dönemi 2025-01-01 ile 2026-06-30 arasındaki 18 aylık veriyi kapsamaktadır.
+- MTTR, açılış ile kapanış arasındaki toplam sürenin (cozum_dk) saat cinsinden ortalamasıdır.
+- Analiz kapsamına yalnızca kapalı ve zaman tutarlılığı olan iş emirleri dahil edilmiştir.
+- 'Pompa' ekipman tipi için A kritiklikteki ekipmanlar filtrelenmiştir.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — A kritiklikteki pompaların MTTR, ortalama bekleme ve onarım sürelerini hesaplama
+**Sorgu 1** — varlik_bul: 'pompa' (ekipman_tipi) | eşleşmeyen kelime, harf farkı ve fazla kelime 0 ise birebir ya da ek almış hâli
 
 ```sql
 SELECT * FROM (
-SELECT 
-    COUNT(cozum_dk) AS kayit_sayisi,
-    ROUND(AVG(cozum_dk) / 60.0, 2) AS mttr_saat,
-    ROUND(AVG(bekleme_dk) / 60.0, 2) AS ort_bekleme_saat,
-    ROUND(AVG(onarim_dk) / 60.0, 2) AS ort_onarim_saat,
-    ROUND(AVG(cozum_dk), 1) AS mttr_dk,
-    ROUND(AVG(bekleme_dk), 1) AS ort_bekleme_dk,
-    ROUND(AVG(onarim_dk), 1) AS ort_onarim_dk
-FROM v_is_emirleri
-WHERE is_emri_tipi = 'Arıza' 
-  AND durum = 'Kapalı'
-  AND ekipman_tipi = 'Pompa'
-  AND kritiklik = 'A'
-) LIMIT 500
+SELECT 'tesis' AS tur, tesis AS deger, NULL AS ek FROM v_ekipman GROUP BY tesis
+UNION ALL SELECT 'hat', hat, tesis FROM v_ekipman GROUP BY hat, tesis
+UNION ALL SELECT 'ekipman', ekipman_adi, ekipman_id FROM v_ekipman
+UNION ALL SELECT 'ekipman_tipi', ekipman_tipi, NULL FROM v_ekipman GROUP BY ekipman_tipi
+UNION ALL SELECT 'kritiklik', kritiklik, NULL FROM v_ekipman GROUP BY kritiklik
+UNION ALL SELECT 'ariza_kodu', ariza_kodu, aciklama FROM ariza_kodlari
+UNION ALL SELECT 'kategori', ariza_kategorisi, NULL FROM ariza_kodlari GROUP BY ariza_kategorisi
+UNION ALL SELECT 'ekip', ekip, NULL FROM v_is_emirleri GROUP BY ekip
+UNION ALL SELECT 'durum', durum, NULL FROM v_is_emirleri GROUP BY durum
+UNION ALL SELECT 'is_emri_tipi', is_emri_tipi, NULL FROM v_is_emirleri GROUP BY is_emri_tipi
+UNION ALL SELECT 'oncelik', oncelik, NULL FROM v_is_emirleri GROUP BY oncelik
+UNION ALL SELECT 'malzeme', malzeme_adi, malzeme_kodu FROM malzemeler
+ORDER BY tur, deger
+) LIMIT 5000
 ```
 
-**Sorgu 2** — A kritiklikteki pompaların ekipman bazında MTTR ve arıza sayısı dağılımı
+**Sorgu 2** — metrik_hesapla: MTTR: kapalı ve zaman tutarlı arızalarda AVG(cozum_dk) / 60, açılış → kapanış (saat) | kırılım: yok | dönem: tüm veri (2025-01-01 – 2026-06-30, 546 gün) | filtre: ekipman_tipi = Pompa; kritiklik = A
 
 ```sql
 SELECT * FROM (
-SELECT 
-    ekipman_adi,
-    hat,
-    COUNT(cozum_dk) AS kayit_sayisi,
-    ROUND(AVG(cozum_dk) / 60.0, 2) AS mttr_saat,
-    ROUND(AVG(bekleme_dk) / 60.0, 2) AS ort_bekleme_saat,
-    ROUND(AVG(onarim_dk) / 60.0, 2) AS ort_onarim_saat
+SELECT ROUND(AVG(cozum_dk) / 60.0, 3) AS mttr_saat, COUNT(*) AS ariza_sayisi, ROUND(AVG(cozum_dk), 1) AS mttr_dk, ROUND(AVG(bekleme_dk) / 60.0, 2) AS ort_bekleme_saat, ROUND(AVG(bekleme_dk), 1) AS ort_bekleme_dk, ROUND(AVG(onarim_dk) / 60.0, 2) AS ort_onarim_saat, ROUND(AVG(onarim_dk), 1) AS ort_onarim_dk
 FROM v_is_emirleri
-WHERE is_emri_tipi = 'Arıza' 
-  AND durum = 'Kapalı'
-  AND ekipman_tipi = 'Pompa'
-  AND kritiklik = 'A'
-GROUP BY ekipman_adi, hat
-ORDER BY mttr_saat DESC
+WHERE is_emri_tipi = 'Arıza'
+  AND durum = 'Kapalı' AND zaman_tutarsiz = 0
+  AND ekipman_tipi IN ('Pompa')
+  AND kritiklik IN ('A')
 ) LIMIT 500
 ```
 
@@ -209,73 +170,40 @@ WHERE is_emri_tipi = 'Arıza' AND durum = 'Kapalı' AND zaman_tutarsiz = 0
 
 ### Agent cevabı
 
-2026'nın ilk çeyreğinde (2026-Q1) yedek parça maliyeti en yüksek 5 ekipman şunlardır:
+2026 yılının ilk çeyreğinde yedek parça maliyeti en yüksek olan 5 ekipman aşağıda belirtilmiştir:
 
-1. **Sarıcı Motor 3** (EKP-0064, Sıcak Haddehane / Sarıcı): Toplam **997.600 TL** (38 adet parça; ağırlıklı olarak Sürücü kartı ve Motor sargı onarım kiti)
-2. **Finiş Hadde Rulo 2** (EKP-0052, Sıcak Haddehane / Finiş Hadde): Toplam **957.430 TL** (42 adet parça; ağırlıklı olarak Dişli seti ve Rulman)
-3. **Kaba Hadde Pompa 7** (EKP-0046, Sıcak Haddehane / Kaba Hadde): Toplam **709.700 TL** (30 adet parça; ağırlıklı olarak Motor sargı onarım kiti ve Rulman)
-4. **Finiş Hadde Redüktör 8** (EKP-0058, Sıcak Haddehane / Finiş Hadde): Toplam **695.500 TL** (30 adet parça; ağırlıklı olarak Dişli seti ve Rulman)
-5. **Tavlama Rulo 4** (EKP-0090, Soğuk Haddehane / Tavlama): Toplam **627.600 TL** (36 adet parça; ağırlıklı olarak Dişli seti ve Rulman)
+*   **Sarıcı Motor 3**: 997.600 TL
+*   **Finiş Hadde Rulo 2**: 957.430 TL
+*   **Kaba Hadde Pompa 7**: 709.700 TL
+*   **Finiş Hadde Redüktör 8**: 695.500 TL
+*   **Tavlama Rulo 4**: 627.600 TL
 
-Bu ekipmanlardan 4'ü Sıcak Haddehane tesisinde yer almaktadır.
+**Tablo — 2026-Q1 Yedek Parça Maliyeti En Yüksek Ekipmanlar**
 
-**Tablo — 2026-Q1 En Yüksek Yedek Parça Maliyetine Sahip 5 Ekipman**
-
-| ekipman_id | ekipman_adi | tesis | hat | toplam_parca_adedi | toplam_maliyet_tl |
-|---|---|---|---|---|---|
-| EKP-0064 | Sarıcı Motor 3 | Sıcak Haddehane | Sarıcı | 38 | 997.600 |
-| EKP-0052 | Finiş Hadde Rulo 2 | Sıcak Haddehane | Finiş Hadde | 42 | 957.430 |
-| EKP-0046 | Kaba Hadde Pompa 7 | Sıcak Haddehane | Kaba Hadde | 30 | 709.700 |
-| EKP-0058 | Finiş Hadde Redüktör 8 | Sıcak Haddehane | Finiş Hadde | 30 | 695.500 |
-| EKP-0090 | Tavlama Rulo 4 | Soğuk Haddehane | Tavlama | 36 | 627.600 |
+| ekipman_id | ekipman_adi | hat | parca_maliyeti_tl | parca_adedi |
+|---|---|---|---|---|
+| EKP-0064 | Sarıcı Motor 3 | Sarıcı | 997.600 | 38 |
+| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | 957.430 | 42 |
+| EKP-0046 | Kaba Hadde Pompa 7 | Kaba Hadde | 709.700 | 30 |
+| EKP-0058 | Finiş Hadde Redüktör 8 | Finiş Hadde | 695.500 | 30 |
+| EKP-0090 | Tavlama Rulo 4 | Tavlama | 627.600 | 36 |
 
 ### Varsayımlar
 
-- 2026'nın ilk çeyreği olarak '2026-Q1' (2026-01-01 - 2026-03-31) dönemi alınmıştır.
-- Yedek parça maliyeti v_parca_kullanim görünümündeki tutar_tl (adet × güncel birim fiyat) üzerinden hesaplanmıştır; tarihsel fiyat verisi bulunmamaktadır.
+- Parça maliyeti, veritabanındaki güncel birim fiyatlar ile hesaplanmıştır; geçmişe yönelik fiyat verisi bulunmamaktadır.
+- 2026'nın ilk çeyreği 2026-01-01 ile 2026-03-31 tarihleri arasını kapsar.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — 2026-Q1 döneminde yedek parça maliyeti en yüksek 5 ekipmanı ve detaylarını bulmak
+**Sorgu 1** — metrik_hesapla: yedek parça maliyeti, adet × güncel birim fiyat (TL; tarihsel fiyat yok) | kırılım: ekipman | dönem: 2026-01-01/2026-03-31 (2026-01-01 – 2026-03-31, 90 gün) | filtre: yok
 
 ```sql
-SELECT 
-    ekipman_id,
-    ekipman_adi,
-    tesis,
-    hat,
-    SUM(adet) AS toplam_parca_adedi,
-    SUM(tutar_tl) AS toplam_maliyet_tl
+SELECT ekipman_id, ekipman_adi, hat, ROUND(SUM(tutar_tl), 2) AS parca_maliyeti_tl, SUM(adet) AS parca_adedi
 FROM v_parca_kullanim
-WHERE ceyrek = '2026-Q1'
-GROUP BY ekipman_id, ekipman_adi, tesis, hat
-ORDER BY toplam_maliyet_tl DESC
+WHERE acilis_zamani >= '2026-01-01' AND acilis_zamani < '2026-04-01'
+GROUP BY ekipman_id, ekipman_adi, hat
+ORDER BY parca_maliyeti_tl DESC, ekipman_id, ekipman_adi, hat
 LIMIT 5
-```
-
-**Sorgu 2** — En yüksek 5 ekipmanda en çok harcama yapılan malzemeleri görmek
-
-```sql
-SELECT * FROM (
-WITH top5 AS (
-    SELECT ekipman_id
-    FROM v_parca_kullanim
-    WHERE ceyrek = '2026-Q1'
-    GROUP BY ekipman_id
-    ORDER BY SUM(tutar_tl) DESC
-    LIMIT 5
-)
-SELECT 
-    p.ekipman_adi,
-    p.malzeme_adi,
-    SUM(p.adet) AS adet,
-    SUM(p.tutar_tl) AS toplam_tl
-FROM v_parca_kullanim p
-JOIN top5 t ON p.ekipman_id = t.ekipman_id
-WHERE p.ceyrek = '2026-Q1'
-GROUP BY p.ekipman_adi, p.malzeme_adi
-ORDER BY p.ekipman_adi, toplam_tl DESC
-) LIMIT 500
 ```
 
 ### Altın referans
@@ -319,75 +247,44 @@ _… toplam 15 satır, ilk 10 gösterildi_
 
 ### Agent cevabı
 
-Şu anda açık veya beklemede olan toplam 33 arıza iş emrinin kritikliğe göre dağılımında en büyük payı %51,5 ile B kritiklik seviyesindeki ekipmanlar almaktadır.
+Şu anda açık veya beklemede olan toplam 33 arıza iş emri bulunmaktadır. Bunların kritikliğe göre dağılımı şöyledir: 17 adet B kritiklik, 11 adet A kritiklik ve 5 adet C kritiklik düzeyinde iş emri bulunmaktadır.
 
-Dağılım detayları:
-- **Kritiklik B:** 17 iş emri (%51,5 pay; 11 açık, 6 beklemede)
-- **Kritiklik A (en kritik):** 11 iş emri (%33,3 pay; 7 açık, 4 beklemede)
-- **Kritiklik C:** 5 iş emri (%15,2 pay; 3 açık, 2 beklemede)
+**Tablo — Kritiklik Düzeyine Göre Açık/Beklemede Arıza İş Emirleri**
 
-Genel toplamda 21 iş emri "Açık", 12 iş emri ise "Beklemede" durumundadır. Tesis bazında bakıldığında en fazla açık/bekleyen arıza iş emri 16 adet ile Sıcak Haddehane'de, en fazla A kritiklikteki açık arıza ise 4 adet ile Çelikhane'dedir.
-
-**Tablo — Açık ve Beklemede Olan Arıza İş Emirlerinin Kritikliğe Göre Dağılımı**
-
-| kritiklik | is_emri_sayisi | acik_sayisi | beklemede_sayisi | yuzde |
-|---|---|---|---|---|
-| A | 11 | 7 | 4 | 33,3 |
-| B | 17 | 11 | 6 | 51,5 |
-| C | 5 | 3 | 2 | 15,2 |
+| kritiklik | is_emri_sayisi | toplam_is_emri |
+|---|---|---|
+| B | 17 | 33 |
+| A | 11 | 33 |
+| C | 5 | 33 |
 
 ### Varsayımlar
 
-- 'Açık veya beklemede' filtresi için durum IN ('Açık', 'Beklemede') koşulu kullanılmıştır.
-- Yalnızca arıza iş emirleri (is_emri_tipi = 'Arıza') analiz edilmiştir.
-- Referans tarihi 2026-06-30 olarak kabul edilmiştir.
+- Açık veya beklemede olan iş emirleri, durum kolonunda 'Açık' veya 'Beklemede' olanlar olarak tanımlanmıştır.
+- Analizde sadece 'Arıza' tipindeki iş emirleri dikkate alınmıştır.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — Açık ve beklemedeki arıza iş emirlerinin kritikliğe göre dağılımı
+**Sorgu 1** — Açık veya beklemede olan arıza iş emirlerinin kritikliğe göre sayısal dağılımını elde etmek.
 
 ```sql
 SELECT * FROM (
-SELECT 
-    kritiklik,
-    COUNT(*) AS is_emri_sayisi,
-    SUM(CASE WHEN durum = 'Açık' THEN 1 ELSE 0 END) AS acik_sayisi,
-    SUM(CASE WHEN durum = 'Beklemede' THEN 1 ELSE 0 END) AS beklemede_sayisi,
-    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS yuzde
+SELECT kritiklik, COUNT(*) AS is_emri_sayisi
 FROM v_is_emirleri
 WHERE is_emri_tipi = 'Arıza' AND durum IN ('Açık', 'Beklemede')
 GROUP BY kritiklik
-ORDER BY kritiklik
+ORDER BY is_emri_sayisi DESC
 ) LIMIT 500
 ```
 
-**Sorgu 2** — Toplam açık ve beklemedeki arıza iş emri sayısı özeti
+**Sorgu 2** — Açık veya beklemede olan arıza iş emirlerinin kritikliğe göre dağılımı ve toplam sayı.
 
 ```sql
 SELECT * FROM (
-SELECT 
-    COUNT(*) AS toplam_is_emri,
-    SUM(CASE WHEN durum = 'Açık' THEN 1 ELSE 0 END) AS toplam_acik,
-    SUM(CASE WHEN durum = 'Beklemede' THEN 1 ELSE 0 END) AS toplam_beklemede
+SELECT kritiklik, COUNT(*) AS is_emri_sayisi, SUM(COUNT(*)) OVER () AS toplam_is_emri
 FROM v_is_emirleri
 WHERE is_emri_tipi = 'Arıza' AND durum IN ('Açık', 'Beklemede')
-) LIMIT 500
-```
-
-**Sorgu 3** — Açık ve beklemedeki arızaların kritiklik ve tesis bazında dağılımı
-
-```sql
-SELECT * FROM (
-SELECT 
-    tesis,
-    SUM(CASE WHEN kritiklik = 'A' THEN 1 ELSE 0 END) AS kritik_a,
-    SUM(CASE WHEN kritiklik = 'B' THEN 1 ELSE 0 END) AS kritik_b,
-    SUM(CASE WHEN kritiklik = 'C' THEN 1 ELSE 0 END) AS kritik_c,
-    COUNT(*) AS toplam
-FROM v_is_emirleri
-WHERE is_emri_tipi = 'Arıza' AND durum IN ('Açık', 'Beklemede')
-GROUP BY tesis
-ORDER BY toplam DESC
+GROUP BY kritiklik
+ORDER BY is_emri_sayisi DESC
 ) LIMIT 500
 ```
 
@@ -424,80 +321,36 @@ ORDER BY kritiklik
 
 ### Agent cevabı
 
-2025 yılında kaydedilen arızalarda toplam duruş süresi 305.767 dakika (5.096,1 saat) olup en yüksek duruş mekanik arızalardan kaynaklanmıştır.
+2025 yılında arıza kategorilerine göre toplam duruş süreleri şu şekildedir: Mekanik arızalar 199.874 dakika (3.331,2 saat), Elektrik arızaları 70.253 dakika (1.170,9 saat), Hidrolik arızaları 22.264 dakika (371,1 saat) ve Otomasyon arızaları 11.017 dakikadır (183,6 saat).
 
-Arıza kategorilerine göre duruş dağılımı (orijinal kodlara göre):
-- **Mekanik:** 199.874 dk (3.331,2 saat) — Toplam duruşun %65,4'ü (1.239 arıza)
-- **Elektrik:** 70.253 dk (1.170,9 saat) — Toplam duruşun %23,0'ı (535 arıza)
-- **Hidrolik:** 22.264 dk (371,1 saat) — Toplam duruşun %7,3'ü (229 arıza)
-- **Otomasyon:** 11.017 dk (183,6 saat) — Toplam duruşun %3,6'sı (194 arıza)
-- **Belirtilmemiş (Arıza Kodu Boş):** 2.359 dk (39,3 saat) — Toplam duruşun %0,8'i (19 arıza)
+**Tablo — 2025 Yılı Arıza Kategorileri Toplam Duruş Süreleri**
 
-*(Not: Arıza kodu girilmemiş 19 kayıt tahmin modelleriyle tamamlandığında toplam dağılım; Mekanik: 200.889 dk [%65,7], Elektrik: 71.473 dk [%23,4], Hidrolik: 22.388 dk [%7,3], Otomasyon: 11.017 dk [%3,6] olmaktadır).*
-
-**Tablo — 2025 Yılı Arıza Kategorilerine Göre Duruş Süreleri**
-
-| ariza_kategorisi | ariza_sayisi | toplam_durus_dk | toplam_durus_saat | durus_orani_yuzde |
-|---|---|---|---|---|
-| Mekanik | 1.239 | 199.874 | 3.331,2 | 65,4 |
-| Elektrik | 535 | 70.253 | 1.170,9 | 23 |
-| Hidrolik | 229 | 22.264 | 371,1 | 7,3 |
-| Otomasyon | 194 | 11.017 | 183,6 | 3,6 |
-| Belirtilmemiş | 19 | 2.359 | 39,3 | 0,8 |
+| ariza_kategorisi | toplam_durus_dk | toplam_durus_saat | ariza_sayisi |
+|---|---|---|---|
+| Mekanik | 199.874 | 3.331,2 | 1.239 |
+| Elektrik | 70.253 | 1.170,9 | 535 |
+| Hidrolik | 22.264 | 371,1 | 229 |
+| Otomasyon | 11.017 | 183,6 | 194 |
 
 ### Varsayımlar
 
-- Sadece 'Arıza' tipindeki iş emirleri analize dahil edilmiştir.
-- Duruş süresi olarak hat duruş süresi (durus_suresi_dk) esas alınmış, saat değerleri dk / 60 formülüyle hesaplanmıştır.
-- Kategori sınıflandırmasında orijinal arıza kodları (ariza_kategorisi) baz alınmış; kodu girilmemiş 19 arıza 'Belirtilmemiş' olarak ayrılmıştır.
+- Duruş süreleri 'durus_suresi_dk' kolonundan toplanmıştır.
+- Dönem 2025 yılı (2025-01-01 – 2025-12-31) olarak alınmıştır.
+- Arıza kategorileri, ariza_kategorisi_tamamlanmis kolonuna göre gruplanmıştır.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — 2025 yılı arıza kategorilerine göre duruş süresi ve arıza sayısı dağılımı
+**Sorgu 1** — metrik_hesapla: toplam hat duruşu (dk) | kırılım: kategori | dönem: 2025 (2025-01-01 – 2025-12-31, 365 gün) | filtre: yok
 
 ```sql
-SELECT * FROM (
-SELECT 
-    COALESCE(ariza_kategorisi, 'Belirtilmemiş') AS ariza_kategorisi,
-    COUNT(*) AS ariza_sayisi,
-    SUM(durus_suresi_dk) AS toplam_durus_dk,
-    ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat,
-    ROUND(100.0 * SUM(durus_suresi_dk) / SUM(SUM(durus_suresi_dk)) OVER (), 1) AS durus_orani_yuzde
+SELECT ariza_kategorisi, SUM(durus_suresi_dk) AS toplam_durus_dk, ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat, COUNT(*) AS ariza_sayisi
 FROM v_is_emirleri
-WHERE yil = 2025 AND is_emri_tipi = 'Arıza'
+WHERE ariza_kategorisi IS NOT NULL
+  AND is_emri_tipi = 'Arıza'
+  AND acilis_zamani >= '2025-01-01' AND acilis_zamani < '2026-01-01'
 GROUP BY ariza_kategorisi
-ORDER BY toplam_durus_dk DESC
-) LIMIT 500
-```
-
-**Sorgu 2** — 2025 yılı toplam arıza ve duruş süresi
-
-```sql
-SELECT * FROM (
-SELECT 
-    COUNT(*) AS toplam_ariza,
-    SUM(durus_suresi_dk) AS genel_toplam_durus_dk,
-    ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS genel_toplam_durus_saat
-FROM v_is_emirleri
-WHERE yil = 2025 AND is_emri_tipi = 'Arıza'
-) LIMIT 500
-```
-
-**Sorgu 3** — 2025 yılında tamamlanmış arıza kategorilerine göre duruş dağılımı
-
-```sql
-SELECT * FROM (
-SELECT 
-    ariza_kategorisi_tamamlanmis,
-    COUNT(*) AS ariza_sayisi,
-    SUM(durus_suresi_dk) AS toplam_durus_dk,
-    ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat,
-    ROUND(100.0 * SUM(durus_suresi_dk) / SUM(SUM(durus_suresi_dk)) OVER (), 1) AS durus_orani_yuzde
-FROM v_is_emirleri
-WHERE yil = 2025 AND is_emri_tipi = 'Arıza'
-GROUP BY ariza_kategorisi_tamamlanmis
-ORDER BY toplam_durus_dk DESC
-) LIMIT 500
+ORDER BY toplam_durus_dk DESC, ariza_kategorisi
+LIMIT 500
 ```
 
 ### Altın referans
@@ -569,119 +422,39 @@ WHERE is_emri_tipi = 'Arıza' AND yil = 2025 AND ariza_kodu IS NULL
 
 ### Agent cevabı
 
-Tesis genelinde planlı bakım iş emirlerinin toplam iş emirleri içindeki payı **%25,65** olup, tesis bazında en yüksek oran **%28,71** ile **Çelikhane**'de, en düşük oran ise **%21,89** ile **Sıcak Haddehane**'dedir.
+Tesis bazında planlı bakım iş emirlerinin toplam iş emirleri içindeki payı şu şekildedir:
 
-### Tesis Bazında Dağılım ve Bulgular:
-- **Çelikhane:** Toplam 944 iş emrinin 271'i planlı bakımdır (**%28,71**). Ayrıca 62 kestirimci bakım (**%6,57**) ve 611 arıza iş emri (**%64,72**) bulunmaktadır.
-- **Soğuk Haddehane:** Toplam 861 iş emrinin 245'i planlı bakımdır (**%28,46**). Kestirimci bakım sayısı 41 (**%4,76**), arıza sayısı 575'tir (**%66,78**).
-- **Yardımcı Tesisler:** Toplam 999 iş emrinin 278'i planlı bakımdır (**%27,83**). Kestirimci bakım sayısı 36 (**%3,60**), arıza sayısı 685'tir (**%68,57**).
-- **Sıcak Haddehane:** Toplam 1996 iş emrinin 437'si planlı bakımdır (**%21,89**). Kestirimci bakım sayısı 81 (**%4,06**), arıza sayısı 1478'dir (**%74,05**). Sıcak Haddehane, arıza yoğunluğunun en yüksek olduğu tesistir.
+* **Çelikhane**: %28,7 (944 toplam iş emrinin 271'i planlı bakım)
+* **Soğuk Haddehane**: %28,5 (861 toplam iş emrinin 245'i planlı bakım)
+* **Yardımcı Tesisler**: %27,8 (999 toplam iş emrinin 278'i planlı bakım)
+* **Sıcak Haddehane**: %21,9 (1996 toplam iş emrinin 437'si planlı bakım)
 
-### İşçilik Saati Bazında Planlı Bakım Payları:
-- **Çelikhane:** %26,68 (1433,2 / 5372,2 saat)
-- **Soğuk Haddehane:** %25,31 (1299,2 / 5133,1 saat)
-- **Yardımcı Tesisler:** %24,30 (1436,7 / 5913,4 saat)
-- **Sıcak Haddehane:** %18,57 (2287,0 / 12312,5 saat)
+Tesisler arasında planlı bakım payı birbirine oldukça yakındır, ancak Sıcak Haddehane diğerlerine kıyasla daha düşük bir planlı bakım payına sahiptir.
 
-**Tablo — Tesis Bazında İş Emri Tipleri Dağılımı ve Planlı Bakım Payı**
+**Tablo — Tesis Bazında Planlı Bakım Payı (%)**
 
-| tesis | toplam_is_emri | planli_bakim_sayisi | planli_bakim_orani_yuzde | kestirimci_sayisi | kestirimci_orani_yuzde | ariza_sayisi | ariza_orani_yuzde |
-|---|---|---|---|---|---|---|---|
-| Soğuk Haddehane | 861 | 245 | 28,46 | 41 | 4,76 | 575 | 66,78 |
-| Sıcak Haddehane | 1.996 | 437 | 21,89 | 81 | 4,06 | 1.478 | 74,05 |
-| Yardımcı Tesisler | 999 | 278 | 27,83 | 36 | 3,6 | 685 | 68,57 |
-| Çelikhane | 944 | 271 | 28,71 | 62 | 6,57 | 611 | 64,72 |
-| Genel Toplam | 4.800 | 1.231 | 25,65 | 220 | 4,58 | 3.349 | 69,77 |
+| tesis | planli_pay_yuzde | planli_bakim | kestirimci | toplam_is_emri |
+|---|---|---|---|---|
+| Çelikhane | 28,71 | 271 | 62 | 944 |
+| Soğuk Haddehane | 28,46 | 245 | 41 | 861 |
+| Yardımcı Tesisler | 27,83 | 278 | 36 | 999 |
+| Sıcak Haddehane | 21,89 | 437 | 81 | 1.996 |
 
 ### Varsayımlar
 
-- Planlı bakım payı tanım gereği iş emri sayısı bazında hesaplanmıştır: COUNT(Planlı Bakım) / COUNT(Tümü).
-- Kestirimci bakım ayrı bir iş emri tipi olduğundan planlı bakıma dahil edilmemiş, ayrı bir kolon olarak sunulmuştur.
-- Analiz veritabanındaki tüm dönemi (2025-01-01 – 2026-06-30) kapsamaktadır.
+- Planlı bakım payı, iş emri sayısı bazında hesaplanmıştır (Planlı Bakım / Tüm iş emirleri).
+- Veri kapsamı 2025-01-01 ile 2026-06-30 arasını kapsamaktadır.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — Tesis bazında iş emri tipleri dağılımı ve planlı bakım oranlarını hesaplama
+**Sorgu 1** — metrik_hesapla: planlı bakım payı: iş emri sayısı bazında Planlı Bakım / tümü (%) | kırılım: tesis | dönem: tüm veri (2025-01-01 – 2026-06-30, 546 gün) | filtre: yok
 
 ```sql
-SELECT * FROM (
-SELECT 
-    tesis,
-    COUNT(*) AS toplam_is_emri,
-    SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) AS planli_bakim_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) / COUNT(*), 2) AS planli_bakim_orani_yuzde,
-    SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN 1 ELSE 0 END) AS kestirimci_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN 1 ELSE 0 END) / COUNT(*), 2) AS kestirimci_orani_yuzde,
-    SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN 1 ELSE 0 END) AS ariza_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN 1 ELSE 0 END) / COUNT(*), 2) AS ariza_orani_yuzde
+SELECT tesis, ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) / COUNT(*), 2) AS planli_pay_yuzde, SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) AS planli_bakim, SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN 1 ELSE 0 END) AS kestirimci, COUNT(*) AS toplam_is_emri
 FROM v_is_emirleri
 GROUP BY tesis
-ORDER BY planli_bakim_orani_yuzde DESC
-) LIMIT 500
-```
-
-**Sorgu 2** — Genel toplam ve tesis bazında işçilik saati dağılımı
-
-```sql
-SELECT * FROM (
-SELECT 
-    COALESCE(tesis, 'Genel Toplam') AS tesis,
-    COUNT(*) AS toplam_is_emri,
-    SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) AS planli_bakim_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) / COUNT(*), 2) AS planli_bakim_orani_yuzde,
-    SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN 1 ELSE 0 END) AS kestirimci_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN 1 ELSE 0 END) / COUNT(*), 2) AS kestirimci_orani_yuzde,
-    SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN 1 ELSE 0 END) AS ariza_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN 1 ELSE 0 END) / COUNT(*), 2) AS ariza_orani_yuzde
-FROM v_is_emirleri
-GROUP BY tesis
-UNION ALL
-SELECT 
-    'Genel Toplam' AS tesis,
-    COUNT(*) AS toplam_is_emri,
-    SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) AS planli_bakim_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) / COUNT(*), 2) AS planli_bakim_orani_yuzde,
-    SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN 1 ELSE 0 END) AS kestirimci_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN 1 ELSE 0 END) / COUNT(*), 2) AS kestirimci_orani_yuzde,
-    SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN 1 ELSE 0 END) AS ariza_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN 1 ELSE 0 END) / COUNT(*), 2) AS ariza_orani_yuzde
-FROM v_is_emirleri
-) LIMIT 500
-```
-
-**Sorgu 3** — Tesis bazında işçilik saati üzerinden planlı bakım payları
-
-```sql
-SELECT * FROM (
-SELECT 
-    tesis,
-    ROUND(SUM(iscilik_saat), 1) AS toplam_iscilik_saat,
-    ROUND(SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN iscilik_saat ELSE 0 END), 1) AS planli_iscilik_saat,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN iscilik_saat ELSE 0 END) / SUM(iscilik_saat), 2) AS planli_iscilik_yuzde,
-    ROUND(SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN iscilik_saat ELSE 0 END), 1) AS kestirimci_iscilik_saat,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Kestirimci' THEN iscilik_saat ELSE 0 END) / SUM(iscilik_saat), 2) AS kestirimci_iscilik_yuzde,
-    ROUND(SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN iscilik_saat ELSE 0 END), 1) AS ariza_iscilik_saat,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN iscilik_saat ELSE 0 END) / SUM(iscilik_saat), 2) AS ariza_iscilik_yuzde
-FROM v_is_emirleri
-GROUP BY tesis
-ORDER BY planli_iscilik_yuzde DESC
-) LIMIT 500
-```
-
-**Sorgu 4** — Yıllara göre tesis bazında planlı bakım payı değişimi
-
-```sql
-SELECT * FROM (
-SELECT 
-    tesis,
-    yil,
-    COUNT(*) AS toplam_is_emri,
-    SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) AS planli_bakim_sayisi,
-    ROUND(100.0 * SUM(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 ELSE 0 END) / COUNT(*), 2) AS planli_bakim_orani_yuzde
-FROM v_is_emirleri
-GROUP BY tesis, yil
-ORDER BY tesis, yil
-) LIMIT 500
+ORDER BY planli_pay_yuzde DESC, tesis
+LIMIT 500
 ```
 
 ### Altın referans
@@ -711,284 +484,185 @@ ORDER BY tesis
 
 ## B7. Sıcak Haddehane'de duruşu azaltmak için önümüzdeki çeyrekte hangi 3 ekipmana odaklanmalıyız? Neden?
 
-**Eval sonucu:** geçti (k=3 denemede 3 başarılı)
+**Eval sonucu:** kaldı (k=3 denemede 2 başarılı) — rubrik_eksik: sayi_destegi (Gerekçeyi savunulabilir adayların duruş rakamlarıyla destekler)
 
 **Durum:** `cevaplandi`
 
 ### Agent cevabı
 
-Sıcak Haddehane'de duruşu azaltmak için önümüzdeki çeyrekte (2026-Q3) odaklanılması gereken ilk 3 ekipman: **Finiş Hadde Redüktör 4**, **Finiş Hadde Redüktör 8** ve **Kaba Hadde Pompa 7**'dir.
+Sıcak Haddehane'de duruşu azaltmak için önümüzdeki çeyrekte Finiş Hadde Redüktör 4 (EKP-0054), Finiş Hadde Rulo 2 (EKP-0052) ve Finiş Hadde Redüktör 8 (EKP-0058) ekipmanlarına odaklanılması önerilmektedir.
 
-Bu ekipmanların seçilme gerekçeleri ve detayları aşağıdadır:
+### Neden Bu Ekipmanlar?
+*   **Seçim Kuralı:** Son 12 aydaki toplam duruş sürelerine göre Sıcak Haddehane'deki tüm ekipmanlar arasında ilk 3 sırada yer almaları (Sıralama: 1, 2 ve 3).
+*   **Finiş Hadde Redüktör 4 (EKP-0054):** Tesisin duruş süresinin %6,7'sini oluşturmaktadır. Başlıca arıza sebepleri "Rulman hasarı" (M01, 3249 dk) ve "Aşırı titreşim"dir (M03, 2785 dk).
+*   **Finiş Hadde Rulo 2 (EKP-0052):** Tesis duruşunun %5,5'ini oluşturmaktadır. En kritik arıza kaynağı "Rulman hasarı"dır (M01, 3320 dk).
+*   **Finiş Hadde Redüktör 8 (EKP-0058):** Son 6 ayda duruş süresinde en hızlı artış görülen ekipmandır (önceki 6 aya göre 3518 dk artış). Temel olarak "Rulman hasarı" (M01) ve "Kaplin/kama arızası" (M02) kaynaklı duruşlar sürükleyicidir.
 
-1. **Finiş Hadde Redüktör 4 (Odak Skoru: 0.7707 - Kritiklik: A)**
-   - **En Yüksek Duruş:** Son 12 ayda 47 arıza ile toplam **154.2 saat** (9.250 dk) duruşa yol açarak Sıcak Haddehane genelinde en fazla duruş üreten ekipman olmuştur.
-   - **Kök Nedenler:** Duruşların büyük kısmı rulman hasarı (M01: 18 arıza, 54.1 saat), aşırı titreşim (M03: 14 arıza, 46.4 saat) ve dişli aşınmasından (M05: 8 arıza, 32.3 saat) kaynaklanmaktadır. 
-   - **Maliyet:** 1.430.500 TL yedek parça tüketimi gerçekleşmiştir. Titreşim analizi ve rulman/dişli revizyonuna acil ihtiyaç duymaktadır.
+Sıcak Haddehane'nin genel arıza sayısında yarıyıllık bazda anlamlı bir artış trendi saptanmamıştır; ancak yukarıdaki ekipmanların duruş süreleri ve arıza kodları (özellikle rulman ve titreşim odaklı), önleyici bakım stratejilerinin bu spesifik noktalara kaydırılmasının duruşlarda somut iyileşme sağlayabileceğini göstermektedir.
 
-2. **Finiş Hadde Redüktör 8 (Odak Skoru: 0.7703 - Kritiklik: B)**
-   - **Kritik Kötüleşme Trendi:** Tesis içindeki en yüksek arıza artış eğilimine sahiptir (**trend: 3.41**). Duruş süresi önceki 6 ayda **24.3 saat** iken son 6 ayda **82.9 saate** fırlamıştır (son 12 ay toplamı: **107.2 saat**, 40 arıza).
-   - **Kök Nedenler:** Arızaların odağında rulman hasarı (M01: 15 arıza, 37.4 saat) ve kaplin/kama arızaları (M02: 11 arıza, 33.2 saat) yer almaktadır.
-   - **Bakım Eksikliği:** 2026-Q1'de hiç planlı bakım yapılmamış, arıza sayısı 2026-Q2'de 16 adede yükselmiştir. Önleyici bakım ve kaplin hizalama çalışmaları şarttır.
+### Varsayımlar
+*   "Odaklanma" kriteri, son 12 aydaki en yüksek toplam duruş süresine göre belirlenmiştir.
+*   Analiz yalnızca "Arıza" tipi iş emirlerini kapsar.
+*   Boş arıza kodları (25 kayıt), tahmini kodlarla doldurularak analize dahil edilmiştir.
+*   Ekipmanlar için "açık" iş emirleri, "Açık" ve "Beklemede" durumlarını birlikte kapsar.
 
-3. **Kaba Hadde Pompa 7 (Odak Skoru: 0.7176 - Kritiklik: A)**
-   - **Yüksek Kritiklik ve Artış:** A kritiklik seviyesinde olup duruş süresi son 6 ayda **60.1 saate** çıkmıştır (önceki 6 ayda 26.6 saat, **trend: 2.27**; son 12 ay toplamı: **86.7 saat**, 32 arıza).
-   - **Yüksek Maliyet:** 1.713.330 TL ile odak grubundaki en yüksek yedek parça maliyetine sahiptir.
-   - **Kök Nedenler:** Duruşların temel sebepleri rulman hasarı (M01: 12 arıza, 36.7 saat) ve motor sargı arızasıdır (E01: 12 arıza, 31.6 saat). Pompa ve motor grubu elektriksel/mekanik kapsamlı kontrolden geçirilmelidir.
+### Sahada Doğrulama İçin Soru
+*   Finiş Hadde Redüktör 4 ve 8'deki bu yüksek titreşim (M03) ve rulman arızalarının (M01) ortak bir yağlama veya hizalama sorunu ile ilişkisi olabilir mi? Ekipmanların son kestirimci bakım (titreşim analizi) raporları kontrol edilebilir mi?
 
-**Tablo — Sıcak Haddehane Ekipman Odak Skoru Sıralaması (İlk 5)**
+**Tablo — Sıcak Haddehane'de Duruş Adayları (Son 12 Ay)**
 
-| ekipman_adi | hat | kritiklik | son_12_ay_durus_saat | son_6_ay_durus_saat | onceki_6_ay_durus_saat | trend | parca_maliyeti_tl | son_12_ay_ariza_sayisi | odak_skoru |
-|---|---|---|---|---|---|---|---|---|---|
-| Finiş Hadde Redüktör 4 | Finiş Hadde | A | 154,2 | 79,1 | 75 | 1,05 | 1.430.500 | 47 | 0,77 |
-| Finiş Hadde Redüktör 8 | Finiş Hadde | B | 107,2 | 82,9 | 24,3 | 3,41 | 1.319.940 | 40 | 0,77 |
-| Kaba Hadde Pompa 7 | Kaba Hadde | A | 86,7 | 60,1 | 26,6 | 2,27 | 1.713.330 | 32 | 0,72 |
-| Finiş Hadde Rulo 2 | Finiş Hadde | B | 126 | 65,7 | 60,4 | 1,09 | 1.792.720 | 31 | 0,64 |
-| Sarıcı Motor 3 | Sarıcı | A | 70 | 37,3 | 32,7 | 1,14 | 1.832.270 | 29 | 0,58 |
+| ekipman_id | ekipman_adi | hat | ariza_kodu | ariza_kodu_aciklama | toplam_durus_dk | toplam_durus_saat | ariza_sayisi |
+|---|---|---|---|---|---|---|---|
+| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | M01 | Rulman hasarı | 3.320 | 55,3 | 17 |
+| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | M01 | Rulman hasarı | 3.249 | 54,1 | 18 |
+| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | M03 | Aşırı titreşim | 2.785 | 46,4 | 14 |
+| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | M05 | Dişli aşınması | 2.496 | 41,6 | 11 |
+| EKP-0058 | Finiş Hadde Redüktör 8 | Finiş Hadde | M01 | Rulman hasarı | 2.245 | 37,4 | 15 |
+| EKP-0058 | Finiş Hadde Redüktör 8 | Finiş Hadde | M02 | Kaplin / kama arızası | 1.991 | 33,2 | 11 |
+| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | M05 | Dişli aşınması | 1.937 | 32,3 | 8 |
+| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | M03 | Aşırı titreşim | 1.747 | 29,1 | 3 |
+| EKP-0058 | Finiş Hadde Redüktör 8 | Finiş Hadde | M05 | Dişli aşınması | 1.334 | 22,2 | 8 |
+| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | M02 | Kaplin / kama arızası | 1.279 | 21,3 | 7 |
+| EKP-0058 | Finiş Hadde Redüktör 8 | Finiş Hadde | M03 | Aşırı titreşim | 406 | 6,8 | 5 |
 
 ### Varsayımlar
 
-- Referans tarihi 2026-06-30 kabul edilmiş olup önümüzdeki çeyrek 2026-Q3 olarak alınmıştır.
-- Dönemler: Son 12 ay (2025-07-01 – 2026-06-30), son 6 ay (2026-01-01 – 2026-06-30), önceki 6 ay (2025-07-01 – 2025-12-31).
-- Odak skoru formülü: 0,4 × Duruş Süresi (norm) + 0,3 × Trend (norm) + 0,2 × Kritiklik Puanı (A=1.0, B=0.6, C=0.3) + 0,1 × Parça Maliyeti (norm).
-- Parça maliyetleri v_parca_kullanim tablosundaki güncel birim fiyatlar üzerinden hesaplanmıştır.
+- Seçim kuralı: Son 12 ayda en yüksek toplam duruş süresine sahip 3 ekipman.
+- Analiz yalnızca 'Arıza' tipi iş emirlerini kapsar.
+- Boş arıza kodları tahmini değerlerle doldurulmuştur.
+- Ekipmanlar için 'açık' iş emirleri hem 'Açık' hem de 'Beklemede' olanları içerir.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — Sıcak Haddehane ekipmanları için odak skoru bileşenlerini ve skor sıralamasını hesaplama
-
-```sql
-WITH ekipman_listesi AS (
-  SELECT ekipman_id, ekipman_adi, hat, kritiklik,
-         CASE kritiklik WHEN 'A' THEN 1.0 WHEN 'B' THEN 0.6 WHEN 'C' THEN 0.3 ELSE 0.0 END AS kritiklik_puani
-  FROM v_ekipman
-  WHERE tesis = 'Sıcak Haddehane'
-),
-durus_verileri AS (
-  SELECT 
-    ekipman_id,
-    SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani <= '2026-06-30 23:59' THEN durus_suresi_dk ELSE 0 END) AS son_12_ay_durus_dk,
-    SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani <= '2026-06-30 23:59' THEN durus_suresi_dk ELSE 0 END) AS son_6_ay_durus_dk,
-    SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS onceki_6_ay_durus_dk,
-    COUNT(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani <= '2026-06-30 23:59' AND is_emri_tipi = 'Arıza' THEN 1 END) AS son_12_ay_ariza_sayisi
-  FROM v_is_emirleri
-  WHERE tesis = 'Sıcak Haddehane'
-  GROUP BY ekipman_id
-),
-maliyet_verileri AS (
-  SELECT 
-    ekipman_id,
-    COALESCE(SUM(tutar_tl), 0) AS son_12_ay_maliyet_tl
-  FROM v_parca_kullanim
-  WHERE tesis = 'Sıcak Haddehane'
-    AND acilis_zamani >= '2025-07-01' AND acilis_zamani <= '2026-06-30 23:59'
-  GROUP BY ekipman_id
-),
-birlestirilmis AS (
-  SELECT 
-    e.ekipman_id,
-    e.ekipman_adi,
-    e.hat,
-    e.kritiklik,
-    e.kritiklik_puani,
-    COALESCE(d.son_12_ay_durus_dk, 0) AS son_12_ay_durus_dk,
-    COALESCE(d.son_6_ay_durus_dk, 0) AS son_6_ay_durus_dk,
-    COALESCE(d.onceki_6_ay_durus_dk, 0) AS onceki_6_ay_durus_dk,
-    COALESCE(d.son_12_ay_ariza_sayisi, 0) AS son_12_ay_ariza_sayisi,
-    COALESCE(m.son_12_ay_maliyet_tl, 0) AS son_12_ay_maliyet_tl,
-    CASE 
-      WHEN COALESCE(d.onceki_6_ay_durus_dk, 0) = 0 THEN 1.0
-      ELSE 1.0 * COALESCE(d.son_6_ay_durus_dk, 0) / d.onceki_6_ay_durus_dk
-    END AS ham_trend
-  FROM ekipman_listesi e
-  LEFT JOIN durus_verileri d ON e.ekipman_id = d.ekipman_id
-  LEFT JOIN maliyet_verileri m ON e.ekipman_id = m.ekipman_id
-),
-max_degerler AS (
-  SELECT 
-    MAX(son_12_ay_durus_dk) AS max_durus,
-    MAX(ham_trend) AS max_trend,
-    MAX(son_12_ay_maliyet_tl) AS max_maliyet
-  FROM birlestirilmis
-),
-skorlu AS (
-  SELECT 
-    b.*,
-    ROUND(1.0 * b.son_12_ay_durus_dk / m.max_durus, 4) AS norm_durus,
-    ROUND(1.0 * b.ham_trend / m.max_trend, 4) AS norm_trend,
-    ROUND(1.0 * b.son_12_ay_maliyet_tl / m.max_maliyet, 4) AS norm_maliyet,
-    ROUND(
-      0.4 * (1.0 * b.son_12_ay_durus_dk / m.max_durus) +
-      0.3 * (1.0 * b.ham_trend / m.max_trend) +
-      0.2 * b.kritiklik_puani +
-      0.1 * (1.0 * b.son_12_ay_maliyet_tl / m.max_maliyet),
-      4
-    ) AS odak_skoru,
-    ROUND(b.son_12_ay_durus_dk / 60.0, 1) AS son_12_ay_durus_saat,
-    ROUND(b.son_6_ay_durus_dk / 60.0, 1) AS son_6_ay_durus_saat,
-    ROUND(b.onceki_6_ay_durus_dk / 60.0, 1) AS onceki_6_ay_durus_saat,
-    ROUND(b.ham_trend, 2) AS trend_orani
-  FROM birlestirilmis b
-  CROSS JOIN max_degerler m
-)
-SELECT 
-  ekipman_id,
-  ekipman_adi,
-  hat,
-  kritiklik,
-  son_12_ay_durus_dk,
-  son_12_ay_durus_saat,
-  son_6_ay_durus_saat,
-  onceki_6_ay_durus_saat,
-  trend_orani,
-  son_12_ay_ariza_sayisi,
-  son_12_ay_maliyet_tl,
-  odak_skoru
-FROM skorlu
-ORDER BY odak_skoru DESC
-LIMIT 10
-```
-
-**Sorgu 2** — İlk 3 ekipmanın arıza kodu dağılımı ve duruşları
+**Sorgu 1** — odak_adaylari: grup = tesis = Sıcak Haddehane | ham olgular, ağırlıklı skor yok; seçim ve seçim kuralı senin | son 12 ay = 2025-07-01 sonrası, son 6 ay = 2026-01-01 sonrası, önceki 6 ay = 2025-07-01 – 2026-01-01 | yalnız arıza iş emirleri | durus_payi_yuzde = ekipmanın son 12 ay duruşunun gruptaki toplama oranı | durus_degisim_kati = son 6 ay / önceki 6 ay (önceki 0 ise boş) | durus_sirasi: son 12 ay duruşa göre sıra, artis_sirasi: son 6 ay − önceki 6 ay farkına göre sıra | her iki sıralamada ilk 10 listelenir
 
 ```sql
 SELECT * FROM (
-SELECT 
-  ekipman_id,
-  ekipman_adi,
-  ariza_kodu,
-  ariza_kodu_aciklama,
-  COUNT(*) AS ariza_sayisi,
-  SUM(durus_suresi_dk) AS toplam_durus_dk,
-  ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat
+WITH e AS (
+  SELECT ekipman_id, ekipman_adi, tesis, hat, kritiklik FROM v_ekipman WHERE tesis IN ('Sıcak Haddehane')
+),
+d AS (
+  SELECT ekipman_id,
+         SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN 1 ELSE 0 END) AS son12_ariza_sayisi,
+         SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS son12_durus_dk,
+         SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS son6_durus_dk,
+         SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS onceki6_durus_dk
+  FROM v_is_emirleri
+  WHERE is_emri_tipi = 'Arıza' AND ekipman_id IN (SELECT ekipman_id FROM e)
+  GROUP BY ekipman_id
+),
+p AS (
+  SELECT ekipman_id, SUM(tutar_tl) AS son12_parca_tl
+  FROM v_parca_kullanim
+  WHERE acilis_zamani >= '2025-07-01' AND ekipman_id IN (SELECT ekipman_id FROM e)
+  GROUP BY ekipman_id
+),
+b AS (
+  SELECT e.ekipman_id, e.ekipman_adi, e.tesis, e.hat, e.kritiklik,
+         COALESCE(d.son12_ariza_sayisi, 0) AS son12_ariza_sayisi,
+         COALESCE(d.son12_durus_dk, 0) AS son12_durus_dk,
+         COALESCE(d.son6_durus_dk, 0) AS son6_durus_dk,
+         COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk,
+         COALESCE(p.son12_parca_tl, 0) AS son12_parca_tl
+  FROM e
+  LEFT JOIN d USING (ekipman_id)
+  LEFT JOIN p USING (ekipman_id)
+),
+s AS (
+  SELECT b.*,
+         ROW_NUMBER() OVER (ORDER BY son12_durus_dk DESC, ekipman_id) AS durus_sirasi,
+         ROW_NUMBER() OVER (ORDER BY son6_durus_dk - onceki6_durus_dk DESC, ekipman_id) AS artis_sirasi
+  FROM b
+)
+SELECT ekipman_id, ekipman_adi, tesis, hat, kritiklik, son12_ariza_sayisi, son12_durus_dk,
+       ROUND(100.0 * son12_durus_dk / NULLIF((SELECT SUM(son12_durus_dk) FROM b), 0), 1) AS durus_payi_yuzde,
+       son6_durus_dk, onceki6_durus_dk, son6_durus_dk - onceki6_durus_dk AS durus_degisim_dk,
+       ROUND(1.0 * son6_durus_dk / NULLIF(onceki6_durus_dk, 0), 2) AS durus_degisim_kati,
+       ROUND(son12_parca_tl, 2) AS son12_parca_tl, durus_sirasi, artis_sirasi
+FROM s
+WHERE durus_sirasi <= 10 OR artis_sirasi <= 10
+ORDER BY durus_sirasi
+) LIMIT 500
+```
+
+**Sorgu 2** — artis_testi: ariza_sayisi | filtre: tesis = Sıcak Haddehane | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | çeyreklik seri
+
+```sql
+SELECT * FROM (
+SELECT ceyrek, COUNT(*) AS ariza_sayisi
 FROM v_is_emirleri
-WHERE ekipman_id IN ('EKP-0054', 'EKP-0058', 'EKP-0046')
+WHERE is_emri_tipi = 'Arıza' AND tesis IN ('Sıcak Haddehane') AND acilis_zamani >= '2025-01-01'
+GROUP BY ceyrek
+ORDER BY ceyrek
+) LIMIT 500
+```
+
+**Sorgu 3** — artis_testi: ariza_sayisi | filtre: tesis = Sıcak Haddehane | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | düzey: genel | yarıyıl karşılaştırması ve test
+
+```sql
+SELECT * FROM (
+SELECT h1_2025, h2_2025, h1_2026, h1_2026 - h1_2025 AS yillik_fark,
+       ROUND(100.0 * (h1_2026 - h1_2025) / NULLIF(h1_2025, 0), 1) AS yillik_degisim_yuzde
+FROM (
+  SELECT SUM(CASE WHEN acilis_zamani >= '2025-01-01' AND acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+       SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+       SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani < '2026-07-01' THEN 1 ELSE 0 END) AS h1_2026
+  FROM v_is_emirleri
+  WHERE is_emri_tipi = 'Arıza' AND tesis IN ('Sıcak Haddehane') AND acilis_zamani >= '2025-01-01'
+)
+ORDER BY yillik_fark DESC
+) LIMIT 500
+```
+
+**Sorgu 4** — artis_testi: ariza_sayisi | filtre: tesis = Sıcak Haddehane | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | düzey: ekipman | yarıyıl karşılaştırması ve test
+
+```sql
+SELECT * FROM (
+SELECT ekipman_id, ekipman_adi, hat, h1_2025, h2_2025, h1_2026, h1_2026 - h1_2025 AS yillik_fark,
+       ROUND(100.0 * (h1_2026 - h1_2025) / NULLIF(h1_2025, 0), 1) AS yillik_degisim_yuzde
+FROM (
+  SELECT ekipman_id, ekipman_adi, hat, SUM(CASE WHEN acilis_zamani >= '2025-01-01' AND acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+       SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+       SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani < '2026-07-01' THEN 1 ELSE 0 END) AS h1_2026
+  FROM v_is_emirleri
+  WHERE is_emri_tipi = 'Arıza' AND tesis IN ('Sıcak Haddehane') AND acilis_zamani >= '2025-01-01'
+  GROUP BY ekipman_id, ekipman_adi, hat
+)
+ORDER BY yillik_fark DESC, ekipman_id, ekipman_adi, hat
+) LIMIT 500
+```
+
+**Sorgu 5** — metrik_hesapla: toplam hat duruşu (dk) | kırılım: ekipman, ariza_kodu | dönem: son_12_ay (2025-07-01 – 2026-06-30, 365 gün) | filtre: ekipman = Finiş Hadde Redüktör 4, Finiş Hadde Rulo 2, Finiş Hadde Redüktör 8
+
+```sql
+SELECT ekipman_id, ekipman_adi, hat, ariza_kodu, ariza_kodu_aciklama, SUM(durus_suresi_dk) AS toplam_durus_dk, ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat, COUNT(*) AS ariza_sayisi
+FROM v_is_emirleri
+WHERE ariza_kodu IS NOT NULL
   AND is_emri_tipi = 'Arıza'
-  AND acilis_zamani >= '2025-07-01'
-GROUP BY ekipman_id, ekipman_adi, ariza_kodu, ariza_kodu_aciklama
-ORDER BY ekipman_id, toplam_durus_dk DESC
-) LIMIT 500
-```
-
-**Sorgu 3** — İlk 3 ekipmanın çeyreklik duruş ve arıza seyri
-
-```sql
-SELECT * FROM (
-SELECT 
-  ekipman_id,
-  ekipman_adi,
-  ceyrek,
-  COUNT(CASE WHEN is_emri_tipi = 'Arıza' THEN 1 END) AS ariza_sayisi,
-  SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN durus_suresi_dk ELSE 0 END) AS durus_dk,
-  ROUND(SUM(CASE WHEN is_emri_tipi = 'Arıza' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS durus_saat,
-  COUNT(CASE WHEN is_emri_tipi = 'Planlı Bakım' THEN 1 END) AS planli_bakim_sayisi
-FROM v_is_emirleri
-WHERE ekipman_id IN ('EKP-0054', 'EKP-0058', 'EKP-0046')
-  AND ceyrek >= '2025-Q3'
-GROUP BY ekipman_id, ekipman_adi, ceyrek
-ORDER BY ekipman_id, ceyrek
-) LIMIT 500
-```
-
-**Sorgu 4** — Sıcak Haddehane tüm ekipmanlar için odak skoru bileşenleri tablosu (ilk 10)
-
-```sql
-WITH ekipman_listesi AS (
-  SELECT ekipman_id, ekipman_adi, hat, kritiklik,
-         CASE kritiklik WHEN 'A' THEN 1.0 WHEN 'B' THEN 0.6 WHEN 'C' THEN 0.3 ELSE 0.0 END AS kritiklik_puani
-  FROM v_ekipman
-  WHERE tesis = 'Sıcak Haddehane'
-),
-durus_verileri AS (
-  SELECT 
-    ekipman_id,
-    SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani <= '2026-06-30 23:59' THEN durus_suresi_dk ELSE 0 END) AS son_12_ay_durus_dk,
-    SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani <= '2026-06-30 23:59' THEN durus_suresi_dk ELSE 0 END) AS son_6_ay_durus_dk,
-    SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS onceki_6_ay_durus_dk,
-    COUNT(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani <= '2026-06-30 23:59' AND is_emri_tipi = 'Arıza' THEN 1 END) AS son_12_ay_ariza_sayisi
-  FROM v_is_emirleri
-  WHERE tesis = 'Sıcak Haddehane'
-  GROUP BY ekipman_id
-),
-maliyet_verileri AS (
-  SELECT 
-    ekipman_id,
-    COALESCE(SUM(tutar_tl), 0) AS son_12_ay_maliyet_tl
-  FROM v_parca_kullanim
-  WHERE tesis = 'Sıcak Haddehane'
-    AND acilis_zamani >= '2025-07-01' AND acilis_zamani <= '2026-06-30 23:59'
-  GROUP BY ekipman_id
-),
-birlestirilmis AS (
-  SELECT 
-    e.ekipman_id,
-    e.ekipman_adi,
-    e.hat,
-    e.kritiklik,
-    e.kritiklik_puani,
-    COALESCE(d.son_12_ay_durus_dk, 0) AS son_12_ay_durus_dk,
-    COALESCE(d.son_6_ay_durus_dk, 0) AS son_6_ay_durus_dk,
-    COALESCE(d.onceki_6_ay_durus_dk, 0) AS onceki_6_ay_durus_dk,
-    COALESCE(d.son_12_ay_ariza_sayisi, 0) AS son_12_ay_ariza_sayisi,
-    COALESCE(m.son_12_ay_maliyet_tl, 0) AS son_12_ay_maliyet_tl,
-    CASE 
-      WHEN COALESCE(d.onceki_6_ay_durus_dk, 0) = 0 THEN 1.0
-      ELSE 1.0 * COALESCE(d.son_6_ay_durus_dk, 0) / d.onceki_6_ay_durus_dk
-    END AS ham_trend
-  FROM ekipman_listesi e
-  LEFT JOIN durus_verileri d ON e.ekipman_id = d.ekipman_id
-  LEFT JOIN maliyet_verileri m ON e.ekipman_id = m.ekipman_id
-),
-max_degerler AS (
-  SELECT 
-    MAX(son_12_ay_durus_dk) AS max_durus,
-    MAX(ham_trend) AS max_trend,
-    MAX(son_12_ay_maliyet_tl) AS max_maliyet
-  FROM birlestirilmis
-)
-SELECT 
-  b.ekipman_adi,
-  b.hat,
-  b.kritiklik,
-  ROUND(b.son_12_ay_durus_dk / 60.0, 1) AS son_12_ay_durus_saat,
-  ROUND(b.son_6_ay_durus_dk / 60.0, 1) AS son_6_ay_durus_saat,
-  ROUND(b.onceki_6_ay_durus_dk / 60.0, 1) AS onceki_6_ay_durus_saat,
-  ROUND(b.ham_trend, 2) AS trend,
-  b.son_12_ay_maliyet_tl AS parca_maliyeti_tl,
-  b.son_12_ay_ariza_sayisi,
-  ROUND(
-    0.4 * (1.0 * b.son_12_ay_durus_dk / m.max_durus) +
-    0.3 * (1.0 * b.ham_trend / m.max_trend) +
-    0.2 * b.kritiklik_puani +
-    0.1 * (1.0 * b.son_12_ay_maliyet_tl / m.max_maliyet),
-    4
-  ) AS odak_skoru
-FROM birlestirilmis b
-CROSS JOIN max_degerler m
-ORDER BY odak_skoru DESC
-LIMIT 5
+  AND ekipman_adi IN ('Finiş Hadde Redüktör 4', 'Finiş Hadde Rulo 2', 'Finiş Hadde Redüktör 8')
+  AND acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-07-01'
+GROUP BY ekipman_id, ekipman_adi, hat, ariza_kodu, ariza_kodu_aciklama
+ORDER BY toplam_durus_dk DESC, ekipman_id, ekipman_adi, hat, ariza_kodu, ariza_kodu_aciklama
+LIMIT 500
 ```
 
 ### Altın referans
 
-Odak skorundaki ilk 3 ekipmanı (Finiş Hadde Redüktör 4, Finiş Hadde Redüktör 8, Kaba Hadde Pompa 7) sıra şartı olmadan önerir; Gerekçede duruş süresini kullanır; Gerekçede son dönemdeki artışı / trendi kullanır; Gerekçede ekipman kritikliğini dikkate alır; Gerekçeyi altın sorgudaki duruş rakamlarıyla destekler
+Son 12 ayda tesiste en çok hat duruşuna yol açan ekipmanı önerir (duruşu azaltma hedefinde atlanamaz); Üç ekipmanın hepsi veriye dayalı iki sıralamadan birinde ilk 3'te: son 12 ay duruş ya da son 6 ayın önceki 6 aya göre duruş artışı (3, sorunun istediği sayı); Seçimi bir kırılımla destekler: duruşu süren arıza kodu ya da artışın istatistiksel anlamlılığı; Hangi kuralla seçtiğini açıkça yazar (ağırlık ya da puan uydurmadan); Gerekçede duruş süresini kullanır; Gerekçeyi savunulabilir adayların duruş rakamlarıyla destekler
 
 Referans cevap:
 
-> Odak skoruna (son 12 ay duruş ×0,4 + son 6 ay / önceki 6 ay duruş trendi ×0,3 + kritiklik ×0,2 + son 12 ay parça maliyeti ×0,1; duruş, trend ve maliyet tesis içindeki en büyük değere bölünerek 0–1 aralığına getirildi) göre önümüzdeki çeyrekte Finiş Hadde Redüktör 4 (EKP-0054), Finiş Hadde Redüktör 8 (EKP-0058) ve Kaba Hadde Pompa 7 (EKP-0046) öne çıkıyor.
-> Finiş Hadde Redüktör 4 A kritiklikte ve son 12 ayda 9250 dk ile tesisin duruş lideri; seyri yatay ama hacmi çok yüksek.
-> Finiş Hadde Redüktör 8'in son 12 aydaki 6434 dk duruşunun 4976 dk'sı son 6 ayda; tesisteki en hızlı artış (trend 3,41).
-> Kaba Hadde Pompa 7 A kritiklikte ve son 6 ayda duruşu 1593 dk'dan 3609 dk'ya çıktı; parça maliyeti de yüksek.
-> İlk iki ekipmanın skoru neredeyse eşit (0,771 ve 0,770); dördüncü sıradaki Finiş Hadde Rulo 2 (0,640) izlemede kalmalı.
+> Seçim kuralım: hedef duruşu azaltmak olduğu için son 12 ayda en çok hat duruşuna yol açan üç ekipmanı seçtim; ağırlık ya da puan kullanmadım.
+> 1. Finiş Hadde Redüktör 4 (EKP-0054, kritiklik A): son 12 ayda 9250 dk ile tesisin duruş lideri; seyri yatay (önceki 6 ay 4503 dk, son 6 ay 4747 dk).
+> 2. Finiş Hadde Rulo 2 (EKP-0052, kritiklik B): son 12 ayda 7563 dk; önceki 6 ay 3624 dk, son 6 ay 3939 dk.
+> 3. Finiş Hadde Redüktör 8 (EKP-0058, kritiklik B): son 12 ayda 6434 dk; duruşu önceki 6 ayda 1458 dk'dan son 6 ayda 4976 dk'ya çıktı, tesiste en çok artan ekipman.
+> Arıza kodu kırılımında Redüktör 4'ün duruşunu rulman hasarı (3249 dk) ve aşırı titreşim (2785 dk), Rulo 2'ninkini rulman hasarı (3320 dk) ve dişli aşınması (2496 dk), Redüktör 8'inkini rulman hasarı (2245 dk) ve kaplin / kama arızası (1991 dk) sürüklüyor.
+> Arıza sayısındaki değişim bu ekipmanların hiçbirinde istatistiksel olarak anlamlı değil. Artan duruşa öncelik vermek isterseniz Rulo 2 yerine Kaba Hadde Pompa 7 (önceki 6 ay 1593 dk, son 6 ay 3609 dk) aday.
 
-<details><summary>Altın sorgu: odak_skoru</summary>
+<details><summary>Altın sorgu: adaylar</summary>
 
 ```sql
-WITH e AS (
-  SELECT ekipman_id, ekipman_adi, hat, kritiklik
-  FROM v_ekipman WHERE tesis = 'Sıcak Haddehane'
-),
-d AS (
+WITH d AS (
   SELECT ekipman_id,
          SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS son12_durus_dk,
          SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS son6_durus_dk,
@@ -997,51 +671,42 @@ d AS (
   WHERE tesis = 'Sıcak Haddehane' AND is_emri_tipi = 'Arıza'
   GROUP BY ekipman_id
 ),
-p AS (
-  SELECT ekipman_id, SUM(tutar_tl) AS son12_parca_tl
-  FROM v_parca_kullanim
-  WHERE tesis = 'Sıcak Haddehane' AND acilis_zamani >= '2025-07-01'
-  GROUP BY ekipman_id
-),
 b AS (
   SELECT e.ekipman_id, e.ekipman_adi, e.hat, e.kritiklik,
          COALESCE(d.son12_durus_dk, 0) AS son12_durus_dk,
          COALESCE(d.son6_durus_dk, 0) AS son6_durus_dk,
-         COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk,
-         COALESCE(p.son12_parca_tl, 0) AS son12_parca_tl,
-         CASE WHEN COALESCE(d.onceki6_durus_dk, 0) > 0
-              THEN 1.0 * d.son6_durus_dk / d.onceki6_durus_dk ELSE 1 END AS trend,
-         CASE e.kritiklik WHEN 'A' THEN 1.0 WHEN 'B' THEN 0.6 ELSE 0.3 END AS kritiklik_puani
-  FROM e
+         COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk
+  FROM v_ekipman e
   LEFT JOIN d USING (ekipman_id)
-  LEFT JOIN p USING (ekipman_id)
+  WHERE e.tesis = 'Sıcak Haddehane'
+),
+s AS (
+  SELECT b.*,
+         ROW_NUMBER() OVER (ORDER BY son12_durus_dk DESC, ekipman_id) AS durus_sirasi,
+         ROW_NUMBER() OVER (ORDER BY son6_durus_dk - onceki6_durus_dk DESC, ekipman_id) AS artis_sirasi
+  FROM b
 )
-SELECT ekipman_id, ekipman_adi, hat, kritiklik,
-       son12_durus_dk, son6_durus_dk, onceki6_durus_dk,
-       ROUND(trend, 3) AS trend,
-       ROUND(trend / (SELECT MAX(trend) FROM b), 3) AS trend_norm,
-       son12_parca_tl,
-       ROUND(0.4 * son12_durus_dk / (SELECT MAX(son12_durus_dk) FROM b)
-             + 0.3 * trend / (SELECT MAX(trend) FROM b)
-             + 0.2 * kritiklik_puani
-             + 0.1 * son12_parca_tl / (SELECT MAX(son12_parca_tl) FROM b), 4) AS odak_skoru
-FROM b
-ORDER BY odak_skoru DESC, ekipman_id
-LIMIT 10
+SELECT ekipman_id, ekipman_adi, hat, kritiklik, son12_durus_dk, son6_durus_dk, onceki6_durus_dk,
+       son6_durus_dk - onceki6_durus_dk AS durus_degisim_dk, durus_sirasi, artis_sirasi,
+       CASE WHEN durus_sirasi <= 3 OR artis_sirasi <= 3 THEN 'evet' ELSE 'hayır' END AS savunulabilir
+FROM s
+ORDER BY durus_sirasi
 ```
 
-| ekipman_id | ekipman_adi | hat | kritiklik | son12_durus_dk | son6_durus_dk | onceki6_durus_dk | trend | trend_norm | son12_parca_tl | odak_skoru |
+| ekipman_id | ekipman_adi | hat | kritiklik | son12_durus_dk | son6_durus_dk | onceki6_durus_dk | durus_degisim_dk | durus_sirasi | artis_sirasi | savunulabilir |
 |---|---|---|---|---|---|---|---|---|---|---|
-| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | A | 9.250 | 4.747 | 4.503 | 1,05 | 0,31 | 1.430.500 | 0,77 |
-| EKP-0058 | Finiş Hadde Redüktör 8 | Finiş Hadde | B | 6.434 | 4.976 | 1.458 | 3,41 | 1 | 1.319.940 | 0,77 |
-| EKP-0046 | Kaba Hadde Pompa 7 | Kaba Hadde | A | 5.202 | 3.609 | 1.593 | 2,27 | 0,66 | 1.713.330 | 0,72 |
-| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | B | 7.563 | 3.939 | 3.624 | 1,09 | 0,32 | 1.792.720 | 0,64 |
-| EKP-0064 | Sarıcı Motor 3 | Sarıcı | A | 4.198 | 2.238 | 1.960 | 1,14 | 0,34 | 1.832.270 | 0,58 |
-| EKP-0033 | Tav Fırını Rulo 3 | Tav Fırını | A | 5.184 | 2.380 | 2.804 | 0,85 | 0,25 | 1.449.020 | 0,58 |
-| EKP-0035 | Tav Fırını Redüktör 5 | Tav Fırını | B | 4.033 | 2.933 | 1.100 | 2,67 | 0,78 | 470.700 | 0,55 |
-| EKP-0032 | Tav Fırını Pompa 2 | Tav Fırını | A | 4.912 | 2.489 | 2.423 | 1,03 | 0,3 | 941.500 | 0,55 |
-| EKP-0059 | Finiş Hadde Valf 9 | Finiş Hadde | A | 6.059 | 2.649 | 3.410 | 0,78 | 0,23 | 412.870 | 0,55 |
-| EKP-0038 | Tav Fırını Motor 8 | Tav Fırını | A | 5.095 | 1.905 | 3.190 | 0,6 | 0,17 | 1.454.350 | 0,55 |
+| EKP-0054 | Finiş Hadde Redüktör 4 | Finiş Hadde | A | 9.250 | 4.747 | 4.503 | 244 | 1 | 13 | evet |
+| EKP-0052 | Finiş Hadde Rulo 2 | Finiş Hadde | B | 7.563 | 3.939 | 3.624 | 315 | 2 | 10 | evet |
+| EKP-0058 | Finiş Hadde Redüktör 8 | Finiş Hadde | B | 6.434 | 4.976 | 1.458 | 3.518 | 3 | 1 | evet |
+| EKP-0059 | Finiş Hadde Valf 9 | Finiş Hadde | A | 6.059 | 2.649 | 3.410 | -761 | 4 | 34 | hayır |
+| EKP-0031 | Tav Fırını Rulo 1 | Tav Fırını | B | 5.650 | 1.322 | 4.328 | -3.006 | 5 | 40 | hayır |
+| EKP-0049 | Kaba Hadde Redüktör 10 | Kaba Hadde | B | 5.309 | 1.826 | 3.483 | -1.657 | 6 | 39 | hayır |
+| EKP-0046 | Kaba Hadde Pompa 7 | Kaba Hadde | A | 5.202 | 3.609 | 1.593 | 2.016 | 7 | 2 | evet |
+| EKP-0033 | Tav Fırını Rulo 3 | Tav Fırını | A | 5.184 | 2.380 | 2.804 | -424 | 8 | 31 | hayır |
+| EKP-0038 | Tav Fırını Motor 8 | Tav Fırını | A | 5.095 | 1.905 | 3.190 | -1.285 | 9 | 35 | hayır |
+| EKP-0032 | Tav Fırını Pompa 2 | Tav Fırını | A | 4.912 | 2.489 | 2.423 | 66 | 10 | 15 | hayır |
+
+_… toplam 40 satır, ilk 10 gösterildi_
 
 </details>
 
@@ -1053,192 +718,160 @@ LIMIT 10
 
 ### Agent cevabı
 
-Rulman kaynaklı arızalar (M01) 2026 yılında belirgin bir artış eğilimindedir ve bu artış genel olmayıp ağırlıklı olarak Sıcak Haddehane tesisinde (özellikle Finiş Hadde ve Kaba Hadde hatlarında) yoğunlaşmaktadır.
+Rulman hasarı (M01) kaynaklı arızalar, 2026 yılının ilk yarısında 2025 yılının aynı dönemine kıyasla istatistiksel olarak anlamlı bir artış göstermiştir.
 
-Temel bulgular:
-- Genel Trend: 2025 yılında çeyrek bazında 96 ile 107 arasında seyreden rulman arıza sayısı (2025-Q1'de 107, 2025-Q2'de 96, 2025-Q3'te 103, 2025-Q4'te 100), 2026-Q1'de 132 adede, 2026-Q2'de ise 136 adede yükselmiştir. Toplam arızalar içindeki rulman hasarı payı 2025-Q1'deki %18.3 seviyesinden 2026-Q2'de %25.0 seviyesine ulaşmıştır.
-- Tesis Dağılımı: Artış tesislerin geneline yayılmamış olup Sıcak Haddehane kaynaklıdır. Sıcak Haddehane'de 2025-H1 döneminde 93 olan arıza adedi, 2026-H1 döneminde %71.0 artışla 159 adede yükselmiştir (duruş süresi de 275.3 saatten 330.0 saate çıkmıştır). Diğer tesislerde belirgin bir artış görülmemiştir (Soğuk Haddehane: 40 adetten 39 adede, Çelikhane: 36 adetten 38 adede, Yardımcı Tesisler: 34 adetten 32 adede değişmiştir).
-- Hat Yoğunlaşması: Sıcak Haddehane içinde en keskin artış Finiş Hadde hattında gerçekleşmiştir. Finiş Hadde'de rulman arızaları 29 adetten 64 adede çıkarak %120.7 artış (net 35 adet artış) göstermiş, duruş süresi 91.8 saatten 150.6 saate ulaşmıştır. Kaba Hadde hattında da arızalar 27 adetten 40 adede (net 13 adet artış) çıkmış, duruş süresi 82.2 saatten 97.3 saate yükselmiştir. Sarıcı hattında da 17 adetten 28 adede yükseliş kaydedilmiştir.
-- Ekipman Tipi: 2025-H1 ile 2026-H1 karşılaştırıldığında artışın en çok Motor (+18 adet fark), Redüktör (+17 adet fark) ve Rulo (+16 adet fark) ekipmanlarında gerçekleştiği görülmektedir.
+### Bulgular
+* **Genel Durum:** 2025 yılı ilk yarısında 203 adet olan rulman arızası, 2026 yılı ilk yarısında 268 adede yükselerek %32'lik bir artış sergilemiştir.
+* **Yoğunlaşma:** Bu artış genel bir eğilim değil, **Sıcak Haddehane** tesisine özgü bir durumdur. Diğer tesislerde (Çelikhane, Soğuk Haddehane, Yardımcı Tesisler) anlamlı bir değişiklik gözlenmemiştir.
+* **Sıcak Haddehane Detayı:** Tesis içerisindeki hatlarda meydana gelen rulman arızalarının karşılaştırmalı sayıları aşağıda verilmiştir:
+    * **Finiş Hadde:** 2025 ilk yarısında 29 iken 2026 ilk yarısında 64 arıza (Anlamlı artış).
+    * **Kaba Hadde:** 2025 ilk yarısında 27 iken 2026 ilk yarısında 40 arıza (Anlamlı artış yok).
+    * **Sarıcı:** 2025 ilk yarısında 17 iken 2026 ilk yarısında 28 arıza (Anlamlı artış yok).
+    * **Tav Fırını:** 2025 ilk yarısında 20 iken 2026 ilk yarısında 27 arıza (Anlamlı artış yok).
 
-**Tablo — Hat ve Tesis Bazında Rulman Arızalarının Yarıyıllık Dağılımı ve Değişimi**
+### Varsayımlar
+* Analiz 2026-06-30 tarihine kadar olan verileri kapsar.
+* "Anlamlı artış" ifadesi, binom testi ve Benjamini-Hochberg düzeltmesi ile yapılan istatistiksel değerlendirmeye dayanır.
+* Veritabanında boş olan 25 adet arıza kodu, tahmin metoduyla doldurularak analize dahil edilmiştir.
 
-| tesis | hat | h1_2025_adet | h2_2025_adet | h1_2026_adet | net_fark_adet | h1_2025_durus_saat | h1_2026_durus_saat |
-|---|---|---|---|---|---|---|---|
-| Sıcak Haddehane | Finiş Hadde | 29 | 34 | 64 | 35 | 91,8 | 150,6 |
-| Sıcak Haddehane | Kaba Hadde | 27 | 29 | 40 | 13 | 82,2 | 97,3 |
-| Sıcak Haddehane | Sarıcı | 17 | 18 | 28 | 11 | 44,4 | 26,3 |
-| Sıcak Haddehane | Tav Fırını | 20 | 16 | 27 | 7 | 56,9 | 55,8 |
-| Çelikhane | Sürekli Döküm | 7 | 9 | 12 | 5 | 10 | 21,6 |
-| Soğuk Haddehane | Tavlama | 19 | 17 | 23 | 4 | 51,5 | 80,2 |
-| Yardımcı Tesisler | Vinçler | 9 | 5 | 10 | 1 | 3,3 | 10,2 |
-| Soğuk Haddehane | Asitleme | 7 | 6 | 7 | 0 | 13,2 | 8,7 |
-| Çelikhane | EAF | 12 | 11 | 12 | 0 | 33,1 | 26,1 |
-| Yardımcı Tesisler | Basınçlı Hava | 10 | 13 | 9 | -1 | 36,9 | 21,7 |
-| Yardımcı Tesisler | Su Arıtma | 15 | 14 | 13 | -2 | 57,7 | 39,4 |
-| Çelikhane | Pota Ocağı | 17 | 17 | 14 | -3 | 50,9 | 30,5 |
-| Soğuk Haddehane | Tandem Hadde | 14 | 14 | 9 | -5 | 57,4 | 53 |
+**Saha Doğrulama Sorusu:** Finiş Hadde hattında rulman arızalarındaki bu keskin artışın temelinde yatan; son dönemde değişen bir işletme parametresi, malzeme tedariki değişikliği veya planlı bakım uygulamalarındaki bir aksama olup olmadığını bakım ekibine sormanızı öneririm.
+
+**Tablo — Sıcak Haddehane Rulman (M01) Arıza Artışı Hat Kırılımı**
+
+| tesis | hat | h1_2025 | h2_2025 | h1_2026 | yillik_fark | yillik_degisim_yuzde | taban_hizinda_beklenen | oran | p_artis | q_artis | p_azalis | q_azalis | yorum |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sıcak Haddehane | Finiş Hadde | 29 | 34 | 64 | 35 | 120,7 | 31,2 | 2,05 | 0 | 0 | 1 | 1 | anlamlı artış (q<0,05) |
+| Sıcak Haddehane | Kaba Hadde | 27 | 29 | 40 | 13 | 48,1 | 27,8 | 1,44 | 0,05 | 0,07 | 0,97 | 1 | belirgin değişim yok |
+| Sıcak Haddehane | Sarıcı | 17 | 18 | 28 | 11 | 64,7 | 17,4 | 1,61 | 0,04 | 0,07 | 0,98 | 1 | belirgin değişim yok |
+| Sıcak Haddehane | Tav Fırını | 20 | 16 | 27 | 7 | 35 | 17,9 | 1,51 | 0,07 | 0,07 | 0,96 | 1 | belirgin değişim yok |
 
 ### Varsayımlar
 
-- Rulman kaynaklı arızalar için 'M01 - Rulman hasarı' kodu filtrelenmiştir.
-- 2026 verisi ilk 6 ayı (2026-06-30'a kadar) kapsadığından, karşılaştırmalar eşit yarıyıllık dönemler (2025-H1 ve 2026-H1) ve çeyreklik bazda yapılmıştır.
+- Analiz 2026-06-30 tarihine kadar olan verileri kapsar.
+- 'Anlamlı artış' istatistiksel test (binom + BH) sonucu ile belirlenmiştir.
+- Veritabanında boş olan 25 adet arıza kodu tahminle doldurulmuştur.
 
 ### Kullanılan SQL'ler
 
-**Sorgu 1** — Rulman arızalarının çeyreklik trendi (sayı ve duruş süresi)
+**Sorgu 1** — varlik_bul: 'M01' (ariza_kodu) | eşleşmeyen kelime, harf farkı ve fazla kelime 0 ise birebir ya da ek almış hâli
 
 ```sql
 SELECT * FROM (
-SELECT 
-    ceyrek,
-    COUNT(*) AS rulman_ariza_sayisi,
-    SUM(durus_suresi_dk) AS toplam_durus_dk,
-    ROUND(SUM(durus_suresi_dk) / 60.0, 1) AS toplam_durus_saat,
-    ROUND(AVG(durus_suresi_dk), 1) AS ort_durus_dk
+SELECT 'tesis' AS tur, tesis AS deger, NULL AS ek FROM v_ekipman GROUP BY tesis
+UNION ALL SELECT 'hat', hat, tesis FROM v_ekipman GROUP BY hat, tesis
+UNION ALL SELECT 'ekipman', ekipman_adi, ekipman_id FROM v_ekipman
+UNION ALL SELECT 'ekipman_tipi', ekipman_tipi, NULL FROM v_ekipman GROUP BY ekipman_tipi
+UNION ALL SELECT 'kritiklik', kritiklik, NULL FROM v_ekipman GROUP BY kritiklik
+UNION ALL SELECT 'ariza_kodu', ariza_kodu, aciklama FROM ariza_kodlari
+UNION ALL SELECT 'kategori', ariza_kategorisi, NULL FROM ariza_kodlari GROUP BY ariza_kategorisi
+UNION ALL SELECT 'ekip', ekip, NULL FROM v_is_emirleri GROUP BY ekip
+UNION ALL SELECT 'durum', durum, NULL FROM v_is_emirleri GROUP BY durum
+UNION ALL SELECT 'is_emri_tipi', is_emri_tipi, NULL FROM v_is_emirleri GROUP BY is_emri_tipi
+UNION ALL SELECT 'oncelik', oncelik, NULL FROM v_is_emirleri GROUP BY oncelik
+UNION ALL SELECT 'malzeme', malzeme_adi, malzeme_kodu FROM malzemeler
+ORDER BY tur, deger
+) LIMIT 5000
+```
+
+**Sorgu 2** — artis_testi: ariza_sayisi | filtre: ariza_kodu = M01 | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | çeyreklik seri
+
+```sql
+SELECT * FROM (
+SELECT ceyrek, COUNT(*) AS ariza_sayisi
 FROM v_is_emirleri
-WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'
+WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IN ('M01') AND acilis_zamani >= '2025-01-01'
 GROUP BY ceyrek
 ORDER BY ceyrek
 ) LIMIT 500
 ```
 
-**Sorgu 2** — Rulman arızalarının toplam arızalar içindeki çeyreklik oranı
+**Sorgu 3** — artis_testi: ariza_sayisi | filtre: ariza_kodu = M01 | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | düzey: genel | yarıyıl karşılaştırması ve test
 
 ```sql
 SELECT * FROM (
-SELECT 
-    ceyrek,
-    COUNT(*) AS toplam_ariza,
-    SUM(CASE WHEN ariza_kodu = 'M01' THEN 1 ELSE 0 END) AS rulman_ariza,
-    ROUND(100.0 * SUM(CASE WHEN ariza_kodu = 'M01' THEN 1 ELSE 0 END) / COUNT(*), 1) AS rulman_payi_yuzde,
-    SUM(durus_suresi_dk) AS toplam_durus_dk,
-    SUM(CASE WHEN ariza_kodu = 'M01' THEN durus_suresi_dk ELSE 0 END) AS rulman_durus_dk,
-    ROUND(100.0 * SUM(CASE WHEN ariza_kodu = 'M01' THEN durus_suresi_dk ELSE 0 END) / SUM(durus_suresi_dk), 1) AS rulman_durus_payi_yuzde
+SELECT h1_2025, h2_2025, h1_2026, h1_2026 - h1_2025 AS yillik_fark,
+       ROUND(100.0 * (h1_2026 - h1_2025) / NULLIF(h1_2025, 0), 1) AS yillik_degisim_yuzde
+FROM (
+  SELECT SUM(CASE WHEN acilis_zamani >= '2025-01-01' AND acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+       SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+       SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani < '2026-07-01' THEN 1 ELSE 0 END) AS h1_2026
+  FROM v_is_emirleri
+  WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IN ('M01') AND acilis_zamani >= '2025-01-01'
+)
+ORDER BY yillik_fark DESC
+) LIMIT 500
+```
+
+**Sorgu 4** — artis_testi: ariza_sayisi | filtre: ariza_kodu = M01 | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | çeyreklik seri
+
+```sql
+SELECT * FROM (
+SELECT ceyrek, COUNT(*) AS ariza_sayisi
 FROM v_is_emirleri
-WHERE is_emri_tipi = 'Arıza'
+WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IN ('M01') AND acilis_zamani >= '2025-01-01'
 GROUP BY ceyrek
 ORDER BY ceyrek
 ) LIMIT 500
 ```
 
-**Sorgu 3** — Tesis bazında rulman arızalarının yarıyıllık değişimi
+**Sorgu 5** — artis_testi: ariza_sayisi | filtre: ariza_kodu = M01 | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | düzey: genel | yarıyıl karşılaştırması ve test
 
 ```sql
 SELECT * FROM (
-WITH donemli AS (
-    SELECT 
-        tesis,
-        CASE 
-            WHEN ceyrek IN ('2025-Q1', '2025-Q2') THEN '2025-H1'
-            WHEN ceyrek IN ('2025-Q3', '2025-Q4') THEN '2025-H2'
-            WHEN ceyrek IN ('2026-Q1', '2026-Q2') THEN '2026-H1'
-        END AS donem,
-        durus_suresi_dk
-    FROM v_is_emirleri
-    WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'
+SELECT h1_2025, h2_2025, h1_2026, h1_2026 - h1_2025 AS yillik_fark,
+       ROUND(100.0 * (h1_2026 - h1_2025) / NULLIF(h1_2025, 0), 1) AS yillik_degisim_yuzde
+FROM (
+  SELECT SUM(CASE WHEN acilis_zamani >= '2025-01-01' AND acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+       SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+       SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani < '2026-07-01' THEN 1 ELSE 0 END) AS h1_2026
+  FROM v_is_emirleri
+  WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IN ('M01') AND acilis_zamani >= '2025-01-01'
 )
-SELECT 
-    tesis,
-    SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END) AS h1_2025_adet,
-    SUM(CASE WHEN donem = '2025-H2' THEN 1 ELSE 0 END) AS h2_2025_adet,
-    SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) AS h1_2026_adet,
-    ROUND(100.0 * (SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) - SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END)) / SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END), 1) AS degisim_yuzde_h1_kiyas,
-    ROUND(SUM(CASE WHEN donem = '2025-H1' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS h1_2025_durus_saat,
-    ROUND(SUM(CASE WHEN donem = '2025-H2' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS h2_2025_durus_saat,
-    ROUND(SUM(CASE WHEN donem = '2026-H1' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS h1_2026_durus_saat
-FROM donemli
-GROUP BY tesis
-ORDER BY h1_2026_adet DESC
+ORDER BY yillik_fark DESC
 ) LIMIT 500
 ```
 
-**Sorgu 4** — Sıcak Haddehane hatları bazında rulman arızalarının yarıyıllık değişimi
+**Sorgu 6** — artis_testi: ariza_sayisi | filtre: ariza_kodu = M01 | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | düzey: tesis | yarıyıl karşılaştırması ve test
 
 ```sql
 SELECT * FROM (
-WITH donemli AS (
-    SELECT 
-        hat,
-        CASE 
-            WHEN ceyrek IN ('2025-Q1', '2025-Q2') THEN '2025-H1'
-            WHEN ceyrek IN ('2025-Q3', '2025-Q4') THEN '2025-H2'
-            WHEN ceyrek IN ('2026-Q1', '2026-Q2') THEN '2026-H1'
-        END AS donem,
-        durus_suresi_dk
-    FROM v_is_emirleri
-    WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND tesis = 'Sıcak Haddehane'
+SELECT tesis, h1_2025, h2_2025, h1_2026, h1_2026 - h1_2025 AS yillik_fark,
+       ROUND(100.0 * (h1_2026 - h1_2025) / NULLIF(h1_2025, 0), 1) AS yillik_degisim_yuzde
+FROM (
+  SELECT tesis, SUM(CASE WHEN acilis_zamani >= '2025-01-01' AND acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+       SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+       SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani < '2026-07-01' THEN 1 ELSE 0 END) AS h1_2026
+  FROM v_is_emirleri
+  WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IN ('M01') AND acilis_zamani >= '2025-01-01'
+  GROUP BY tesis
 )
-SELECT 
-    hat,
-    SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END) AS h1_2025_adet,
-    SUM(CASE WHEN donem = '2025-H2' THEN 1 ELSE 0 END) AS h2_2025_adet,
-    SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) AS h1_2026_adet,
-    ROUND(100.0 * (SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) - SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END)) / SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END), 1) AS artis_yuzdesi,
-    ROUND(SUM(CASE WHEN donem = '2025-H1' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS h1_2025_durus_saat,
-    ROUND(SUM(CASE WHEN donem = '2026-H1' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS h1_2026_durus_saat
-FROM donemli
-GROUP BY hat
-ORDER BY h1_2026_adet DESC
+ORDER BY yillik_fark DESC, tesis
 ) LIMIT 500
 ```
 
-**Sorgu 5** — Tüm hatlar bazında rulman arızalarının yarıyıllık karşılaştırması
+**Sorgu 7** — artis_testi: ariza_sayisi | filtre: ariza_kodu = M01 | yarıyıllar: h1_2025 2025-01-01…181 gün, h2_2025 2025-07-01…184 gün, h1_2026 2026-01-01…181 gün | alt düzey: hat, yalnız Sıcak Haddehane | anlamlı artışın içinde nerede yoğunlaştığı
 
 ```sql
 SELECT * FROM (
-WITH donemli AS (
-    SELECT 
-        tesis,
-        hat,
-        CASE 
-            WHEN ceyrek IN ('2025-Q1', '2025-Q2') THEN '2025-H1'
-            WHEN ceyrek IN ('2025-Q3', '2025-Q4') THEN '2025-H2'
-            WHEN ceyrek IN ('2026-Q1', '2026-Q2') THEN '2026-H1'
-        END AS donem,
-        durus_suresi_dk
-    FROM v_is_emirleri
-    WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'
+SELECT tesis, hat, h1_2025, h2_2025, h1_2026, h1_2026 - h1_2025 AS yillik_fark,
+       ROUND(100.0 * (h1_2026 - h1_2025) / NULLIF(h1_2025, 0), 1) AS yillik_degisim_yuzde
+FROM (
+  SELECT tesis, hat, SUM(CASE WHEN acilis_zamani >= '2025-01-01' AND acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+       SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+       SUM(CASE WHEN acilis_zamani >= '2026-01-01' AND acilis_zamani < '2026-07-01' THEN 1 ELSE 0 END) AS h1_2026
+  FROM v_is_emirleri
+  WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IN ('M01') AND acilis_zamani >= '2025-01-01' AND tesis = 'Sıcak Haddehane'
+  GROUP BY tesis, hat
 )
-SELECT 
-    tesis,
-    hat,
-    SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END) AS h1_2025_adet,
-    SUM(CASE WHEN donem = '2025-H2' THEN 1 ELSE 0 END) AS h2_2025_adet,
-    SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) AS h1_2026_adet,
-    SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) - SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END) AS net_fark_adet,
-    ROUND(SUM(CASE WHEN donem = '2025-H1' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS h1_2025_durus_saat,
-    ROUND(SUM(CASE WHEN donem = '2026-H1' THEN durus_suresi_dk ELSE 0 END) / 60.0, 1) AS h1_2026_durus_saat
-FROM donemli
-GROUP BY tesis, hat
-ORDER BY net_fark_adet DESC
+ORDER BY yillik_fark DESC, tesis, hat
 ) LIMIT 500
 ```
 
-**Sorgu 6** — Sıcak Haddehane ve genelinde rulman arızalarının ekipman tipine göre dağılımı
+**Sorgu 8** — Boş arıza kodlarının sayısını teyit etmek için.
 
 ```sql
 SELECT * FROM (
-WITH donemli AS (
-    SELECT 
-        ekipman_tipi,
-        tesis,
-        CASE 
-            WHEN ceyrek IN ('2025-Q1', '2025-Q2') THEN '2025-H1'
-            WHEN ceyrek IN ('2026-Q1', '2026-Q2') THEN '2026-H1'
-        END AS donem
-    FROM v_is_emirleri
-    WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'
-)
-SELECT 
-    ekipman_tipi,
-    SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END) AS h1_2025_adet,
-    SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) AS h1_2026_adet,
-    SUM(CASE WHEN donem = '2026-H1' THEN 1 ELSE 0 END) - SUM(CASE WHEN donem = '2025-H1' THEN 1 ELSE 0 END) AS fark
-FROM donemli
-WHERE donem IS NOT NULL
-GROUP BY ekipman_tipi
-ORDER BY fark DESC
+SELECT COUNT(*) FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza' AND ariza_kodu IS NULL
 ) LIMIT 500
 ```
 

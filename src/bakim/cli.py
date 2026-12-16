@@ -141,7 +141,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Sonucu AgentResult JSON olarak yazdır")
     parser.add_argument("--sql-gizle", action="store_true", help="SQL adımlarını gösterme")
     argumanlar = parser.parse_args(argv)
-
     console = Console()
     adimlari_goster = not argumanlar.sql_gizle
     if argumanlar.soru:

@@ -191,10 +191,10 @@ class TestKarantinaKurallari:
         sonuc = parti_kontrol(
             tmp_path,
             [ie(durus_suresi_dk=-10), ie(is_emri_id="IE-900002", durus_suresi_dk="yok")],
-            [pk(adet=0), pk(kullanim_id="PK-900002", adet=60)],
+            [pk(adet=0), pk(kullanim_id="PK-900002", adet=60), pk(kullanim_id="PK-900003", adet="iki")],
         )
         assert ihlaller(sonuc, "durus_negatif") == ["IE-900001", "IE-900002"]
-        assert ihlaller(sonuc, "adet_aralik") == ["PK-900001", "PK-900002"]
+        assert ihlaller(sonuc, "adet_aralik") == ["PK-900001", "PK-900003"]
 
     def test_tarih_bicimi(self, tmp_path):
         sonuc = parti_kontrol(
@@ -257,7 +257,7 @@ class TestIsaretleKurallari:
                 ie(is_emri_id="IE-900001", kapanis_zamani="2026-07-01 08:30", durus_suresi_dk=0),
                 ie(is_emri_id="IE-900002", durus_suresi_dk=500),
                 ie(is_emri_id="IE-900003", durum="Beklemede", kapanis_zamani=None, iscilik_saat=None),
-                ie(is_emri_id="IE-900004", durus_suresi_dk=3000, kapanis_zamani="2026-07-04 08:00"),
+                ie(is_emri_id="IE-900004", durus_suresi_dk=3000, kapanis_zamani="2026-07-04 08:00", iscilik_saat=-2.0),
                 ie(is_emri_id="IE-900005", iscilik_saat=None, durus_suresi_dk=61),
                 ie(is_emri_id="IE-900006", is_emri_tipi="Planlı Bakım", durus_suresi_dk=0),
             ],
@@ -265,7 +265,7 @@ class TestIsaretleKurallari:
         assert ihlaller(sonuc, "zaman_tutarsiz") == ["IE-900001"]
         assert ihlaller(sonuc, "durus_pencere_asimi") == ["IE-900002"]
         assert ihlaller(sonuc, "acik_is_emri") == ["IE-900003"]
-        assert ihlaller(sonuc, "durus_ust_sinir") == ["IE-900004"]
+        assert ihlaller(sonuc, "iscilik_negatif") == ["IE-900004"]
         assert ihlaller(sonuc, "kapali_iscilik_bos") == ["IE-900005"]
         assert ihlaller(sonuc, "ariza_disi_kod_dolu") == ["IE-900006"]
         assert sonuc.karantina == []
@@ -276,27 +276,61 @@ class TestIsaretleKurallari:
         assert ihlaller(sonuc, "ekipman_referansi") == ["IE-900001"]
         assert ihlaller(sonuc, "ariza_kodu_bos") == []
 
-    def test_ariza_kodu_kuyrugu(self, tmp_path):
-        referans = mini_db(tmp_path / "ref.db")
-        conn = sqlite3.connect(referans)
-        conn.execute("CREATE TABLE ariza_kodu_tahmin (is_emri_id TEXT, tahmin_edilen_kod TEXT, guven_skoru REAL, yontem TEXT)")
-        conn.executemany(
-            "INSERT INTO ariza_kodu_tahmin VALUES (?, ?, ?, 'llm')",
-            [("IE-900001", "M01", 0.95), ("IE-900002", "E01", 0.4)],
-        )
-        conn.commit()
-        conn.close()
-        klasor = parti_klasoru(
+    def kodsuz_parti(self, tmp_path):
+        return parti_klasoru(
             tmp_path / "parti",
             [ie(is_emri_id=f"IE-90000{i}", ariza_kodu=None, acilis_zamani=f"2026-07-0{i} 08:00",
                 baslama_zamani=f"2026-07-0{i} 09:00", kapanis_zamani=f"2026-07-0{i} 12:00") for i in (1, 2, 3)],
         )
-        sonuc = kontrol_et(parti(klasor, referans), bugun=BUGUN)
+
+    def kuyruk(self, sonuc):
+        return [(o.kayit_id, o.durum) for o in sonuc.onay_kuyrugu]
+
+    def test_ariza_kodu_kuyrugu(self, tmp_path):
+        referans = mini_db(tmp_path / "ref.db")
+        conn = sqlite3.connect(referans)
+        conn.execute(
+            "CREATE TABLE ariza_kodu_tahmin "
+            "(is_emri_id TEXT, tahmin_edilen_kod TEXT, guven_skoru REAL, yontem TEXT, insan_onayi INTEGER)"
+        )
+        conn.executemany(
+            "INSERT INTO ariza_kodu_tahmin VALUES (?, ?, ?, 'llm', ?)",
+            [("IE-900001", "M01", 0.6, 0), ("IE-900002", "E01", 0.99, 1)],
+        )
+        conn.commit()
+        conn.close()
+        sonuc = kontrol_et(parti(self.kodsuz_parti(tmp_path), referans), bugun=BUGUN)
         assert sonuc.tahminle_tamamlanan == 1
-        assert [(o.kayit_id, o.durum) for o in sonuc.onay_kuyrugu] == [
-            ("IE-900002", "onay_bekliyor"),
-            ("IE-900003", "tahmin_bekliyor"),
-        ]
+        assert self.kuyruk(sonuc) == [("IE-900002", "onay_bekliyor"), ("IE-900003", "tahmin_bekliyor")]
+
+    def test_eski_dort_kolonlu_tahmin_tablosu_onaya_gider(self, tmp_path):
+        referans = mini_db(tmp_path / "ref.db")
+        conn = sqlite3.connect(referans)
+        conn.execute("CREATE TABLE ariza_kodu_tahmin (is_emri_id TEXT, tahmin_edilen_kod TEXT, guven_skoru REAL, yontem TEXT)")
+        conn.execute("INSERT INTO ariza_kodu_tahmin VALUES ('IE-900001', 'M01', 0.99, 'llm')")
+        conn.commit()
+        conn.close()
+        sonuc = kontrol_et(parti(self.kodsuz_parti(tmp_path), referans), bugun=BUGUN)
+        assert sonuc.tahminle_tamamlanan == 0
+        assert self.kuyruk(sonuc)[0] == ("IE-900001", "onay_bekliyor")
+
+    @pytest.mark.parametrize(
+        "basliklar, satirlar, tamamlanan",
+        [
+            (["is_emri_id", "tahmin_edilen_kod", "guven_skoru", "yontem", "insan_onayi"],
+             [["IE-900001", "M01", "0.9", "llm", "False"], ["IE-900002", "E01", "0.9", "llm", "True"],
+              ["IE-900003", "M01", "0.9", "llm", "0"]], 2),
+            (["is_emri_id", "tahmin_edilen_kod", "guven_skoru", "yontem"],
+             [["IE-900001", "M01", "0.99", "llm"], ["IE-900002", "E01", "0.99", "llm"]], 0),
+        ],
+    )
+    def test_tahmin_csv_insan_onayi(self, tmp_path, basliklar, satirlar, tamamlanan):
+        tahmin_csv = tmp_path / "tahmin.csv"
+        with tahmin_csv.open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows([basliklar, *satirlar])
+        sonuc = kontrol_et(parti(self.kodsuz_parti(tmp_path), mini_db(tmp_path / "ref.db"), tahmin_csv), bugun=BUGUN)
+        assert sonuc.tahminle_tamamlanan == tamamlanan
+        assert len(sonuc.onay_kuyrugu) == 3 - tamamlanan
 
 
 class TestKararlar:
@@ -348,27 +382,51 @@ class TestGecmisVeAlarm:
                    baslama_zamani=f"2026-07-01 {i % 24:02d}:30", kapanis_zamani=f"2026-07-02 {i % 24:02d}:00",
                    ekipman_id="EKP-0001" if i < 24 else "EKP-0002") for i in range(n)]
 
-    def test_esik_trend_ve_yeni_hata_turu(self, tmp_path):
-        ilk = self.temiz(40)
-        ilk[0]["ariza_kodu"] = None
-        self.kos(tmp_path, "k1", ilk)
-
-        ikinci = self.temiz(40)
-        for k in ikinci[:4]:
+    def kodsuz(self, n, bos):
+        kayitlar = self.temiz(n)
+        for k in kayitlar[:bos]:
             k["ariza_kodu"] = None
+        return kayitlar
+
+    def test_gecmis_yoksa_artis_alarmi_yok(self, tmp_path):
+        sonuc = self.kos(tmp_path, "k1", self.kodsuz(40, 12))
+        assert sonuc.alarmlar == []
+
+    def test_belirgin_artis_alarm_verir(self, tmp_path):
+        self.kos(tmp_path, "k1", self.kodsuz(40, 1))
+        self.kos(tmp_path, "k2", self.kodsuz(40, 1))
+        sonuc = self.kos(tmp_path, "k3", self.kodsuz(40, 12))
+        alarm = next(a for a in sonuc.alarmlar if a["kural_id"] == "ariza_kodu_bos")
+        assert alarm["tur"] == "artis"
+        assert "(12/40)" in alarm["mesaj"] and "(2/80)" in alarm["mesaj"]
+
+    def test_kucuk_degisim_alarm_vermez(self, tmp_path):
+        self.kos(tmp_path, "k1", self.kodsuz(40, 1))
+        self.kos(tmp_path, "k2", self.kodsuz(40, 1))
+        sonuc = self.kos(tmp_path, "k3", self.kodsuz(40, 2))
+        assert sonuc.alarmlar == []
+
+    def test_yeni_hata_turu(self, tmp_path):
+        self.kos(tmp_path, "k1", self.kodsuz(40, 1))
+        ikinci = self.temiz(40)
         ikinci.append(dict(ikinci[10], is_emri_id="IE-999999"))
         ikinci[20]["ekipman_id"] = "EKP-0999"
-        ikinci[21]["durum"] = "Açık"
-        ikinci[21]["kapanis_zamani"] = None
-        ikinci[21]["iscilik_saat"] = None
+        ikinci[21].update(durum="Açık", kapanis_zamani=None, iscilik_saat=None)
         sonuc = self.kos(tmp_path, "k2", ikinci)
-
         alarmlar = {a["kural_id"]: a for a in sonuc.alarmlar}
-        assert alarmlar["mukerrer_icerik"]["tur"] == "esik"
-        assert alarmlar["ariza_kodu_bos"]["tur"] == "trend"
+        assert set(alarmlar) == {"*"}
         assert alarmlar["*"]["tur"] == "yeni_hata_turu"
-        assert "ekipman_referansi (1)" in alarmlar["*"]["mesaj"]
-        assert "acik_is_emri" not in alarmlar
+        assert "ekipman_referansi (1)" in alarmlar["*"]["mesaj"] and "mukerrer_icerik (1)" in alarmlar["*"]["mesaj"]
+
+    def test_paydasiz_eski_gecmis_kosu_satir_sayisiyla_kullanilir(self, tmp_path):
+        conn = sqlite3.connect(tmp_path / "gecmis.db")
+        conn.executescript(gecmis.SEMA.replace(", payda INTEGER", ""))
+        conn.execute("INSERT INTO kosu (kosu_id, zaman, is_emri_sayisi, parca_sayisi) VALUES ('eski', '2026-01-01', 80, 0)")
+        conn.execute("INSERT INTO kosu_kural VALUES ('eski', 'ariza_kodu_bos', 'isaretle', 2, 0.025)")
+        conn.commit()
+        conn.close()
+        sonuc = self.kos(tmp_path, "k1", self.kodsuz(40, 12))
+        assert "(2/80)" in next(a["mesaj"] for a in sonuc.alarmlar if a["kural_id"] == "ariza_kodu_bos")
 
     def test_gecmis_trend_ozeti(self, tmp_path):
         self.kos(tmp_path, "k1", self.temiz(5))

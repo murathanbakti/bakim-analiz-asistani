@@ -4,21 +4,7 @@
     "seed": 42,
     "grup_basina": 4,
     "oy_sayisi": 3,
-    "few_shot_k": 8,
-    "hedef_dogruluk": 0.98,
-    "esikler": [
-      0.0,
-      0.3,
-      0.4,
-      0.5,
-      0.6,
-      0.7,
-      0.75,
-      0.8,
-      0.85,
-      0.9,
-      0.95
-    ]
+    "few_shot_k": 8
   },
   "veri": {
     "etiketli_ariza": 3324,
@@ -159,24 +145,22 @@
     }
   },
   "secilen_yontem": "llm_few_shot",
-  "esik": 0.6,
-  "esik_kaynagi": "karsilastirma_kumesi",
+  "karar_kurali": "kodu model kendisi seçer ve gerekçesini yazar; formül ya da eşik yok. Yalnızca kod işi kapatan ekibin hiç girmediği bir kodsa, bilinen bir ifadeyle çelişiyorsa, notta talimat şüphesi varsa ya da LLM cevap vermediyse kayıt insan onayına gider",
   "yedek_yontem": "tfidf_lr_ekip",
-  "yedek_esik": 0.6,
   "llm": {
     "kosuldu": true,
     "model": "gemini-3.8-flash",
     "oy_sayisi": 3,
     "cikti_modu": "json_schema",
     "sicaklik": 0.7,
-    "yeni_cagri": 0,
-    "onbellekten": 1224,
+    "yeni_cagri": 441,
+    "onbellekten": 783,
     "hata": 0,
     "hata_turleri": {},
     "durduruldu": false,
     "kullanim": {
-      "prompt_tokens": 0,
-      "completion_tokens": 0
+      "prompt_tokens": 267460,
+      "completion_tokens": 20822
     },
     "gecersiz_oy": {
       "llm_zero_shot": 0,

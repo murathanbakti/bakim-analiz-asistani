@@ -90,7 +90,6 @@ if "kaynak" not in st.session_state:
     st.session_state["kaynak"] = backend.agent_sec()
 if "mesajlar" not in st.session_state:
     st.session_state["mesajlar"] = []
-
 kaynak: backend.AgentKaynagi = st.session_state["kaynak"]
 mesajlar: list[dict[str, Any]] = st.session_state["mesajlar"]
 
@@ -344,8 +343,9 @@ def cevap_goster(mesaj: dict[str, Any]) -> None:
     meta = [f"{sonuc.get('sure_sn', 0):.1f} sn".replace(".", ",")]
     if sonuc.get("adimlar"):
         meta.append(f"{len(sonuc['adimlar'])} sorgu")
-    if sonuc.get("model"):
-        meta.append(sonuc["model"])
+    model = sonuc.get("model") or mesaj.get("model")
+    if model:
+        meta.append(model)
     toplam_token = sum(sonuc.get("token_kullanimi", {}).values())
     if toplam_token:
         meta.append(f"{toplam_token:,} token".replace(",", "."))
@@ -466,6 +466,7 @@ def soruyu_isle(soru: str) -> None:
             "id": uuid.uuid4().hex[:12],
             "sonuc": sonuc.model_dump(mode="json"),
             "teknik_hata": teknik,
+            "model": kaynak.model,
         }
     )
     st.session_state["kaydir"] = mesajlar[-1]["id"]

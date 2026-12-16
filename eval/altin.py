@@ -15,6 +15,7 @@ VARLIK_SORGULARI = {
     "ekipman": "SELECT ekipman_id, ekipman_adi FROM v_ekipman ORDER BY ekipman_id",
     "malzeme": "SELECT malzeme_kodu, malzeme_adi FROM malzemeler ORDER BY malzeme_kodu",
     "hat": "SELECT DISTINCT hat, hat FROM v_ekipman ORDER BY hat",
+    "tesis": "SELECT DISTINCT tesis, tesis FROM v_ekipman ORDER BY tesis",
 }
 
 PARMAK_IZI_TABLOLARI = ("is_emirleri", "ekipman", "parca_kullanim", "malzemeler", "ariza_kodlari", "meta")
@@ -128,7 +129,8 @@ def _rubrik_beklenen(altin: dict, sorgu_sonuclari: dict) -> dict:
         elif "varlik" in m:
             kaynak = m["varlik_kaynagi"]
             sonuc = sorgu_sonuclari[kaynak["sorgu"]]
-            satirlar = satir_sozlukleri(sonuc)[: int(kaynak.get("ilk_n", 3))]
+            satirlar = [s for s in satir_sozlukleri(sonuc) if _filtre_uyar(s, kaynak.get("filtre"))]
+            satirlar = satirlar[: int(kaynak.get("ilk_n", 3 if not kaynak.get("filtre") else len(satirlar)))]
             id_kolon, ad_kolon = sonuc["kolonlar"][0], sonuc["kolonlar"][1]
             madde["tip"] = "varlik"
             madde["varlik"] = m["varlik"]

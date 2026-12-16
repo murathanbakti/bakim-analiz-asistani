@@ -3,7 +3,6 @@
 import argparse
 import importlib
 import json
-import os
 import re
 import sys
 import time
@@ -47,20 +46,34 @@ def agent_yukle(tanim: str) -> AgentFn:
 
 
 def ortam_kontrol() -> None:
-    model = os.getenv("LLM_MODEL", "").strip()
-    anahtar = os.getenv("LLM_API_KEY", "").strip()
-    adres = os.getenv("LLM_BASE_URL", "")
-    yerel = any(h in adres for h in ("localhost", "127.0.0.1", "0.0.0.0"))
+    from bakim.llm import ayar_adlari, baglanti_ayarlari, ozel_uc
+
+    try:
+        ayarlar = baglanti_ayarlari()
+    except RuntimeError as hata:
+        raise KosucuHatasi(str(hata)) from hata
+    adlar = ayar_adlari()
     eksik = []
-    if not model:
-        eksik.append("LLM_MODEL")
-    if not anahtar and not yerel:
-        eksik.append("LLM_API_KEY")
+    if not ayarlar["model"]:
+        eksik.append(adlar["model"])
+    if not ayarlar["api_key"] and not ozel_uc():
+        eksik.append(adlar["api_key"])
     if eksik:
         raise KosucuHatasi(
             f".env içinde {', '.join(eksik)} tanımlı değil; gerçek agent koşulamaz. "
             "`.env.example`'ı `.env` olarak kopyalayıp doldurun ya da `--sadece-altin` ile yalnızca altın cevapları üretin."
         )
+
+
+def motor_bilgisi() -> dict:
+    from bakim.llm import baglanti_ayarlari, ek_parametreler, ozel_uc
+
+    try:
+        ayarlar = baglanti_ayarlari()
+        motor = "openai_uyumlu" if ozel_uc() else "gemini"
+        return {"motor": motor, "model": ayarlar["model"], "ek": ek_parametreler()}
+    except RuntimeError as hata:
+        return {"hata": str(hata)}
 
 
 def _parmak_izi(db_yolu: Path | None) -> str:
@@ -118,6 +131,7 @@ def ozetle(sorular: list[dict], denemeler: list[dict], k: int) -> dict:
             continue
         ds = [d for d in tum if d.get("gecerli", True)]
         basari = sum(1 for d in ds if d["puan"]["gecti"])
+        basarisiz_durumlar = [(d.get("sonuc") or {}).get("durum", "hata") for d in ds if not d["puan"]["gecti"]]
         sinyaller = [caba_sinyalleri(AgentResult.model_validate(d["sonuc"])) for d in ds if d.get("sonuc")]
         imzalar = [cevap_imzasi(d["puan"], (d.get("sonuc") or {}).get("durum", "hata")) for d in ds]
         soru_ozetleri.append({
@@ -125,6 +139,8 @@ def ozetle(sorular: list[dict], denemeler: list[dict], k: int) -> dict:
             "kategori": s["kategori"],
             "puanlama": s["puanlama"],
             "basari": basari,
+            "sessiz_hata": basarisiz_durumlar.count("cevaplandi"),
+            "kacinma": sum(1 for d in basarisiz_durumlar if d in KACINMA_DURUMLARI),
             "deneme": len(ds),
             "gecersiz_deneme": len(tum) - len(ds),
             "pass_at_1": pass_at_1(basari, len(ds)),
@@ -153,6 +169,9 @@ def ozetle(sorular: list[dict], denemeler: list[dict], k: int) -> dict:
         "toplam_deneme": len(gecerli),
         "gecersiz_deneme": len(denemeler) - len(gecerli),
         "basarili_deneme": sum(1 for d in gecerli if d["puan"]["gecti"]),
+        "sessiz_hata": sum(o["sessiz_hata"] for o in soru_ozetleri),
+        "kacinma": sum(o["kacinma"] for o in soru_ozetleri),
+        "sessiz_hata_sorulari": [o["soru_id"] for o in soru_ozetleri if o["sessiz_hata"]],
         "pass_at_1": sum(o["pass_at_1"] for o in puanlanan) / n if n else 0.0,
         "pass_hat_k": sum(o["pass_hat_k"] for o in puanlanan) / n if n else 0.0,
         "tam_basarili_soru": sum(1 for o in puanlanan if o["basari"] == o["deneme"]),
@@ -162,6 +181,8 @@ def ozetle(sorular: list[dict], denemeler: list[dict], k: int) -> dict:
         "genel_sinyal": kategori_sinyali([o["sinyaller"] for o in puanlanan]),
     }
 
+
+KACINMA_DURUMLARI = {"netlestirme_gerekli", "veri_yok", "kapsam_disi", "engellendi"}
 
 ALTYAPI_DESENI = re.compile(r"\b429\b|ratelimit|rate limit|resource_exhausted|quota|spending cap|apiconnectionerror|apitimeouterror|503|overloaded|\b402\b", re.IGNORECASE)
 
@@ -323,6 +344,7 @@ def arguman_ayristir(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--altin-dosyasi", type=Path, default=ALTIN_YOLU)
     p.add_argument("--sonuc-dosyasi", type=Path, default=SONUC_YOLU)
     p.add_argument("--db", type=Path, default=None, help="Varsayılan: BAKIM_DB_PATH")
+    p.add_argument("--soru-dosyasi", type=Path, default=None, help="Varsayılan: eval/sorular.yaml")
     return p.parse_args(argv)
 
 
@@ -332,9 +354,9 @@ def main(argv: list[str] | None = None) -> int:
         print("--k en az 1 olmalı", file=sys.stderr)
         return 2
     try:
-        tum_sorular = sorulari_yukle()
+        tum_sorular = sorulari_yukle(args.soru_dosyasi)
         secim = [s for s in args.sorular.split(",") if s.strip()] or None
-        sorular = sorulari_yukle(secim=secim) if secim else tum_sorular
+        sorular = sorulari_yukle(args.soru_dosyasi, secim=secim) if secim else tum_sorular
     except SoruSetiHatasi as hata:
         print(f"Soru seti hatası: {hata}", file=sys.stderr)
         return 2
@@ -356,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
         sorular = [s for s in tum_sorular if s["id"] in kosulan]
         kosu = yeniden_puanla(kosu, sorular, altin)
         args.sonuc_dosyasi.write_text(json.dumps(kosu, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-        meta.update({"agent": kosu.get("agent", args.agent), "model": kosu.get("model", ""), "k": kosu["k"]})
+        meta.update({"agent": kosu.get("agent", args.agent), "model": kosu.get("model", ""), "k": kosu["k"], "motor": kosu.get("motor")})
         for yol in raporlari_yaz(sorular, altin, kosu, meta, args.rapor_dizini):
             print(f"Rapor yazıldı: {yol}")
         return 0
@@ -393,10 +415,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     kosu["agent"] = args.agent
     kosu["tamamlandi"] = True
+    kosu["motor"] = motor_bilgisi()
     if hakem is not None:
         kosu["hakem_kayitlari"] = hakem.kayitlar
     args.sonuc_dosyasi.write_text(json.dumps(kosu, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    meta.update({"agent": args.agent, "model": kosu["model"], "k": args.k})
+    meta.update({"agent": args.agent, "model": kosu["model"], "k": args.k, "motor": kosu["motor"]})
     for yol in raporlari_yaz(sorular, altin, kosu, meta, args.rapor_dizini):
         print(f"Rapor yazıldı: {yol}")
     oz = kosu["ozet"]

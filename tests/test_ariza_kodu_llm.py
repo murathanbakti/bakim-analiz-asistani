@@ -6,9 +6,11 @@ import pandas as pd
 from bakim.ariza_kodu.llm_siniflandirici import (
     LLMSiniflandirici,
     cevabi_coz,
+    gerekce_coz,
     json_semasi,
     kullanici_mesaji,
     oyla,
+    secilen_gerekce,
     sistem_mesaji,
 )
 
@@ -170,3 +172,11 @@ def test_devre_kesici_art_arda_hatadan_sonra_cagri_yapmaz():
     assert s.durduruldu
     assert len(client.istekler) == 2
     assert s.durum()["hata_turleri"] == {"SinirHatasi:429": 2}
+
+
+def test_gerekce_modelden_gelir():
+    assert gerekce_coz('{"ariza_kodu": "M01", "gerekce": "rulman kelimesi"}') == "rulman kelimesi"
+    assert gerekce_coz('{"ariza_kodu": "M01"}') == ""
+    assert gerekce_coz("Kod: M01") == ""
+    assert secilen_gerekce([("M01", "rulman"), ("E01", "sargı"), ("M01", "yatak")], "M01") == "rulman"
+    assert secilen_gerekce([("E01", "sargı")], "M01") == ""

@@ -47,8 +47,9 @@ def test_altin_deterministik_ve_bilinen_degerler(sorular, altin):
     assert d3["id"] == "MLZ-1006"
     ceyrek = dict(altin["sorular"]["B8"]["sorgular"]["ceyreklik"]["satirlar"])
     assert ceyrek["2026-Q2"] > ceyrek["2025-Q2"]
-    b7 = altin["sorular"]["B7"]["beklenen"]["maddeler"][0]["varliklar"]
-    assert {v["id"] for v in b7} == {"EKP-0054", "EKP-0058", "EKP-0046"}
+    b7 = {m["id"]: {v["id"] for v in m.get("varliklar", [])} for m in altin["sorular"]["B7"]["beklenen"]["maddeler"]}
+    assert b7["en_yuksek_durus"] == {"EKP-0054"}
+    assert b7["savunulabilir_uclu"] == {"EKP-0054", "EKP-0052", "EKP-0058", "EKP-0046", "EKP-0035"}
     assert altin["sorular"]["Z1"]["beklenen"]["sira"][0]["id"] == "Tavlama"
     z2 = altin["sorular"]["Z2"]["beklenen"]["setler"][0]
     assert z2["degerler"][0]["deger"] >= next(b["deger"] for b in z2["bilgi"] if b["kolon"] == "orijinal_m01")
@@ -124,12 +125,12 @@ def test_main_agent_yoksa_acik_mesajla_durur(tmp_path, capsys):
 
 
 def test_main_anahtar_yoksa_durur(tmp_path, capsys, monkeypatch):
-    monkeypatch.setenv("LLM_MODEL", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("LLM_API_KEY", "")
     monkeypatch.setattr(run, "agent_yukle", lambda tanim: sahte_answer)
     kod = run.main(["--rapor-dizini", str(tmp_path / "rap"), "--altin-dosyasi", str(tmp_path / "altin.json")])
     assert kod == 2
-    assert "LLM_MODEL" in capsys.readouterr().err
+    assert "GEMINI_API_KEY" in capsys.readouterr().err
 
 
 def test_main_sahte_agent_ile_alt_kume(tmp_path):
@@ -265,3 +266,29 @@ def test_devre_kesici_ara_kayit_ve_devam(sorular, altin, tmp_path):
     devam = run.kosu_yap(secim, altin, sayan_agent, k=1, ilerleme=lambda _: None, onceki=kosu["denemeler"])
     assert len(cagrilan) == 4
     assert all(d["gecerli"] and d["puan"]["gecti"] for d in devam["denemeler"])
+
+
+def test_ozet_sessiz_hata_ve_kacinmayi_ayirir():
+    from eval.run import ozetle
+
+    def deneme(sid, no, gecti, durum):
+        return {
+            "soru_id": sid, "deneme": no, "gecerli": True, "sure_sn": 1.0, "hata": None,
+            "puan": {"gecti": gecti, "agent_ozet": durum, "nedenler": []},
+            "sonuc": {"soru": "s", "cevap": "c", "durum": durum},
+        }
+
+    sorular = [
+        {"id": "A1", "kategori": "temel", "puanlama": "sayisal"},
+        {"id": "N1", "kategori": "belirsiz", "puanlama": "durum"},
+    ]
+    denemeler = [
+        deneme("A1", 1, True, "cevaplandi"),
+        deneme("A1", 2, False, "cevaplandi"),
+        deneme("N1", 1, False, "netlestirme_gerekli"),
+        deneme("N1", 2, False, "hata"),
+    ]
+    oz = ozetle(sorular, denemeler, 2)
+    assert oz["sessiz_hata"] == 1
+    assert oz["sessiz_hata_sorulari"] == ["A1"]
+    assert oz["kacinma"] == 1

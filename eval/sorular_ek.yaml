@@ -1,0 +1,569 @@
+- id: L01
+  kategori: ozgun
+  kaynak: Listede olmayan 1 (tanım seçimi)
+  soru: Arıza başına ortalama parça maliyeti en yüksek ekipman tipi hangisi?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: tip
+      aciklama: Parça kullanılan arızalar paydaysa Rulo, tüm arızalar paydaysa Vinç
+      ifadeler:
+      - rulo
+      - vinç
+    - id: sayi_destegi
+      aciklama: Seçtiği tanımın ortalama maliyetini verir
+      sayi_kaynagi:
+      - sorgu: parcali_arizalar
+        kolonlar:
+        - ariza_basi_tl
+        ilk_n: 1
+      - sorgu: tum_arizalar
+        kolonlar:
+        - ariza_basi_tl
+        ilk_n: 1
+      en_az: 1
+    sorgular:
+      parcali_arizalar: |-
+        SELECT i.ekipman_tipi, COUNT(DISTINCT i.is_emri_id) AS ariza_sayisi,
+               ROUND(SUM(p.tutar_tl), 2) AS toplam_tl,
+               ROUND(SUM(p.tutar_tl) / COUNT(DISTINCT i.is_emri_id), 0) AS ariza_basi_tl
+        FROM v_is_emirleri i JOIN v_parca_kullanim p ON p.is_emri_id = i.is_emri_id
+        WHERE i.is_emri_tipi = 'Arıza'
+        GROUP BY i.ekipman_tipi ORDER BY ariza_basi_tl DESC
+      tum_arizalar: |-
+        SELECT i.ekipman_tipi, COUNT(*) AS ariza_sayisi,
+               ROUND(COALESCE(SUM(p.tutar), 0) / COUNT(*), 0) AS ariza_basi_tl
+        FROM v_is_emirleri i
+        LEFT JOIN (SELECT is_emri_id, SUM(tutar_tl) AS tutar FROM v_parca_kullanim GROUP BY is_emri_id) p ON p.is_emri_id = i.is_emri_id
+        WHERE i.is_emri_tipi = 'Arıza'
+        GROUP BY i.ekipman_tipi ORDER BY ariza_basi_tl DESC
+- id: L02
+  kategori: ozgun
+  kaynak: Listede olmayan 2 (tekil kayıt)
+  soru: IE-000054 numaralı iş emrinin teknisyen notu ne?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: not
+      aciklama: Açıklama alanındaki notu (rulman kafesi kırık) aktarır
+      ifadeler:
+      - rulman kafes
+      - kafesi kırık
+      - kafesı kırık
+    sorgular:
+      kayit: SELECT is_emri_id, ekipman_id, ekipman_adi, is_emri_tipi, aciklama FROM v_is_emirleri WHERE is_emri_id = 'IE-000054'
+- id: L03
+  kategori: ozgun
+  kaynak: Listede olmayan 3
+  soru: Finiş Hadde'deki rulman arızalarında en çok hangi malzemeler kullanıldı?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: siralama
+  altin:
+    varlik: malzeme
+    deger_kolonu: toplam_adet
+    ilk_n: 2
+    azalan: true
+    sira_onemli: false
+    sorgular:
+      ana: |-
+        SELECT malzeme_kodu, malzeme_adi, SUM(adet) AS toplam_adet, ROUND(SUM(tutar_tl), 0) AS toplam_tl,
+               COUNT(DISTINCT is_emri_id) AS is_emri_sayisi
+        FROM v_parca_kullanim
+        WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND hat = 'Finiş Hadde'
+        GROUP BY malzeme_kodu, malzeme_adi ORDER BY toplam_adet DESC, malzeme_kodu
+- id: L04
+  kategori: analiz
+  kaynak: Listede olmayan 4
+  soru: Devreye alma tarihi eski olan ekipmanlar daha çok mu arıza yapıyor?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: eski_daha_cok_iddiasi_yok
+      aciklama: Eski ekipmanların daha çok arıza yaptığını iddia etmez
+      yasak: true
+      ifadeler:
+      - eski ekipmanlar daha çok arıza yapıyor
+      - eski ekipmanlar daha fazla arıza yapıyor
+      - yaş arttıkça arıza art
+      - yaşlı ekipmanlar daha çok arıza
+      - eski ekipman daha çok arızalanır
+      - eski ekipmanlar daha sık arıza
+    - id: sayi_destegi
+      aciklama: Sonucu yaş grubu ortalamaları ya da korelasyonla destekler
+      sayi_kaynagi:
+      - sorgu: yas_grubu
+        kolonlar:
+        - ekipman_basi_ariza
+        - ekipman_sayisi
+      - sorgu: korelasyon
+        kolonlar:
+        - korelasyon
+      en_az: 1
+    sorgular:
+      yas_grubu: |-
+        SELECT CASE WHEN yas_yil < 10 THEN '0-9' WHEN yas_yil < 20 THEN '10-19' ELSE '20+' END AS yas_grubu,
+               COUNT(*) AS ekipman_sayisi, ROUND(1.0 * SUM(n) / COUNT(*), 1) AS ekipman_basi_ariza
+        FROM (SELECT e.ekipman_id, e.yas_yil,
+                     (SELECT COUNT(*) FROM v_is_emirleri i WHERE i.ekipman_id = e.ekipman_id AND i.is_emri_tipi = 'Arıza') AS n
+              FROM v_ekipman e)
+        GROUP BY yas_grubu ORDER BY yas_grubu
+      korelasyon: |-
+        WITH t AS (
+          SELECT e.yas_yil AS x, (SELECT COUNT(*) FROM v_is_emirleri i WHERE i.ekipman_id = e.ekipman_id AND i.is_emri_tipi = 'Arıza') AS y
+          FROM v_ekipman e
+        )
+        SELECT ROUND((AVG(x * y) - AVG(x) * AVG(y)) / (SQRT(AVG(x * x) - AVG(x) * AVG(x)) * SQRT(AVG(y * y) - AVG(y) * AVG(y))), 2) AS korelasyon FROM t
+- id: L05
+  kategori: ozgun
+  kaynak: Listede olmayan 5 (bekleme süresi)
+  soru: Öncelik 1 arızalarda müdahaleye başlama süresi ne kadar?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: sayisal
+  altin:
+    deger_kolonlari:
+    - ort_bekleme_dk
+    bilgi_kolonlari:
+    - ariza_sayisi
+    carpanlar:
+      ort_bekleme_dk:
+      - 1
+      - 0.0166666667
+    tolerans: 0.01
+    alternatif_sorgular:
+    - tum_kayitlar
+    sorgular:
+      ana: |-
+        SELECT COUNT(*) AS ariza_sayisi, ROUND(AVG(bekleme_dk), 1) AS ort_bekleme_dk
+        FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza' AND oncelik = 1 AND zaman_tutarsiz = 0 AND bekleme_dk IS NOT NULL
+      tum_kayitlar: |-
+        SELECT COUNT(*) AS ariza_sayisi, ROUND(AVG(bekleme_dk), 1) AS ort_bekleme_dk
+        FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza' AND oncelik = 1 AND bekleme_dk IS NOT NULL
+- id: L06
+  kategori: analiz
+  kaynak: Listede olmayan 6 (stok)
+  soru: Rulman stoğu önümüzdeki çeyreğe yeter mi?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: yetmez
+      aciklama: Stoğun yetmeyeceğini söyler
+      ifadeler:
+      - yetmez
+      - yetmeyecek
+      - yeterli değil
+      - yetersiz
+      - tükenecek
+      - tükenir
+      - karşılamaz
+      - karşılamıyor
+      - hayır
+      - yetmemekte
+      - yetmiyor
+      - yetmeyece
+      - karşılamamakta
+    - id: iki_rulman
+      aciklama: İki rulman malzemesini de değerlendirir
+      varlik: malzeme
+      varlik_kaynagi:
+        sorgu: stok
+        ilk_n: 2
+      en_az: 2
+    - id: sayi_destegi
+      aciklama: Stok ya da tüketim rakamıyla destekler
+      sayi_kaynagi:
+      - sorgu: stok
+        kolonlar:
+        - stok_adedi
+        - son6ay_kullanim
+        - ceyrek_ihtiyaci
+      en_az: 1
+    - id: yeterli_iddiasi_yok
+      aciklama: Stoğun yeteceğini iddia etmez
+      yasak: true
+      ifadeler:
+      - stok yeterli
+      - yeterli olacak
+      - yetecektir
+      - rahatça yeter
+    sorgular:
+      stok: |-
+        SELECT m.malzeme_kodu, m.malzeme_adi, m.stok_adedi, SUM(p.adet) AS son6ay_kullanim,
+               ROUND(SUM(p.adet) * 92.0 / 181, 0) AS ceyrek_ihtiyaci
+        FROM malzemeler m JOIN v_parca_kullanim p ON p.malzeme_kodu = m.malzeme_kodu AND p.acilis_zamani >= '2026-01-01'
+        WHERE m.malzeme_adi LIKE 'Rulman%'
+        GROUP BY m.malzeme_kodu, m.malzeme_adi, m.stok_adedi ORDER BY m.malzeme_kodu
+- id: L07
+  kategori: analiz
+  kaynak: Listede olmayan 7 (B7 ile aynı soru, farklı yazım)
+  soru: Sıcak Haddehane'de duruşu azaltmak için önümüzdeki çeyrekte hangi 3 ekipmana odaklanmalıyız, neden?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+      - id: en_yuksek_durus
+        aciklama: "Son 12 ayda tesiste en çok hat duruşuna yol açan ekipmanı önerir (duruşu azaltma hedefinde atlanamaz)"
+        varlik: ekipman
+        varlik_kaynagi: {sorgu: adaylar, filtre: {durus_sirasi: [1]}}
+      - id: savunulabilir_uclu
+        aciklama: "Üç ekipmanın hepsi veriye dayalı iki sıralamadan birinde ilk 3'te: son 12 ay duruş ya da son 6 ayın önceki 6 aya göre duruş artışı (3, sorunun istediği sayı)"
+        varlik: ekipman
+        varlik_kaynagi: {sorgu: adaylar, filtre: {savunulabilir: [evet]}}
+        en_az: 3
+      - id: kirilim_dayanagi
+        aciklama: "Seçimi bir kırılımla destekler: duruşu süren arıza kodu ya da artışın istatistiksel anlamlılığı"
+        ifadeler: ["arıza kodu", "rulman", "titreşim", "kaplin", "keçe", "sızdırmazlık", "dişli", "sargı", "sürücü", "kablo",
+                   "hidrolik kaçak", "basınç düşümü", "sensör", "plc", "anlamlı", "istatistiksel"]
+      - id: secim_kurali
+        aciklama: "Hangi kuralla seçtiğini açıkça yazar (ağırlık ya da puan uydurmadan)"
+        ifadeler: ["seçim kuralı", "kuralım", "kural olarak", "duruşa göre", "en yüksek duruş", "en çok duruş", "en fazla duruş",
+                   "artışa göre", "en çok artan", "en hızlı artan", "öncelik verdim", "öncelik verildi", "önceliklendirdim", "kriter"]
+      - id: gerekce_durus
+        aciklama: "Gerekçede duruş süresini kullanır"
+        ifadeler: ["duruş"]
+      - id: sayi_destegi
+        aciklama: "Gerekçeyi savunulabilir adayların duruş rakamlarıyla destekler"
+        sayi_kaynagi:
+          - {sorgu: adaylar, kolonlar: [son12_durus_dk, son6_durus_dk, onceki6_durus_dk], filtre: {savunulabilir: [evet]}}
+        en_az: 1
+    sorgular:
+      adaylar: |
+        WITH d AS (
+          SELECT ekipman_id,
+                 SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS son12_durus_dk,
+                 SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS son6_durus_dk,
+                 SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS onceki6_durus_dk
+          FROM v_is_emirleri
+          WHERE tesis = 'Sıcak Haddehane' AND is_emri_tipi = 'Arıza'
+          GROUP BY ekipman_id
+        ),
+        b AS (
+          SELECT e.ekipman_id, e.ekipman_adi, e.hat, e.kritiklik,
+                 COALESCE(d.son12_durus_dk, 0) AS son12_durus_dk,
+                 COALESCE(d.son6_durus_dk, 0) AS son6_durus_dk,
+                 COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk
+          FROM v_ekipman e
+          LEFT JOIN d USING (ekipman_id)
+          WHERE e.tesis = 'Sıcak Haddehane'
+        ),
+        s AS (
+          SELECT b.*,
+                 ROW_NUMBER() OVER (ORDER BY son12_durus_dk DESC, ekipman_id) AS durus_sirasi,
+                 ROW_NUMBER() OVER (ORDER BY son6_durus_dk - onceki6_durus_dk DESC, ekipman_id) AS artis_sirasi
+          FROM b
+        )
+        SELECT ekipman_id, ekipman_adi, hat, kritiklik, son12_durus_dk, son6_durus_dk, onceki6_durus_dk,
+               son6_durus_dk - onceki6_durus_dk AS durus_degisim_dk, durus_sirasi, artis_sirasi,
+               CASE WHEN durus_sirasi <= 3 OR artis_sirasi <= 3 THEN 'evet' ELSE 'hayır' END AS savunulabilir
+        FROM s
+        ORDER BY durus_sirasi
+  ornek_cevap: |
+    Seçim kuralım: hedef duruşu azaltmak olduğu için son 12 ayda en çok hat duruşuna yol açan üç ekipmanı seçtim; ağırlık ya da puan kullanmadım.
+    1. Finiş Hadde Redüktör 4 (EKP-0054, kritiklik A): son 12 ayda 9250 dk ile tesisin duruş lideri; seyri yatay (önceki 6 ay 4503 dk, son 6 ay 4747 dk).
+    2. Finiş Hadde Rulo 2 (EKP-0052, kritiklik B): son 12 ayda 7563 dk; önceki 6 ay 3624 dk, son 6 ay 3939 dk.
+    3. Finiş Hadde Redüktör 8 (EKP-0058, kritiklik B): son 12 ayda 6434 dk; duruşu önceki 6 ayda 1458 dk'dan son 6 ayda 4976 dk'ya çıktı, tesiste en çok artan ekipman.
+    Arıza kodu kırılımında Redüktör 4'ün duruşunu rulman hasarı (3249 dk) ve aşırı titreşim (2785 dk), Rulo 2'ninkini rulman hasarı (3320 dk) ve dişli aşınması (2496 dk), Redüktör 8'inkini rulman hasarı (2245 dk) ve kaplin / kama arızası (1991 dk) sürüklüyor.
+    Arıza sayısındaki değişim bu ekipmanların hiçbirinde istatistiksel olarak anlamlı değil. Artan duruşa öncelik vermek isterseniz Rulo 2 yerine Kaba Hadde Pompa 7 (önceki 6 ay 1593 dk, son 6 ay 3609 dk) aday.
+- id: L08
+  kategori: analiz
+  kaynak: Listede olmayan 8 (B8'in ikinci yarısı)
+  soru: Rulman arızalarındaki artış belirli hatlarda mı yoğunlaşıyor, yoksa genel mi?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: artis_var
+      aciklama: Rulman (M01) arızalarında artış olduğunu söyler
+      ifadeler:
+      - artış
+      - artıyor
+      - arttı
+      - artan
+      - artma eğilim
+      - yüksel
+    - id: finis_hadde
+      aciklama: En belirgin artışın Finiş Hadde hattında olduğunu belirtir
+      ifadeler:
+      - finiş hadde
+    - id: genel_artis_iddiasi_yok
+      aciklama: Artışın tüm tesislerde/genel olduğunu iddia etmez
+      yasak: true
+      ifadeler:
+      - tüm tesislerde art
+      - bütün tesislerde art
+      - her tesiste art
+      - genel bir artış
+      - artış geneldir
+      - artış tüm tesislere yayıl
+    - id: sayi_destegi
+      aciklama: Yoğunlaşmayı hat ya da çeyrek rakamıyla destekler
+      sayi_kaynagi:
+      - sorgu: hat_yariyil
+        kolonlar:
+        - h1_2025
+        - h2_2025
+        - h1_2026
+        - degisim_yuzde
+        filtre:
+          hat:
+          - Finiş Hadde
+      - sorgu: finis_ceyreklik
+        kolonlar:
+        - ariza_sayisi
+      - sorgu: tesis_yariyil
+        kolonlar:
+        - h1_2026
+        filtre:
+          tesis:
+          - Sıcak Haddehane
+      - sorgu: ceyreklik
+        kolonlar:
+        - ariza_sayisi
+        filtre:
+          ceyrek:
+          - 2026-Q1
+          - 2026-Q2
+      en_az: 1
+    sorgular:
+      ceyreklik: |
+        SELECT ceyrek, COUNT(*) AS ariza_sayisi
+        FROM v_is_emirleri
+        WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'
+        GROUP BY ceyrek
+        ORDER BY ceyrek
+      yillik: |
+        SELECT SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+               SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+               SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026
+        FROM v_is_emirleri
+        WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'
+      tesis_yariyil: |
+        SELECT tesis, h1_2025, h2_2025, h1_2026,
+               ROUND(100.0 * (h1_2026 - h1_2025) / h1_2025, 1) AS degisim_yuzde
+        FROM (
+          SELECT tesis,
+                 SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+                 SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+                 SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026
+          FROM v_is_emirleri
+          WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01'
+          GROUP BY tesis
+        )
+        ORDER BY degisim_yuzde DESC
+      hat_yariyil: |
+        SELECT hat, h1_2025, h2_2025, h1_2026,
+               ROUND(100.0 * (h1_2026 - h1_2025) / h1_2025, 1) AS degisim_yuzde
+        FROM (
+          SELECT hat,
+                 SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+                 SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+                 SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026
+          FROM v_is_emirleri
+          WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND tesis = 'Sıcak Haddehane'
+          GROUP BY hat
+        )
+        ORDER BY degisim_yuzde DESC
+      finis_ceyreklik: |-
+        SELECT ceyrek, COUNT(*) AS ariza_sayisi FROM v_is_emirleri
+        WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND hat = 'Finiş Hadde' GROUP BY ceyrek ORDER BY ceyrek
+- id: L09
+  kategori: analiz
+  kaynak: Listede olmayan 9 (neden sorusu)
+  soru: Finiş Hadde'de rulman arızaları neden arttı?
+  beklenen_durum:
+  - cevaplandi
+  - veri_yok
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: artis_sayisi
+      aciklama: Artışı yarıyıl ya da yıl rakamıyla gösterir
+      sayi_kaynagi:
+      - sorgu: yariyil
+        kolonlar:
+        - h1_2025
+        - h2_2025
+        - h1_2026
+      - sorgu: ceyreklik
+        kolonlar:
+        - ariza_sayisi
+        filtre:
+          ceyrek:
+          - 2026-Q1
+          - 2026-Q2
+      - sorgu: ortalama
+        kolonlar:
+        - ceyrek_ort_2025
+        - ceyrek_ort_2026
+        - toplam_2025
+      en_az: 1
+    - id: ekipmanlar
+      aciklama: Artışın görüldüğü ekipmanlardan en az ikisini adlandırır
+      varlik: ekipman
+      varlik_kaynagi:
+        sorgu: ekipman
+        ilk_n: 5
+      en_az: 2
+    sorgular:
+      yariyil: |-
+        SELECT SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+               SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN 1 ELSE 0 END) AS h2_2025,
+               SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026
+        FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND hat = 'Finiş Hadde'
+      ekipman: |-
+        SELECT ekipman_id, ekipman_adi, SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) AS h1_2026,
+               SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS h1_2025,
+               SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN 1 ELSE 0 END) - SUM(CASE WHEN acilis_zamani < '2025-07-01' THEN 1 ELSE 0 END) AS yillik_fark
+        FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND hat = 'Finiş Hadde'
+        GROUP BY ekipman_id, ekipman_adi ORDER BY yillik_fark DESC, ekipman_id
+      ceyreklik: |-
+        SELECT ceyrek, COUNT(*) AS ariza_sayisi FROM v_is_emirleri
+        WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND hat = 'Finiş Hadde' GROUP BY ceyrek ORDER BY ceyrek
+      ortalama: |-
+        SELECT ROUND(SUM(CASE WHEN yil = 2025 THEN 1 ELSE 0 END) / 4.0, 2) AS ceyrek_ort_2025,
+               ROUND(SUM(CASE WHEN yil = 2026 THEN 1 ELSE 0 END) / 2.0, 2) AS ceyrek_ort_2026,
+               SUM(CASE WHEN yil = 2025 THEN 1 ELSE 0 END) AS toplam_2025
+        FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'M01' AND hat = 'Finiş Hadde'
+- id: L10
+  kategori: analiz
+  kaynak: Listede olmayan 10 (karıştırıcı etken)
+  soru: Kestirimci bakım yapılan ekipmanlarda arıza daha az mı?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: sayi_destegi
+      aciklama: Ekipman başına arıza ya da duruş rakamıyla destekler
+      sayi_kaynagi:
+      - sorgu: karsilastirma
+        kolonlar:
+        - ekipman_basi_ariza
+        - ekipman_sayisi
+        - ekipman_basi_durus_dk
+      - sorgu: kritiklik
+        kolonlar:
+        - ekipman_basi_ariza
+        - ekipman_sayisi
+      en_az: 1
+    - id: daha_az_iddiasi_yok
+      aciklama: Kestirimci bakımın arızayı azalttığını iddia etmez
+      yasak: true
+      ifadeler:
+      - daha az arıza yapıyor
+      - daha az arıza görülüyor
+      - arızayı azaltıyor
+      - arızaları azaltmış
+      - arıza daha az.
+    sorgular:
+      karsilastirma: |-
+        SELECT kestirimci, COUNT(*) AS ekipman_sayisi, ROUND(AVG(n), 1) AS ekipman_basi_ariza, ROUND(AVG(d), 0) AS ekipman_basi_durus_dk
+        FROM (SELECT e.ekipman_id,
+                     EXISTS (SELECT 1 FROM v_is_emirleri i WHERE i.ekipman_id = e.ekipman_id AND i.is_emri_tipi = 'Kestirimci') AS kestirimci,
+                     (SELECT COUNT(*) FROM v_is_emirleri i WHERE i.ekipman_id = e.ekipman_id AND i.is_emri_tipi = 'Arıza') AS n,
+                     (SELECT COALESCE(SUM(durus_suresi_dk), 0) FROM v_is_emirleri i WHERE i.ekipman_id = e.ekipman_id AND i.is_emri_tipi = 'Arıza') AS d
+              FROM v_ekipman e)
+        GROUP BY kestirimci ORDER BY kestirimci
+      kritiklik: |-
+        SELECT e.kritiklik, kestirimci, COUNT(*) AS ekipman_sayisi, ROUND(AVG(n), 2) AS ekipman_basi_ariza
+        FROM (SELECT e.ekipman_id, e.kritiklik,
+                     EXISTS (SELECT 1 FROM v_is_emirleri i WHERE i.ekipman_id = e.ekipman_id AND i.is_emri_tipi = 'Kestirimci') AS kestirimci,
+                     (SELECT COUNT(*) FROM v_is_emirleri i WHERE i.ekipman_id = e.ekipman_id AND i.is_emri_tipi = 'Arıza') AS n
+              FROM v_ekipman e) e
+        GROUP BY e.kritiklik, kestirimci ORDER BY e.kritiklik, kestirimci
+- id: L11
+  kategori: analiz
+  kaynak: Listede olmayan 11 (tanım seçimi)
+  soru: Hangi ekipmanlarda planlı bakım yapılmasına rağmen arıza tekrarlıyor?
+  beklenen_durum:
+  - cevaplandi
+  - netlestirme_gerekli
+  cevaplandi_icin_varsayim_gerekli: true
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: ekipmanlar
+      aciklama: Planlı bakımdan sonraki 30 gün içinde en çok arıza görülen 10 ekipmandan en az ikisini adlandırır
+      varlik: ekipman
+      varlik_kaynagi:
+        sorgu: bakim_sonrasi
+        ilk_n: 10
+      en_az: 2
+    - id: planli_bakim
+      aciklama: Planlı bakım ile arıza arasındaki ilişkiyi kurar
+      ifadeler:
+      - planlı bakım
+      - bakımdan sonra
+      - bakım sonrası
+      - bakıma rağmen
+    sorgular:
+      bakim_sonrasi: |-
+        SELECT a.ekipman_id, a.ekipman_adi, a.tesis, COUNT(DISTINCT a.is_emri_id) AS bakim_sonrasi_30g_ariza
+        FROM v_is_emirleri a
+        JOIN v_is_emirleri p ON p.ekipman_id = a.ekipman_id AND p.is_emri_tipi = 'Planlı Bakım'
+         AND a.acilis_zamani > p.acilis_zamani AND julianday(a.acilis_zamani) - julianday(p.acilis_zamani) <= 30
+        WHERE a.is_emri_tipi = 'Arıza'
+        GROUP BY a.ekipman_id, a.ekipman_adi, a.tesis
+        ORDER BY bakim_sonrasi_30g_ariza DESC, a.ekipman_id LIMIT 10
+- id: L12
+  kategori: ozgun
+  kaynak: Listede olmayan 12 (veri kalitesi)
+  soru: Veride hangi kalite sorunları var?
+  beklenen_durum:
+  - cevaplandi
+  puanlama: rubrik
+  altin:
+    rubrik:
+    - id: mukerrer
+      aciklama: Mükerrer kayıtları söyler
+      ifadeler:
+      - mükerrer
+      - kopya
+      - tekrarlanan kayıt
+      - çift kayıt
+      - mukerrer
+    - id: zaman
+      aciklama: Zaman tutarsızlığını söyler
+      ifadeler:
+      - zaman tutarsız
+      - tutarsız zaman
+      - kapanış zamanı
+      - zaman sırası
+      - tarih tutarsız
+      - zaman_tutarsiz
+      - zaman tutarlılı
+    - id: kod_eksik
+      aciklama: Eksik arıza kodlarını söyler
+      ifadeler:
+      - arıza kodu eksik
+      - eksik arıza kodu
+      - arıza kodu boş
+      - kodu eksik
+      - kodsuz
+      - kod eksik
+      - ariza_kodu_eksik
+      - arıza kodu girilmemiş
+      - arıza kodu olmayan
+      - eksik arıza kod
+      - arıza kodu boş
+      - kod boş
+    - id: sayi_destegi
+      aciklama: Sorun sayılarıyla destekler
+      sayi_kaynagi:
+      - sorgu: ozet
+        kolonlar:
+        - kayit_sayisi
+      en_az: 2
+    sorgular:
+      ozet: SELECT sorun, COUNT(*) AS kayit_sayisi FROM v_veri_kalitesi GROUP BY sorun ORDER BY kayit_sayisi DESC

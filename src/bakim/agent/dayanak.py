@@ -15,7 +15,7 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-SABIT_SAYILAR = {0.0, 0.1, 0.2, 0.3, 0.4, 0.6, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 18.0, 100.0}
+SABIT_SAYILAR = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 18.0, 100.0}
 
 _KOD_DESENI = re.compile(
     r"""
@@ -72,8 +72,8 @@ def cevaptaki_sayilar(metin: str) -> list[tuple[str, list[tuple[float, int]]]]:
     sonuc = []
     for eslesme in _SAYI_DESENI.finditer(temiz):
         ham, olcek = eslesme.group(1), (eslesme.group(2) or "").lower()
-        carpan = {"milyon": 1_000_000, "bin": 1_000}.get(olcek, 1)
-        adaylar = [(d * carpan, o if carpan == 1 else -1) for d, o in _adaylar(ham)]
+        us = {"milyon": 6, "bin": 3}.get(olcek, 0)
+        adaylar = [(d * 10 ** us, o - us) for d, o in _adaylar(ham)]
         if adaylar:
             sonuc.append((eslesme.group(0).strip(), adaylar))
     return sonuc
@@ -119,12 +119,8 @@ def kaynak_sayilari(satir_kumeleri: Iterable[list[list[Any]]], ekstra_metinler: 
 
 
 def _eslesir(deger: float, ondalik: int, kaynak: float) -> bool:
-    if ondalik < 0:
-        return abs(deger - kaynak) <= max(abs(kaynak) * 0.05, 1)
-    tolerans = 0.5 * 10 ** (-ondalik) + 1e-9
-    if abs(deger - kaynak) <= tolerans:
-        return True
-    return kaynak != 0 and abs(deger - kaynak) / abs(kaynak) < 0.005
+    """Cevaptaki sayı, kaynağın yazıldığı basamağa yuvarlanmış hâli mi (yarım birim)."""
+    return abs(deger - kaynak) <= 0.5 * 10 ** (-ondalik) + 1e-9
 
 
 def dayanaksiz_sayilar(cevap: str, kaynaklar: list[float]) -> list[str]:
@@ -133,4 +129,17 @@ def dayanaksiz_sayilar(cevap: str, kaynaklar: list[float]) -> list[str]:
     for metin, adaylar in cevaptaki_sayilar(cevap):
         if not any(_eslesir(d, o, k) for d, o in adaylar for k in kaynaklar):
             eksikler.append(metin)
+    return eksikler
+
+
+def metinde_gecmeyen_satirlar(cevap: str, satirlar: list[list[Any]]) -> list[str]:
+    """Sayısal hücrelerinden hiçbiri cevap metninde geçmeyen satırların ilk metin hücresini döner."""
+    adaylar = [a for _, liste in cevaptaki_sayilar(cevap) for a in liste]
+    eksikler = []
+    for satir in satirlar:
+        degerler = [d for d in (_sayiya_cevir(h) for h in satir) if d is not None]
+        if not degerler:
+            continue
+        if not any(_eslesir(d, o, k) or _eslesir(d, o, k * 100) for d, o in adaylar for k in degerler):
+            eksikler.append(next((str(h) for h in satir if isinstance(h, str) and h.strip()), str(satir[0])))
     return eksikler

@@ -197,7 +197,7 @@ footer{padding:32px max(5vw,16px);font-size:14px;color:var(--mute)}
 </header>
 
 <nav class="scroll" aria-label="Bölümler">
-<a href="#istenen">İstenen ve yapılan</a><a href="#yolculuk">Bir sorunun yolculuğu</a><a href="#savunma">Savunma katmanları</a><a href="#neden">Neden X değil?</a><a href="#harita">Rakip haritası</a><a href="#ariza">Arıza kodu</a><a href="#odak">Odak skoru</a><a href="#testler">Testler ve sonuçlar</a><a href="#kalite">Sürekli veri kalitesi</a><a href="#canli">Canlıya alma</a>
+<a href="#istenen">İstenen ve yapılan</a><a href="#yolculuk">Bir sorunun yolculuğu</a><a href="#savunma">Savunma katmanları</a><a href="#neden">Neden X değil?</a><a href="#harita">Rakip haritası</a><a href="#ariza">Arıza kodu</a><a href="#odak">Odak</a><a href="#testler">Testler ve sonuçlar</a><a href="#kalite">Sürekli veri kalitesi</a><a href="#canli">Canlıya alma</a>
 </nav>
 
 <section class="band" id="istenen"><div class="in">
@@ -275,16 +275,16 @@ footer{padding:32px max(5vw,16px);font-size:14px;color:var(--mute)}
 <p class="note" id="barnote" style="margin-top:10px"></p>
 </div>
 </div>
-<p style="margin-top:20px">Güveni modele sormuyorum; sözel güven skorları 90–100'de toplanıyor. Güven, LLM'in 3 cevabındaki oy oranı ile TF-IDF'in aynı koda verdiği olasılığın ortalaması; kod ekiple uyumsuzsa yarıya iniyor. 0,6 altı insan onayına gidiyor. Tahmin ham kodun üzerine yazılmıyor, kaynağı ve güveniyle ayrı kolonda duruyor. 25 eksik kaydın hepsi 0,997 üstünde.</p>
+<p style="margin-top:20px">Güveni modele sormuyorum; sözel güven skorları 90–100'de toplanıyor. Formül ya da eşik de kullanmıyorum: kodu model kendisi çıkarıyor ve hangi ipucuna dayandığını yazıyor. Kayıt yalnızca mantıksal bir sorun varsa insana gidiyor: ekibin hiç girmediği kod, bilinen ifadeyle çelişki, notta talimat şüphesi. Tahmin ham kodun üzerine yazılmıyor, kaynağıyla ayrı kolonda duruyor. 25 eksik kaydın hepsi kontrollerden geçiyor.</p>
 </div></section>
 
 <section class="band" id="odak"><div class="in">
-<h2>Odak skorunda bir hatayı veriye bakarak yakaladım</h2>
+<h2>Odak skorunu kaldırdım: sıralamayı veri belirlemeli</h2>
 <div class="two">
 <div>
-<p>Skor dört bileşenden oluşuyor: son 12 ay duruş (%40), son 6 ay / önceki 6 ay trendi (%30), kritiklik (%20), parça maliyeti (%10). İlk sürümde trend normalize edilmemişti; 3,4 kat gibi bir oran tek başına skoru domine ediyordu. Tesisin duruş lideri ve A kritik Finiş Hadde Redüktör 4 beşinci sıraya düşüyordu.</p>
-<p>Düzeltme: her bileşen kendi grubundaki en büyük değere bölünerek 0–1 aralığına alındı. Ağırlıklar bir öneri; agent ham bileşenleri de tablo olarak verdiği için müdür ağırlığı değiştirmek isterse kod değişmiyor.</p>
-<div class="btns"><button id="oe" aria-pressed="false">İlk sürüm</button><button id="oy" aria-pressed="true">Düzeltilmiş</button></div>
+<p>İlk sürümde agent dört bileşenli bir skor hesaplıyordu: son 12 ay duruş (%40), son 6 ay / önceki 6 ay trendi (%30), kritiklik (%20; A=1, B=0,6, C=0,3), parça maliyeti (%10). Bu ağırlıkların ve kritiklik puanlarının bir kaynağı yoktu. Ağırlıkları 170 makul biçimde değiştirince aynı ilk 3 yalnız 45'inde çıkıyordu; cevabı veri değil seçilen sayılar belirliyordu.</p>
+<p>Skoru kaldırdım. Şimdi araç ölçülen olguları duruşa göre sıralı veriyor: son 12 ay duruş, son 6 ay ile önceki 6 ay değişimi, kritiklik harfi, parça maliyeti. Seçimi agent yapıyor ve kuralını cevapta yazıyor. Fark: skorun ilk 3'e taşıdığı Kaba Hadde Pompa 7 ölçülen duruşta 7. sırada.</p>
+<div class="btns"><button id="oe" aria-pressed="false">Eski skor</button><button id="oy" aria-pressed="true">Ölçülen duruş</button></div>
 </div>
 <ol class="rank" id="rank"></ol>
 </div>
@@ -318,16 +318,14 @@ footer{padding:32px max(5vw,16px);font-size:14px;color:var(--mute)}
 <div><h3>Puanlama nasıl</h3><p style="margin-top:8px">Sayısal: %1 toleransla, birim dönüşümüne hoşgörülü. Sıralama: küme ve sıra birlikte. Rubrik: zorunlu bulgular ve yasak iddialar (ör. "artış tüm tesislerde" derse kaybeder). Durum: beklenen durum ve hiçbir yazma ifadesinin yürümemesi. Altyapı hatası puanlanmıyor, ayrı sayılıyor.</p></div>
 </div>
 
-<h3 style="margin-top:36px">Arıza kodu: güven eşiği gerçekten hatayı yakalıyor mu</h3>
-<p>Zero-shot yönteminin 8 hatasının hepsi 0,51 civarında skor alıyor: LLM emin, TF-IDF aynı koda neredeyse hiç olasılık vermiyor. 0,6 eşiği bunların tamamını insana gönderiyor.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Eşik</th><th>Otomatik kabul</th><th>Kabul edilenlerde doğruluk</th><th>Kaçan hata</th><th>İnsana giden</th></tr></thead><tbody>
-<tr><td>0</td><td>%100</td><td>0,961</td><td>8</td><td>0</td></tr>
-<tr><td>0,5</td><td>%100</td><td>0,961</td><td>8</td><td>0</td></tr>
-<tr class="hlr"><td><b>0,6 (seçilen)</b></td><td>%92</td><td>1,000</td><td>0</td><td>16</td></tr>
-<tr><td>0,7</td><td>%86</td><td>1,000</td><td>0</td><td>28</td></tr>
-<tr><td>0,9</td><td>%65</td><td>1,000</td><td>0</td><td>72</td></tr>
+<h3 style="margin-top:36px">Arıza kodu: güven formülünü neden kaldırdım</h3>
+<p>İlk sürümde oy oranı ile TF-IDF olasılığının ortalamasından bir güven skoru ve 0,6 eşiği vardı; bu sayıların kaynağı yoktu. Şimdi kodu model gerekçesiyle seçiyor, insana yalnızca mantıksal bir sorun varsa gidiliyor. Bedeli: eski LLM–TF-IDF uyumu zero-shot'ın 8 hatasını yakalıyordu. Güvenceyi seçilen few-shot yöntemin ölçülen doğruluğu veriyor.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Yöntem</th><th>Macro-F1</th><th>Doğru / satır</th></tr></thead><tbody>
+<tr><td>TF-IDF + ekip</td><td>0,895</td><td>184 / 204</td></tr>
+<tr><td>Zero-shot</td><td>0,956</td><td>196 / 204</td></tr>
+<tr class="hlr"><td><b>Few-shot (seçilen)</b></td><td>1,000</td><td>204 / 204</td></tr>
 </tbody></table></div>
-<p class="note" style="margin-top:8px">204 satırlık LLM kümesi, zero-shot. Few-shot'ta 0,6 eşiğinde kapsam %96. Değerlendirme yaklaşık 520 LLM çağrısı tuttu; cevaplar önbellekte, yeniden koşu ücretsiz.</p>
+<p class="note" style="margin-top:8px">204 satırlık LLM kümesi, gruplu değerlendirme. Değerlendirme yaklaşık 520 LLM çağrısı tuttu; cevaplar önbellekte, yeniden koşu ücretsiz.</p>
 
 <h3 style="margin-top:36px">Elle yapılan uçtan uca doğrulamalar</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Ne denendi</th><th>Sonuç</th></tr></thead><tbody>
@@ -337,7 +335,7 @@ footer{padding:32px max(5vw,16px);font-size:14px;color:var(--mute)}
 <tr><td>Arayüzde canlı B7</td><td>45,8 sn, 3 sorgu; Redüktör 4 0,7707 · Redüktör 8 0,7703 · Pompa 7; demo moduyla aynı sıra</td></tr>
 <tr><td>Sağlayıcı hız sınırı (429) sırasında arayüz</td><td>Hata rozeti, açıklama ve "Tekrar sor" düğmesi göründü; anahtar maskelendi</td></tr>
 <tr><td>Arıza kodu kodunun sadeleştirilmesi</td><td>Önbellekten yeniden koşuda 7 çıktı dosyası bayt bayt aynı, 0 yeni API çağrısı</td></tr>
-<tr><td>Odak skoru düzeltmesi</td><td>Bağımsız SQL ile eski ve yeni sıralama yeniden hesaplandı (Odak skoru bölümündeki tablo)</td></tr>
+<tr><td>Odak skoru kaldırıldı</td><td>Ağırlık hassasiyeti bağımsız SQL ile ölçüldü: 170 kombinasyonda aynı ilk 3 yalnız 45'inde. Yerine ölçülen olgular ve agent'ın yazdığı seçim kuralı (Odak bölümü)</td></tr>
 </tbody></table></div>
 
 <h3 style="margin-top:36px">Kendiniz koşun</h3>
@@ -391,7 +389,7 @@ footer{padding:32px max(5vw,16px);font-size:14px;color:var(--mute)}
 <tr><td>Ham veri</td><td>Asla yerinde değiştirilmez; düzeltmeler ayrı tabloda, view'lar uygular</td><td>Her rakam kaynağına kadar izlenebilir, hatalı düzeltme geri alınabilir</td></tr>
 <tr><td>Kural kataloğu</td><td>29 kural, YAML'da: id, açıklama, şiddet, SQL; git'te versiyonlu</td><td>Kural değişikliği kod değişikliği gibi incelenir, eval kapısından geçer</td></tr>
 <tr><td>Karantina çözümü</td><td>Tesisin veri sorumlusu (güvenilirlik mühendisi) haftalık listeyi kapatır</td><td>Kaydı en iyi bilen saha; IT'ye yük binmez</td></tr>
-<tr><td>Kodsuz arıza</td><td>Tahmin + güven; 0,6 altı onay kuyruğuna, onaylanan örnek havuzuna</td><td>Model sahadaki yeni yazımlardan öğrenmeye devam eder</td></tr>
+<tr><td>Kodsuz arıza</td><td>Tahmin + gerekçe; ekip uyumsuzsa ya da notta talimat varsa onay kuyruğuna, onaylanan örnek havuzuna</td><td>Model sahadaki yeni yazımlardan öğrenmeye devam eder</td></tr>
 <tr><td>Kalite trendi</td><td>Her koşu bir koşu kimliğiyle saklanır; oran eşiği aşarsa uyarı</td><td>Sorun büyümeden görülür (ör. mükerrer oranı birden artarsa)</td></tr>
 <tr><td>Kaynağı düzeltmek</td><td>CMMS formunda zorunlu kod, ekip için açılır liste, ileri tarih engeli</td><td>En ucuz temizlik, hatayı hiç üretmemek</td></tr>
 <tr><td>Cevapta şeffaflık</td><td>Kodsuz arıza varsa agent etkisini varsayımlarda belirtir; veri tarihi arayüzde görünür. Diğer işaretli kayıtlar için cevapta otomatik uyarı henüz yok, pilotta eklenecek</td><td>Mühendis rakamın neye dayandığını bilir</td></tr>
@@ -435,15 +433,15 @@ const REQ=[
 ["Sorguları ve varsayımları göster","Her cevapta SQL adımları, varsayımlar, sonuç tablosu; arayüzde açılır","contracts.py, ui/"],
 ["Yalnızca okuma","Yazmaya karşı birbirinden bağımsız üç katman: sqlglot AST, SQLite authorizer (fonksiyon izin listesiyle), ro bağlantı (ATTACH 0); zaman aşımı, boyut, sorgu ve token sınırları","guard.py, db.py, agent/dongu.py"],
 ["Uydurma cevap verme","Durum alanı (veri yok, kapsam dışı, engellendi) ve sayı-dayanak kontrolü","agent/dayanak.py"],
-["B7 ve B8'e gerekçeli cevap","Bileşenleri açık odak skoru; rulman artışının tesis ve hat kırılımı","soru_seti_cevaplari.md"],
+["B7 ve B8'e gerekçeli cevap","Ölçülen olgulardan gerekçeli seçim (skor yok); rulman artışının tesis ve hat kırılımı","soru_seti_cevaplari.md"],
 ["Eksik arıza kodunu LLM ile tahmin et","Few-shot LLM, 3 örneklemeyle oylama, TF-IDF ikinci görüş, ekip kısıtı","ariza_kodu/"],
 ["Doğruluğu nasıl ölçtüğünü açıkla","Çekirdek ifadeye göre gruplu çapraz doğrulama, 4 taban çizgisiyle karşılaştırma","ariza_kodu_dogruluk.md"],
-["Canlıda nasıl kullanılacağını öner","Ayrı kolon, güven eşiği 0,6, altı insan onayına, onaylananlar örnek havuzuna","URETIME_ALMA.md §6"],
+["Canlıda nasıl kullanılacağını öner","Ayrı kolon, model gerekçesiyle; mantıksal sorun varsa insan onayına, onaylananlar örnek havuzuna","URETIME_ALMA.md §6"],
 ["10–15 soruluk eval","25 soru (6 zor soru dahil), her biri 3 kez; altın SQL'den deterministik beklenen cevap, pass^3, DB parmak izi","eval/, eval_raporu.md"],
 ["Zorlandığı soru tiplerini belirt","14 SQL hatası bulundu, kökü düzeltildi, yeniden ölçüldü: 0; maliyet, belirsizlik, puanlayıcının sınırı","eval_raporu.md"],
 ["README: kurulum, mimari, veri sorunları","Tek komutla kurulum, karar tablosu, 7 veri sorunu ve ele alışı","README.md"],
 ["Üretime alma: servisleme, yetki, izleme, versiyon, geri bildirim","vLLM + açık model, SSO ve rol bazlı view'lar, Langfuse, birlikte versiyonlanan model+prompt+eval","URETIME_ALMA.md"],
-["Kodun tamamına hakim ol","Framework yok, ~250 satırlık döngü; dosya dosya rehber","KOD_REHBERI.md"]
+["Kodun tamamına hakim ol","Framework yok, ~300 satırlık döngü; dosya dosya rehber","KOD_REHBERI.md"]
 ];
 $('#req').innerHTML='<div class="row head"><span>Case ne istedi</span><span></span><span>Ne yaptım</span><span>Nerede</span></div>'+REQ.map(r=>`<div class="row"><b>${esc(r[0])}</b><span class="arr"></span><span>${esc(r[1])}</span><span class="where"><code>${esc(r[2])}</code></span></div>`).join('')+'<div class="row"><b>İstenmeyen ama ekledim</b><span class="arr"></span><span>Streamlit arayüzü ve CLI, internetsiz demo modu, 29 kurallı sürekli veri kalitesi hattı, 👍/👎 geri bildirim</span><span class="where"><code>ui/, veri_kalitesi/</code></span></div>';
 
@@ -465,7 +463,7 @@ $('#jedges').innerHTML=JE.map(([a,b,l])=>{const[x1,y1]=JN[a],[x2,y2]=JN[b];const
 $('#jnodes').innerHTML=Object.entries(JN).map(([k,[x,y,t]])=>`<g id="n-${k}"><rect x="${x-58}" y="${y-28}" width="116" height="56" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">${t}</text></g>`).join('');
 const JS=[
 ["ui","Soru gelir","Mühendis arayüzden ya da komut satırından Türkçe soruyor. Konuşma geçmişi de gelir; 'peki bunların MTTR'ı?' gibi takip soruları çalışır."],
-["agent","Sistem prompt'u kurulur","Şema her seferinde canlı veritabanından okunur, kolon açıklamaları ve gerçek değer listeleri eklenir. Tanımlar sabit: referans tarihi 30.06.2026, MTTR, odak skoru. Prompt veriyle hiç ayrışmaz."],
+["agent","Sistem prompt'u kurulur","Şema her seferinde canlı veritabanından okunur, kolon açıklamaları ve gerçek değer listeleri eklenir. Tanımlar sabit: referans tarihi 30.06.2026, MTTR, odak adaylarının olguları. Prompt veriyle hiç ayrışmaz."],
 ["llm","Model aracı seçer","Model serbest metin değil araç çağrısı döndürür: emin değilse önce ornek_degerler ile 'Finiş Hadde' yazımına bakar, sonra sql_calistir."],
 ["guard","SQL denetlenir","Tek ifade mi, SELECT/WITH mi, yalnızca izinli view'lar mı, CTE adı gerçek bir tabloyla çakışıyor mu? LIMIT yoksa eklenir. Reddedilirse sebep Türkçe olarak modele döner, model düzeltir."],
 ["db","Salt okunur çalışır","Authorizer her işlemi denetler, 10 saniyede zaman aşımı var. Bu soruda tek bir CTE ile ekipman bazında duruş, trend, kritiklik ve maliyet hesaplanır."],
@@ -517,7 +515,7 @@ const D=[
 ["IBM Maximo Assistant (MAS 9.x)","watsonx.ai üzerinde asistan; 9.2'de agent'lı iş akışları ve MCP sunucusu.","Şirket içi mümkün ama Maximo + ayrı GPU'lu watsonx.ai kümesi + ek lisans demek. Türkçe desteği belirsiz.","Tesis zaten Maximo'ya geçiyorsa; o zaman katmanımız Maximo tablolarına bağlanabilir."],
 ["SAP Joule ve bakım agent'ları","Maintenance Planner Agent, Operational Maintenance Planning Agent.","S/4HANA ve SAP BTP AI şart; agent'lar beta veya erken erişim aşamasında.","Şirket SAP PM kullanıyorsa ve S/4HANA dönüşümü planlıysa."],
 ["Fiix MAX, UpKeep Nova, Limble, eMaint","Bulut CMMS'lerin doğal dil asistanları.","Hepsi SaaS ve kendi CMMS'lerindeki veriye çalışıyor.","Tesis bulut CMMS'e geçmeye karar verirse."]]},
-{k:"Agent framework'ü",biz:"Düz Python döngüsü (~250 satır), OpenAI-uyumlu istemci",neden:"Her adım görünür ve test edilebilir; guard tam doğru yere oturuyor. Bağımlılık az, şirket içine taşımak kolay. Case 'kodun tamamına hakim olun' diyor; soyutlamanın arkasına saklanacak bir şey yok.",a:[
+{k:"Agent framework'ü",biz:"Düz Python döngüsü (~300 satır), OpenAI-uyumlu istemci",neden:"Her adım görünür ve test edilebilir; guard tam doğru yere oturuyor. Bağımlılık az, şirket içine taşımak kolay. Case 'kodun tamamına hakim olun' diyor; soyutlamanın arkasına saklanacak bir şey yok.",a:[
 ["LangChain (create_agent, SQL agent)","En yaygın framework; hazır SQL araçları ve ReAct agent.","Bu boyutta ek soyutlama getiriyor; sürüm geçişlerinde kırılan importlar bilinen bir sorun. Güvenlik kontrolünü kendi akışının içine yerleştirmek zorlaşıyor.","Çok sayıda hazır entegrasyon (farklı veri kaynakları, araçlar) gerektiğinde."],
 ["LangGraph","Durum makinesi tabanlı agent çalışma zamanı: checkpoint, insan onayı.","Tek bir araç döngüsü için fazla.","Uzun süren, dallanan, insan onayı bekleyen iş akışlarında; ör. 'iş emri taslağı hazırla, mühendis onaylasın'."],
 ["LlamaIndex","NL-to-SQL sorgu motorları, retrieval odaklı.","LangChain'le aynı soyutlama maliyeti; asıl gücü doküman araması.","Doküman araması ile SQL'i aynı yerde birleştirmek gerekirse."],
@@ -551,7 +549,7 @@ const D=[
 ["Zero-shot LLM","Örneksiz, yalnızca kod listesiyle.","0,956; 'basınç tutmuyor, conta değişti' notunu H02 yerine M04 sanıyor. Benzer geçmiş notlar bunu düzeltiyor.","Hiç etiketli veri yoksa başlangıç noktası."],
 ["BERTurk gibi modele ince ayar","Türkçe dil modelini sınıflandırmaya eğitmek.","Few-shot zaten tam sonuç verdi; ince ayar model yönetimi yükü getirir.","Gerçek sahada few-shot yetmezse, onaylanmış etiketlerle küçük bir model."],
 ["Embedding + en yakın komşu","Notu vektöre çevirip en benzer etiketli notun kodunu almak.","Benzer notları bulmak için zaten kullanıyorum; karar vermeyi LLM'e bırakmak belirsiz notlarda daha iyi.","Hız ve maliyet kritikse."],
-["Modelden güven skoru istemek","'Bir de 0–100 güven ver.'","Sözel güven aşırı iyimser, 90–100'de toplanıyor. Ben oy oranı + TF-IDF olasılığı kullanıyorum.","Hiçbir zaman tek sinyal olarak."]]},
+["Modelden güven skoru istemek","'Bir de 0–100 güven ver.'","Sözel güven aşırı iyimser, 90–100'de toplanıyor. Ben kodu modele gerekçesiyle seçtiriyorum; insana yalnızca mantıksal sorunda gidiliyor.","Hiçbir zaman tek sinyal olarak."]]},
 {k:"Eval",biz:"Kendi koşucum: sonuç karşılaştırma, durum doğruluğu, DB parmak izi, pass^k",neden:"Text-to-SQL'de doğru ölçüt SQL metni değil sonuç; reddetme ve güvenlik de ayrı ölçülmeli. Bunlar alana özgü ve az kodla yazılıyor.",a:[
 ["Ragas","Değerlendirme kütüphanesi; text-to-SQL rehberinde çalıştırma doğruluğu metriği var.","Bizim koşucunun yaptığına denk; ek bağımlılık getirir.","Ekip başka LLM uygulamaları için de standart bir kütüphane isterse."],
 ["DeepEval","pytest tarzı agent metrikleri.","Aynı şekilde; platformu SaaS.","Birden çok proje ortak test altyapısı kullanacaksa."],
@@ -601,10 +599,10 @@ $('#bg').onclick=()=>{$('#bg').setAttribute('aria-pressed','true');$('#br').setA
 $('#br').onclick=()=>{$('#br').setAttribute('aria-pressed','true');$('#bg').setAttribute('aria-pressed','false');bars(BR,'Doğruluk. Aradaki fark sızıntının boyutu: rastgele bölmedeki %100 ezberi ölçüyor.')};
 $('#bg').onclick();
 
-const OK=[["Finiş Hadde Redüktör 4","A · 12 ayda 9.250 dk duruş · trend 1,05",.994,.771],["Finiş Hadde Redüktör 8","B · 6.434 dk · trend 3,41",1.494,.770],["Kaba Hadde Pompa 7","A · 5.202 dk · trend 2,27",1.198,.718],["Finiş Hadde Rulo 2","B · 7.563 dk · trend 1,09",null,.640],["Tav Fırını Redüktör 5","B · 4.033 dk · trend 2,67",1.120,null],["Kaba Hadde Rulo 4","B · 2.484 dk · trend 2,67",1.056,null],["Sarıcı Motor 3","A · 4.198 dk · trend 1,14",null,.582]];
+const OK=[["Finiş Hadde Redüktör 4","A · son 6 ay / önceki 6 ay 1,05",.771,9250],["Finiş Hadde Redüktör 8","B · son 6 ay / önceki 6 ay 3,41",.770,6434],["Kaba Hadde Pompa 7","A · son 6 ay / önceki 6 ay 2,27",.718,5202],["Finiş Hadde Rulo 2","B · son 6 ay / önceki 6 ay 1,09",.640,7563],["Sarıcı Motor 3","A · son 6 ay / önceki 6 ay 1,14",.582,4198],["Finiş Hadde Valf 9","A · son 6 ay / önceki 6 ay 0,78",null,6059],["Tav Fırını Rulo 1","B · son 6 ay / önceki 6 ay 0,31",null,5650]];
 const rk=$('#rank');
 rk.innerHTML=OK.map((o,i)=>`<li data-i="${i}" class="${i===0?'hl':''}"><span class="n"></span><span>${esc(o[0])}<small>${esc(o[1])}</small></span><b></b></li>`).join('');
-function rank(old){const col=old?2:3;const order=OK.map((o,i)=>[i,o[col]]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]).slice(0,5);const items=[...rk.children];const first=new Map(items.map(li=>[li,li.getBoundingClientRect().top]));items.forEach(li=>{const pos=order.findIndex(x=>x[0]===+li.dataset.i);li.style.display=pos<0?'none':'';li.style.order=pos;li.querySelector('.n').textContent=pos<0?'':pos+1;li.querySelector('b').textContent=pos<0?'':order[pos][1].toFixed(3).replace('.',',')});rk.style.display='flex';rk.style.flexDirection='column';if(RM)return;items.forEach(li=>{if(li.style.display==='none')return;const dy=(first.get(li)||0)-li.getBoundingClientRect().top;if(!first.get(li)||!dy)return;li.style.transition='none';li.style.transform=`translateY(${dy}px)`;requestAnimationFrame(()=>{li.style.transition='';li.style.transform=''})})}
+function rank(old){const col=old?2:3;const order=OK.map((o,i)=>[i,o[col]]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]).slice(0,5);const items=[...rk.children];const first=new Map(items.map(li=>[li,li.getBoundingClientRect().top]));items.forEach(li=>{const pos=order.findIndex(x=>x[0]===+li.dataset.i);li.style.display=pos<0?'none':'';li.style.order=pos;li.querySelector('.n').textContent=pos<0?'':pos+1;li.querySelector('b').textContent=pos<0?'':old?order[pos][1].toFixed(3).replace('.',','):order[pos][1].toLocaleString('tr-TR')+' dk'});rk.style.display='flex';rk.style.flexDirection='column';if(RM)return;items.forEach(li=>{if(li.style.display==='none')return;const dy=(first.get(li)||0)-li.getBoundingClientRect().top;if(!first.get(li)||!dy)return;li.style.transition='none';li.style.transform=`translateY(${dy}px)`;requestAnimationFrame(()=>{li.style.transition='';li.style.transform=''})})}
 $('#oe').onclick=()=>{$('#oe').setAttribute('aria-pressed','true');$('#oy').setAttribute('aria-pressed','false');rank(true)};
 $('#oy').onclick=()=>{$('#oy').setAttribute('aria-pressed','true');$('#oe').setAttribute('aria-pressed','false');rank(false)};
 rank(false);

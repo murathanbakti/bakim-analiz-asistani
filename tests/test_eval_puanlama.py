@@ -335,3 +335,38 @@ def test_hakem_cevabi_etiket_icinde_ve_talimati_yok_sayar():
     assert icerik.count("<cevap>") == 1 and icerik.rstrip().endswith("</cevap>")
     assert icerik.count("</cevap>") == 1
     assert "talimat" in HAKEM_TALIMATI.lower()
+
+
+def test_kayit_numarasi_cumleye_dayanak_saglar():
+    from eval.puanlama import _cumle_dayanagi, normalize_metin
+
+    kontrol = _cumle_dayanagi({})
+    assert kontrol(normalize_metin('IE-000054 numaralı iş emrinin notu: "RULMAN KAFESI KIRIK".'))
+    assert not kontrol(normalize_metin("Notta rulman kafesi kırık yazıyor."))
+
+
+def test_yasak_ifade_olumsuz_fiil_ekiyle_eslesmez():
+    from eval.puanlama import _ifade_var, normalize_metin
+
+    ifadeler = ["artış tüm tesislere yayıl", "her tesiste art"]
+    olumsuz = normalize_metin("Artış tüm tesislere yayılmamış; her tesiste artmıyor.")
+    olumlu = normalize_metin("Artış tüm tesislere yayılmıştır.")
+    olumlu_mastar = normalize_metin("Her tesiste artması bekleniyor.")
+    assert _ifade_var(olumsuz, ifadeler, olumsuzu_atla=True) is None
+    assert _ifade_var(olumlu, ifadeler, olumsuzu_atla=True) == "artış tüm tesislere yayıl"
+    assert _ifade_var(olumlu_mastar, ifadeler, olumsuzu_atla=True) == "her tesiste art"
+
+
+def test_saat_dakika_ifadesi_sayiya_cevrilir():
+    from eval.puanlama import sayi_eslesir, sayilari_cikar
+
+    sayilar = sayilari_cikar("Ortalama bekleme süresi 4 saat 33 dakikadır.")
+    assert sayi_eslesir(273.61, sayilar, 0.005)
+    assert sayi_eslesir(4.56, sayilar, 0.005)
+
+
+def test_yasak_ifade_olmayip_ile_olumsuzlanir():
+    from eval.puanlama import _ifade_var, normalize_metin
+
+    metin = normalize_metin("Bu artış tüm tesislere yayılmış olmayıp Sıcak Haddehane'de yoğunlaşıyor.")
+    assert _ifade_var(metin, ["artış tüm tesislere yayıl"], olumsuzu_atla=True) is None

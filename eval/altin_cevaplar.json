@@ -1,7 +1,7 @@
 {
   "veritabani": "bakim_analiz.db",
   "referans_tarihi": "2026-06-30",
-  "parmak_izi": "b973ea53da156ec178f06f17cc1d784f741b52bb676768dcbcd19b5b45792ec9",
+  "parmak_izi": "6d577c268c172e61526f56fb56e1ba3bc7830ed2c4b0153e000189f7ede495dc",
   "varliklar": {
     "ekipman": [
       [
@@ -631,6 +631,24 @@
       [
         "Vinçler",
         "Vinçler"
+      ]
+    ],
+    "tesis": [
+      [
+        "Soğuk Haddehane",
+        "Soğuk Haddehane"
+      ],
+      [
+        "Sıcak Haddehane",
+        "Sıcak Haddehane"
+      ],
+      [
+        "Yardımcı Tesisler",
+        "Yardımcı Tesisler"
+      ],
+      [
+        "Çelikhane",
+        "Çelikhane"
       ]
     ]
   },
@@ -1412,8 +1430,8 @@
         "cevaplandi"
       ],
       "sorgular": {
-        "odak_skoru": {
-          "sql": "WITH e AS (\n  SELECT ekipman_id, ekipman_adi, hat, kritiklik\n  FROM v_ekipman WHERE tesis = 'Sıcak Haddehane'\n),\nd AS (\n  SELECT ekipman_id,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS son12_durus_dk,\n         SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS son6_durus_dk,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS onceki6_durus_dk\n  FROM v_is_emirleri\n  WHERE tesis = 'Sıcak Haddehane' AND is_emri_tipi = 'Arıza'\n  GROUP BY ekipman_id\n),\np AS (\n  SELECT ekipman_id, SUM(tutar_tl) AS son12_parca_tl\n  FROM v_parca_kullanim\n  WHERE tesis = 'Sıcak Haddehane' AND acilis_zamani >= '2025-07-01'\n  GROUP BY ekipman_id\n),\nb AS (\n  SELECT e.ekipman_id, e.ekipman_adi, e.hat, e.kritiklik,\n         COALESCE(d.son12_durus_dk, 0) AS son12_durus_dk,\n         COALESCE(d.son6_durus_dk, 0) AS son6_durus_dk,\n         COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk,\n         COALESCE(p.son12_parca_tl, 0) AS son12_parca_tl,\n         CASE WHEN COALESCE(d.onceki6_durus_dk, 0) > 0\n              THEN 1.0 * d.son6_durus_dk / d.onceki6_durus_dk ELSE 1 END AS trend,\n         CASE e.kritiklik WHEN 'A' THEN 1.0 WHEN 'B' THEN 0.6 ELSE 0.3 END AS kritiklik_puani\n  FROM e\n  LEFT JOIN d USING (ekipman_id)\n  LEFT JOIN p USING (ekipman_id)\n)\nSELECT ekipman_id, ekipman_adi, hat, kritiklik,\n       son12_durus_dk, son6_durus_dk, onceki6_durus_dk,\n       ROUND(trend, 3) AS trend,\n       ROUND(trend / (SELECT MAX(trend) FROM b), 3) AS trend_norm,\n       son12_parca_tl,\n       ROUND(0.4 * son12_durus_dk / (SELECT MAX(son12_durus_dk) FROM b)\n             + 0.3 * trend / (SELECT MAX(trend) FROM b)\n             + 0.2 * kritiklik_puani\n             + 0.1 * son12_parca_tl / (SELECT MAX(son12_parca_tl) FROM b), 4) AS odak_skoru\nFROM b\nORDER BY odak_skoru DESC, ekipman_id\nLIMIT 10",
+        "adaylar": {
+          "sql": "WITH d AS (\n  SELECT ekipman_id,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' THEN durus_suresi_dk ELSE 0 END) AS son12_durus_dk,\n         SUM(CASE WHEN acilis_zamani >= '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS son6_durus_dk,\n         SUM(CASE WHEN acilis_zamani >= '2025-07-01' AND acilis_zamani < '2026-01-01' THEN durus_suresi_dk ELSE 0 END) AS onceki6_durus_dk\n  FROM v_is_emirleri\n  WHERE tesis = 'Sıcak Haddehane' AND is_emri_tipi = 'Arıza'\n  GROUP BY ekipman_id\n),\nb AS (\n  SELECT e.ekipman_id, e.ekipman_adi, e.hat, e.kritiklik,\n         COALESCE(d.son12_durus_dk, 0) AS son12_durus_dk,\n         COALESCE(d.son6_durus_dk, 0) AS son6_durus_dk,\n         COALESCE(d.onceki6_durus_dk, 0) AS onceki6_durus_dk\n  FROM v_ekipman e\n  LEFT JOIN d USING (ekipman_id)\n  WHERE e.tesis = 'Sıcak Haddehane'\n),\ns AS (\n  SELECT b.*,\n         ROW_NUMBER() OVER (ORDER BY son12_durus_dk DESC, ekipman_id) AS durus_sirasi,\n         ROW_NUMBER() OVER (ORDER BY son6_durus_dk - onceki6_durus_dk DESC, ekipman_id) AS artis_sirasi\n  FROM b\n)\nSELECT ekipman_id, ekipman_adi, hat, kritiklik, son12_durus_dk, son6_durus_dk, onceki6_durus_dk,\n       son6_durus_dk - onceki6_durus_dk AS durus_degisim_dk, durus_sirasi, artis_sirasi,\n       CASE WHEN durus_sirasi <= 3 OR artis_sirasi <= 3 THEN 'evet' ELSE 'hayır' END AS savunulabilir\nFROM s\nORDER BY durus_sirasi",
           "kolonlar": [
             "ekipman_id",
             "ekipman_adi",
@@ -1422,10 +1440,10 @@
             "son12_durus_dk",
             "son6_durus_dk",
             "onceki6_durus_dk",
-            "trend",
-            "trend_norm",
-            "son12_parca_tl",
-            "odak_skoru"
+            "durus_degisim_dk",
+            "durus_sirasi",
+            "artis_sirasi",
+            "savunulabilir"
           ],
           "satirlar": [
             [
@@ -1436,36 +1454,10 @@
               9250,
               4747,
               4503,
-              1.054,
-              0.309,
-              1430500,
-              0.7707
-            ],
-            [
-              "EKP-0058",
-              "Finiş Hadde Redüktör 8",
-              "Finiş Hadde",
-              "B",
-              6434,
-              4976,
-              1458,
-              3.413,
+              244,
               1,
-              1319940,
-              0.7703
-            ],
-            [
-              "EKP-0046",
-              "Kaba Hadde Pompa 7",
-              "Kaba Hadde",
-              "A",
-              5202,
-              3609,
-              1593,
-              2.266,
-              0.664,
-              1713330,
-              0.7176
+              13,
+              "evet"
             ],
             [
               "EKP-0052",
@@ -1475,62 +1467,23 @@
               7563,
               3939,
               3624,
-              1.087,
-              0.318,
-              1792720,
-              0.6404
+              315,
+              2,
+              10,
+              "evet"
             ],
             [
-              "EKP-0064",
-              "Sarıcı Motor 3",
-              "Sarıcı",
-              "A",
-              4198,
-              2238,
-              1960,
-              1.142,
-              0.335,
-              1832270,
-              0.5819
-            ],
-            [
-              "EKP-0033",
-              "Tav Fırını Rulo 3",
-              "Tav Fırını",
-              "A",
-              5184,
-              2380,
-              2804,
-              0.849,
-              0.249,
-              1449020,
-              0.5779
-            ],
-            [
-              "EKP-0035",
-              "Tav Fırını Redüktör 5",
-              "Tav Fırını",
+              "EKP-0058",
+              "Finiş Hadde Redüktör 8",
+              "Finiş Hadde",
               "B",
-              4033,
-              2933,
-              1100,
-              2.666,
-              0.781,
-              470700,
-              0.5545
-            ],
-            [
-              "EKP-0032",
-              "Tav Fırını Pompa 2",
-              "Tav Fırını",
-              "A",
-              4912,
-              2489,
-              2423,
-              1.027,
-              0.301,
-              941500,
-              0.5541
+              6434,
+              4976,
+              1458,
+              3518,
+              3,
+              1,
+              "evet"
             ],
             [
               "EKP-0059",
@@ -1540,10 +1493,62 @@
               6059,
               2649,
               3410,
-              0.777,
-              0.228,
-              412870,
-              0.5528
+              -761,
+              4,
+              34,
+              "hayır"
+            ],
+            [
+              "EKP-0031",
+              "Tav Fırını Rulo 1",
+              "Tav Fırını",
+              "B",
+              5650,
+              1322,
+              4328,
+              -3006,
+              5,
+              40,
+              "hayır"
+            ],
+            [
+              "EKP-0049",
+              "Kaba Hadde Redüktör 10",
+              "Kaba Hadde",
+              "B",
+              5309,
+              1826,
+              3483,
+              -1657,
+              6,
+              39,
+              "hayır"
+            ],
+            [
+              "EKP-0046",
+              "Kaba Hadde Pompa 7",
+              "Kaba Hadde",
+              "A",
+              5202,
+              3609,
+              1593,
+              2016,
+              7,
+              2,
+              "evet"
+            ],
+            [
+              "EKP-0033",
+              "Tav Fırını Rulo 3",
+              "Tav Fırını",
+              "A",
+              5184,
+              2380,
+              2804,
+              -424,
+              8,
+              31,
+              "hayır"
             ],
             [
               "EKP-0038",
@@ -1553,10 +1558,413 @@
               5095,
               1905,
               3190,
-              0.597,
-              0.175,
-              1454350,
-              0.5522
+              -1285,
+              9,
+              35,
+              "hayır"
+            ],
+            [
+              "EKP-0032",
+              "Tav Fırını Pompa 2",
+              "Tav Fırını",
+              "A",
+              4912,
+              2489,
+              2423,
+              66,
+              10,
+              15,
+              "hayır"
+            ],
+            [
+              "EKP-0063",
+              "Sarıcı Hidrolik Ünite 2",
+              "Sarıcı",
+              "A",
+              4792,
+              2181,
+              2611,
+              -430,
+              11,
+              32,
+              "hayır"
+            ],
+            [
+              "EKP-0055",
+              "Finiş Hadde Valf 5",
+              "Finiş Hadde",
+              "A",
+              4495,
+              1593,
+              2902,
+              -1309,
+              12,
+              36,
+              "hayır"
+            ],
+            [
+              "EKP-0044",
+              "Kaba Hadde Redüktör 5",
+              "Kaba Hadde",
+              "B",
+              4447,
+              1507,
+              2940,
+              -1433,
+              13,
+              37,
+              "hayır"
+            ],
+            [
+              "EKP-0064",
+              "Sarıcı Motor 3",
+              "Sarıcı",
+              "A",
+              4198,
+              2238,
+              1960,
+              278,
+              14,
+              12,
+              "hayır"
+            ],
+            [
+              "EKP-0066",
+              "Sarıcı Motor 5",
+              "Sarıcı",
+              "B",
+              4182,
+              1266,
+              2916,
+              -1650,
+              15,
+              38,
+              "hayır"
+            ],
+            [
+              "EKP-0053",
+              "Finiş Hadde Motor 3",
+              "Finiş Hadde",
+              "B",
+              4099,
+              2699,
+              1400,
+              1299,
+              16,
+              4,
+              "hayır"
+            ],
+            [
+              "EKP-0039",
+              "Tav Fırını Valf 9",
+              "Tav Fırını",
+              "A",
+              4069,
+              1773,
+              2296,
+              -523,
+              17,
+              33,
+              "hayır"
+            ],
+            [
+              "EKP-0035",
+              "Tav Fırını Redüktör 5",
+              "Tav Fırını",
+              "B",
+              4033,
+              2933,
+              1100,
+              1833,
+              18,
+              3,
+              "evet"
+            ],
+            [
+              "EKP-0048",
+              "Kaba Hadde Valf 9",
+              "Kaba Hadde",
+              "A",
+              3894,
+              1878,
+              2016,
+              -138,
+              19,
+              27,
+              "hayır"
+            ],
+            [
+              "EKP-0061",
+              "Finiş Hadde Fan 11",
+              "Finiş Hadde",
+              "B",
+              3834,
+              1912,
+              1922,
+              -10,
+              20,
+              24,
+              "hayır"
+            ],
+            [
+              "EKP-0045",
+              "Kaba Hadde Redüktör 6",
+              "Kaba Hadde",
+              "B",
+              3795,
+              1882,
+              1913,
+              -31,
+              21,
+              25,
+              "hayır"
+            ],
+            [
+              "EKP-0062",
+              "Sarıcı Rulo 1",
+              "Sarıcı",
+              "B",
+              3666,
+              2126,
+              1540,
+              586,
+              22,
+              7,
+              "hayır"
+            ],
+            [
+              "EKP-0060",
+              "Finiş Hadde Motor 10",
+              "Finiş Hadde",
+              "B",
+              3600,
+              1627,
+              1973,
+              -346,
+              23,
+              30,
+              "hayır"
+            ],
+            [
+              "EKP-0069",
+              "Sarıcı Valf 8",
+              "Sarıcı",
+              "B",
+              3389,
+              2006,
+              1383,
+              623,
+              24,
+              6,
+              "hayır"
+            ],
+            [
+              "EKP-0057",
+              "Finiş Hadde Hidrolik Ünite 7",
+              "Finiş Hadde",
+              "B",
+              3021,
+              1571,
+              1450,
+              121,
+              25,
+              14,
+              "hayır"
+            ],
+            [
+              "EKP-0051",
+              "Finiş Hadde Motor 1",
+              "Finiş Hadde",
+              "B",
+              2927,
+              1609,
+              1318,
+              291,
+              26,
+              11,
+              "hayır"
+            ],
+            [
+              "EKP-0040",
+              "Kaba Hadde Valf 1",
+              "Kaba Hadde",
+              "B",
+              2864,
+              1671,
+              1193,
+              478,
+              27,
+              8,
+              "hayır"
+            ],
+            [
+              "EKP-0042",
+              "Kaba Hadde Fan 3",
+              "Kaba Hadde",
+              "B",
+              2618,
+              1168,
+              1450,
+              -282,
+              28,
+              29,
+              "hayır"
+            ],
+            [
+              "EKP-0043",
+              "Kaba Hadde Rulo 4",
+              "Kaba Hadde",
+              "B",
+              2484,
+              1807,
+              677,
+              1130,
+              29,
+              5,
+              "hayır"
+            ],
+            [
+              "EKP-0037",
+              "Tav Fırını Valf 7",
+              "Tav Fırını",
+              "B",
+              2457,
+              1093,
+              1364,
+              -271,
+              30,
+              28,
+              "hayır"
+            ],
+            [
+              "EKP-0050",
+              "Kaba Hadde Motor 11",
+              "Kaba Hadde",
+              "B",
+              2407,
+              1398,
+              1009,
+              389,
+              31,
+              9,
+              "hayır"
+            ],
+            [
+              "EKP-0070",
+              "Sarıcı Fan 9",
+              "Sarıcı",
+              "B",
+              1980,
+              962,
+              1018,
+              -56,
+              32,
+              26,
+              "hayır"
+            ],
+            [
+              "EKP-0034",
+              "Tav Fırını Hidrolik Ünite 4",
+              "Tav Fırını",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              33,
+              16,
+              "hayır"
+            ],
+            [
+              "EKP-0036",
+              "Tav Fırını Valf 6",
+              "Tav Fırını",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              34,
+              17,
+              "hayır"
+            ],
+            [
+              "EKP-0041",
+              "Kaba Hadde Pompa 2",
+              "Kaba Hadde",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              35,
+              18,
+              "hayır"
+            ],
+            [
+              "EKP-0047",
+              "Kaba Hadde Pompa 8",
+              "Kaba Hadde",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              36,
+              19,
+              "hayır"
+            ],
+            [
+              "EKP-0056",
+              "Finiş Hadde Redüktör 6",
+              "Finiş Hadde",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              37,
+              20,
+              "hayır"
+            ],
+            [
+              "EKP-0065",
+              "Sarıcı Rulo 4",
+              "Sarıcı",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              38,
+              21,
+              "hayır"
+            ],
+            [
+              "EKP-0067",
+              "Sarıcı Hidrolik Ünite 6",
+              "Sarıcı",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              39,
+              22,
+              "hayır"
+            ],
+            [
+              "EKP-0068",
+              "Sarıcı Redüktör 7",
+              "Sarıcı",
+              "C",
+              0,
+              0,
+              0,
+              0,
+              40,
+              23,
+              "hayır"
             ]
           ]
         }
@@ -1564,8 +1972,22 @@
       "beklenen": {
         "maddeler": [
           {
-            "id": "odak_ekipmanlari",
-            "aciklama": "Odak skorundaki ilk 3 ekipmanı (Finiş Hadde Redüktör 4, Finiş Hadde Redüktör 8, Kaba Hadde Pompa 7) sıra şartı olmadan önerir",
+            "id": "en_yuksek_durus",
+            "aciklama": "Son 12 ayda tesiste en çok hat duruşuna yol açan ekipmanı önerir (duruşu azaltma hedefinde atlanamaz)",
+            "yasak": false,
+            "tip": "varlik",
+            "varlik": "ekipman",
+            "varliklar": [
+              {
+                "id": "EKP-0054",
+                "ad": "Finiş Hadde Redüktör 4"
+              }
+            ],
+            "en_az": 1
+          },
+          {
+            "id": "savunulabilir_uclu",
+            "aciklama": "Üç ekipmanın hepsi veriye dayalı iki sıralamadan birinde ilk 3'te: son 12 ay duruş ya da son 6 ayın önceki 6 aya göre duruş artışı (3, sorunun istediği sayı)",
             "yasak": false,
             "tip": "varlik",
             "varlik": "ekipman",
@@ -1575,15 +1997,69 @@
                 "ad": "Finiş Hadde Redüktör 4"
               },
               {
+                "id": "EKP-0052",
+                "ad": "Finiş Hadde Rulo 2"
+              },
+              {
                 "id": "EKP-0058",
                 "ad": "Finiş Hadde Redüktör 8"
               },
               {
                 "id": "EKP-0046",
                 "ad": "Kaba Hadde Pompa 7"
+              },
+              {
+                "id": "EKP-0035",
+                "ad": "Tav Fırını Redüktör 5"
               }
             ],
             "en_az": 3
+          },
+          {
+            "id": "kirilim_dayanagi",
+            "aciklama": "Seçimi bir kırılımla destekler: duruşu süren arıza kodu ya da artışın istatistiksel anlamlılığı",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "arıza kodu",
+              "rulman",
+              "titreşim",
+              "kaplin",
+              "keçe",
+              "sızdırmazlık",
+              "dişli",
+              "sargı",
+              "sürücü",
+              "kablo",
+              "hidrolik kaçak",
+              "basınç düşümü",
+              "sensör",
+              "plc",
+              "anlamlı",
+              "istatistiksel"
+            ]
+          },
+          {
+            "id": "secim_kurali",
+            "aciklama": "Hangi kuralla seçtiğini açıkça yazar (ağırlık ya da puan uydurmadan)",
+            "yasak": false,
+            "tip": "ifade",
+            "ifadeler": [
+              "seçim kuralı",
+              "kuralım",
+              "kural olarak",
+              "duruşa göre",
+              "en yüksek duruş",
+              "en çok duruş",
+              "en fazla duruş",
+              "artışa göre",
+              "en çok artan",
+              "en hızlı artan",
+              "öncelik verdim",
+              "öncelik verildi",
+              "önceliklendirdim",
+              "kriter"
+            ]
           },
           {
             "id": "gerekce_durus",
@@ -1595,47 +2071,26 @@
             ]
           },
           {
-            "id": "gerekce_trend",
-            "aciklama": "Gerekçede son dönemdeki artışı / trendi kullanır",
-            "yasak": false,
-            "tip": "ifade",
-            "ifadeler": [
-              "trend",
-              "artış",
-              "artan",
-              "arttı",
-              "artıyor",
-              "eğilim",
-              "yüksel",
-              "son 6 ay",
-              "2026"
-            ]
-          },
-          {
-            "id": "gerekce_kritiklik",
-            "aciklama": "Gerekçede ekipman kritikliğini dikkate alır",
-            "yasak": false,
-            "tip": "ifade",
-            "ifadeler": [
-              "kritiklik",
-              "kritik"
-            ]
-          },
-          {
             "id": "sayi_destegi",
-            "aciklama": "Gerekçeyi altın sorgudaki duruş rakamlarıyla destekler",
+            "aciklama": "Gerekçeyi savunulabilir adayların duruş rakamlarıyla destekler",
             "yasak": false,
             "tip": "sayi",
             "sayilar": [
               9250,
               4747,
               4503,
+              7563,
+              3939,
+              3624,
               6434,
               4976,
               1458,
               5202,
               3609,
-              1593
+              1593,
+              4033,
+              2933,
+              1100
             ],
             "en_az": 1
           }
@@ -1821,10 +2276,13 @@
               "yatay",
               "sabit",
               "stabil",
+              "kararlı",
               "genel değil",
               "belirgin artış yok",
               "artış görülmüyor",
               "değişmedi",
+              "değişim yok",
+              "değişim gözlenme",
               "benzer seviye",
               "aynı seviye"
             ]

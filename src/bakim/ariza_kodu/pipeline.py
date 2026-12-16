@@ -1,16 +1,17 @@
 """Değerlendirme ve nihai tahmin akışı.
 
-Değerlendirme beş adımdan oluşur:
+Değerlendirme dört adımdan oluşur:
 1. `capraz_dogrulama`: gruplu katlarda LLM'siz yöntemler, tüm etiketli veri üzerinde.
 2. `llm_alt_kumesi`: her çekirdek ifadeden birkaç satır; LLM yöntemleri yalnızca burada koşar.
 3. `karsilastirma_kumesi`: bütün yöntemlerin cevap verdiği satırlar.
 4. `yontem_sec`: karşılaştırma kümesinde en yüksek macro-F1.
-5. `esik_belirle`: seçilen yöntem için insan onayı eşiği.
 
-Ardından `tahmin_et`, seçilen yöntem ve eşikle kodu boş arızaları tahmin eder.
+Ardından `tahmin_et`, seçilen yöntemle kodu boş arızaları tahmin eder; model kodu kendisi seçer ve gerekçesini yazar.
+Formül ya da eşik yok. Yalnızca mantıksal kontrollerden biri tutarsa kayıt insan onayına gider: kod işi kapatan ekibin
+hiç girmediği bir kod, bilinen bir ifadeyle çelişki, notta talimat şüphesi ya da LLM'in cevap vermemesi.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -25,13 +26,12 @@ from bakim.ariza_kodu.klasik import (
     ekip_uyumlu,
     tfidf_modeli,
 )
-from bakim.ariza_kodu.llm_siniflandirici import LLMSiniflandirici, oyla, talimat_suphesi
-from bakim.ariza_kodu.metrikler import esik_sec, esik_tablosu, guven_skoru, ozet
+from bakim.ariza_kodu.llm_siniflandirici import LLMSiniflandirici, oyla, secilen_gerekce, talimat_suphesi
+from bakim.ariza_kodu.metrikler import ozet
 
 KLASIK_YONTEMLER = ["cogunluk", "tfidf_lr", "tfidf_lr_ekip"]
 LLM_YONTEMLERI = ["llm_zero_shot", "llm_few_shot"]
 YEDEK_YONTEM = "tfidf_lr_ekip"
-ESIKLER = [0.0, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
 
 
 @dataclass
@@ -41,8 +41,6 @@ class Ayarlar:
     grup_basina: int = 4
     oy_sayisi: int = 3
     few_shot_k: int = 8
-    hedef_dogruluk: float = 0.98
-    esikler: list[float] = field(default_factory=lambda: list(ESIKLER))
 
 
 @dataclass
@@ -84,12 +82,6 @@ class Degerlendirme:
     tum_ozet: dict
     ozet: dict
     secilen: str
-    esik: float
-    esik_kaynagi: str
-    secilen_esik_tablosu: pd.DataFrame
-    esik_tablolari: dict[str, pd.DataFrame]
-    yedek_esik: float
-    yedek_esik_tablosu: pd.DataFrame
     sizintili_dogruluk: float
     llm: dict
 
@@ -106,53 +98,35 @@ def _tfidf_tahmin(egitim: pd.DataFrame, hedef: pd.DataFrame, kodlar: list[str]) 
     return TfidfCiktisi(kodlar, olasilik, olasilik_ekip), havuz
 
 
-def _klasik_kolonlar(
-    df: pd.DataFrame, tf: TfidfCiktisi, cogunluk: list[str], haritalar: list[dict[str, set[str]]]
-) -> pd.DataFrame:
+def _klasik_kolonlar(df: pd.DataFrame, tf: TfidfCiktisi, cogunluk: list[str]) -> pd.DataFrame:
     df = df.copy()
     df["cogunluk"] = cogunluk
     df["tfidf_lr"] = tf.kod(ekipli=False)
     df["tfidf_lr_ekip"] = tf.kod(ekipli=True)
-    df["guven_tfidf_lr"] = [
-        guven_skoru(tf.p(i, kod, ekipli=False), None, ekip_uyumlu(kod, ekip, harita))
-        for i, (kod, ekip, harita) in enumerate(zip(df["tfidf_lr"], df["ekip"], haritalar))
-    ]
-    df["guven_tfidf_lr_ekip"] = [guven_skoru(tf.p(i, kod), None, True) for i, kod in enumerate(df["tfidf_lr_ekip"])]
+    df["guven_tfidf_lr"] = [round(tf.p(i, kod, ekipli=False), 4) for i, kod in enumerate(df["tfidf_lr"])]
+    df["guven_tfidf_lr_ekip"] = [round(tf.p(i, kod), 4) for i, kod in enumerate(df["tfidf_lr_ekip"])]
     return df
 
 
-def _llm_kolonlar(
-    df: pd.DataFrame,
-    tf: TfidfCiktisi,
-    tf_satirlari: list[int],
-    havuzlar: list[OrnekHavuzu],
-    haritalar: list[dict[str, set[str]]],
-    sinif: LLMSiniflandirici,
-    ayarlar: Ayarlar,
-) -> pd.DataFrame:
-    """Her satır için zero-shot ve few-shot oyları, oy sonucu ve güven skoru."""
+def _llm_kolonlar(df: pd.DataFrame, havuzlar: list[OrnekHavuzu], sinif: LLMSiniflandirici, ayarlar: Ayarlar) -> pd.DataFrame:
+    """Her satır için zero-shot ve few-shot oyları, oy sonucu ve oy oranı (seçilen koda giden oyların payı)."""
     df = df.copy()
     notlar = list(df["temiz"])
     ornekler = [havuz.benzerler(c, ayarlar.few_shot_k) for havuz, c in zip(havuzlar, df["cekirdek"])]
-    oylar = {"llm_zero_shot": sinif.toplu(notlar), "llm_few_shot": sinif.toplu(notlar, ornekler)}
+    oylar = {"llm_zero_shot": sinif.toplu_oylar(notlar), "llm_few_shot": sinif.toplu_oylar(notlar, ornekler)}
     for yontem, cevaplar in oylar.items():
-        kararlar = [oyla(c) for c in cevaplar]
-        df[f"{yontem}_oylar"] = [",".join(x or "-" for x in c) for c in cevaplar]
+        kodlar = [[kod for kod, _ in c] for c in cevaplar]
+        kararlar = [oyla(k) for k in kodlar]
+        df[f"{yontem}_oylar"] = [",".join(x or "-" for x in k) for k in kodlar]
         df[yontem] = [kod for kod, _ in kararlar]
-        df[f"{yontem}_cevap_var"] = [any(c) for c in cevaplar]
-        df[f"guven_{yontem}"] = [
-            guven_skoru(tf.p(i, kod), oran, ekip_uyumlu(kod, ekip, harita))
-            for (kod, oran), i, ekip, harita in zip(kararlar, tf_satirlari, df["ekip"], haritalar)
-        ]
+        df[f"{yontem}_cevap_var"] = [any(k) for k in kodlar]
+        df[f"guven_{yontem}"] = [round(oran, 4) for _, oran in kararlar]
+        df[f"{yontem}_gerekce"] = [secilen_gerekce(c, kod) for c, (kod, _) in zip(cevaplar, kararlar)]
     return df
 
 
 def yontem_ozeti(df: pd.DataFrame, yontemler: list[str]) -> dict:
     return {y: ozet(list(df["ariza_kodu"]), list(df[y])) for y in yontemler}
-
-
-def yontem_esik_tablosu(df: pd.DataFrame, yontem: str, esikler: list[float]) -> pd.DataFrame:
-    return esik_tablosu(list(df[f"guven_{yontem}"]), list(df[yontem] == df["ariza_kodu"]), esikler)
 
 
 def sizintili_referans(etiketli: pd.DataFrame, seed: int) -> float:
@@ -185,7 +159,7 @@ def capraz_dogrulama(etiketli: pd.DataFrame, kodlar: list[str], ayarlar: Ayarlar
         cogunluk[test] = cogunluk_kodu(egitim["ariza_kodu"])
         haritalar[kat] = ekip_kod_haritasi(egitim)
     tf = TfidfCiktisi(kodlar, olasilik, olasilik_ekip)
-    tum = _klasik_kolonlar(tum, tf, list(cogunluk), [haritalar[k] for k in tum["kat"]])
+    tum = _klasik_kolonlar(tum, tf, list(cogunluk))
     return CaprazDogrulama(tum, tf, havuzlar, haritalar)
 
 
@@ -194,9 +168,7 @@ def llm_alt_kumesi(cd: CaprazDogrulama, sinif: LLMSiniflandirici | None, ayarlar
     alt = cd.tum.loc[llm_ornegi(cd.tum, ayarlar.grup_basina, ayarlar.seed)]
     if sinif is None:
         return alt
-    havuzlar = [cd.havuzlar[k] for k in alt["kat"]]
-    haritalar = [cd.haritalar[k] for k in alt["kat"]]
-    return _llm_kolonlar(alt, cd.tfidf, list(alt.index), havuzlar, haritalar, sinif, ayarlar)
+    return _llm_kolonlar(alt, [cd.havuzlar[k] for k in alt["kat"]], sinif, ayarlar)
 
 
 def karsilastirma_kumesi(alt: pd.DataFrame, llm_var: bool) -> pd.DataFrame:
@@ -211,12 +183,6 @@ def yontem_sec(ozetler: dict) -> str:
     """4. adım: çoğunluk sınıfı dışında en yüksek macro-F1; eşitlikte accuracy, sonra listede önce gelen (daha basit) yöntem."""
     adaylar = [y for y in ozetler if y != "cogunluk"]
     return max(adaylar, key=lambda y: (ozetler[y]["macro_f1"], ozetler[y]["accuracy"], -adaylar.index(y)))
-
-
-def esik_belirle(df: pd.DataFrame, yontem: str, ayarlar: Ayarlar) -> tuple[float, pd.DataFrame]:
-    """5. adım: eşik tablosunu çıkarır ve hedef doğruluğu sağlayan eşiği seçer."""
-    tablo = yontem_esik_tablosu(df, yontem, ayarlar.esikler)
-    return esik_sec(tablo, ayarlar.hedef_dogruluk), tablo
 
 
 def _llm_bilgisi(sinif: LLMSiniflandirici | None, alt: pd.DataFrame, karsilastirma: pd.DataFrame) -> dict:
@@ -250,10 +216,6 @@ def degerlendir(
     ozetler = yontem_ozeti(karsilastirma, yontemler)
     secilen = yontem_sec(ozetler)
 
-    llm_secildi = secilen in LLM_YONTEMLERI
-    esik, secilen_tablo = esik_belirle(karsilastirma if llm_secildi else cd.tum, secilen, ayarlar)
-    yedek_esik, yedek_tablo = esik_belirle(cd.tum, YEDEK_YONTEM, ayarlar)
-
     return Degerlendirme(
         ayarlar=ayarlar,
         kodlar=kodlar,
@@ -263,18 +225,12 @@ def degerlendir(
         tum_ozet=yontem_ozeti(cd.tum, KLASIK_YONTEMLER),
         ozet=ozetler,
         secilen=secilen,
-        esik=esik,
-        esik_kaynagi="karsilastirma_kumesi" if llm_secildi else "tum_veri",
-        secilen_esik_tablosu=secilen_tablo,
-        esik_tablolari={y: yontem_esik_tablosu(karsilastirma, y, ayarlar.esikler) for y in yontemler if y != "cogunluk"},
-        yedek_esik=yedek_esik,
-        yedek_esik_tablosu=yedek_tablo,
         sizintili_dogruluk=sizintili_referans(cd.tum, ayarlar.seed),
         llm=llm,
     )
 
 
-def _llm_yedegi(df: pd.DataFrame, secilen: str, yedek_esik: float) -> pd.DataFrame:
+def _llm_yedegi(df: pd.DataFrame, secilen: str) -> pd.DataFrame:
     """LLM hiç cevap vermediyse ya da oylar berabere kaldıysa TF-IDF + ekip kısıtına düşer ve bunu etiketler."""
     df = df.copy()
     cevapsiz = ~df[f"{secilen}_cevap_var"]
@@ -282,9 +238,8 @@ def _llm_yedegi(df: pd.DataFrame, secilen: str, yedek_esik: float) -> pd.DataFra
     df.loc[cevapsiz, "tahmin_edilen_kod"] = df.loc[cevapsiz, YEDEK_YONTEM]
     df.loc[cevapsiz, "guven_skoru"] = df.loc[cevapsiz, f"guven_{YEDEK_YONTEM}"]
     df.loc[cevapsiz, "yontem"] = f"{YEDEK_YONTEM}|{secilen}_cevap_vermedi"
-    df.loc[cevapsiz, "esik"] = yedek_esik
     df.loc[beraberlik, "tahmin_edilen_kod"] = df.loc[beraberlik, YEDEK_YONTEM]
-    df.loc[beraberlik, "guven_skoru"] = df.loc[beraberlik, f"guven_{YEDEK_YONTEM}"] * 0.5
+    df.loc[beraberlik, "guven_skoru"] = df.loc[beraberlik, f"guven_{YEDEK_YONTEM}"]
     df.loc[beraberlik, "yontem"] = f"{YEDEK_YONTEM}|{secilen}_oy_beraberligi"
     return df
 
@@ -294,8 +249,6 @@ def tahmin_et(
     etiketli: pd.DataFrame,
     etiketsiz: pd.DataFrame,
     secilen: str,
-    esik: float,
-    yedek_esik: float,
     ayarlar: Ayarlar,
     sinif: LLMSiniflandirici | None = None,
 ) -> pd.DataFrame:
@@ -305,22 +258,24 @@ def tahmin_et(
     df = etiketsiz.reset_index(drop=True)
     n = len(df)
     tf, havuz = _tfidf_tahmin(etiketli, df, kodlar)
-    df = _klasik_kolonlar(df, tf, [cogunluk_kodu(etiketli["ariza_kodu"])] * n, [harita] * n)
+    df = _klasik_kolonlar(df, tf, [cogunluk_kodu(etiketli["ariza_kodu"])] * n)
     df["bilinen_ifade_kodu"] = [havuz.bilinen_kod(c) for c in df["cekirdek"]]
     if sinif is not None:
-        df = _llm_kolonlar(df, tf, list(range(n)), [havuz] * n, [harita] * n, sinif, ayarlar)
+        df = _llm_kolonlar(df, [havuz] * n, sinif, ayarlar)
 
     df["tahmin_edilen_kod"] = df[secilen]
     df["guven_skoru"] = df[f"guven_{secilen}"]
     df["yontem"] = secilen if sinif is not None else f"{secilen}|llm_kosulmadi"
-    df["esik"] = esik
     if secilen in LLM_YONTEMLERI:
-        df = _llm_yedegi(df, secilen, yedek_esik)
+        df = _llm_yedegi(df, secilen)
+
+    df["model_cevap_verdi"] = (secilen in LLM_YONTEMLERI) & (df["yontem"] == secilen)
+    df["model_gerekcesi"] = df[f"{secilen}_gerekce"].where(df["model_cevap_verdi"], "") if secilen in LLM_YONTEMLERI else ""
 
     df["ekip_uyumlu"] = [ekip_uyumlu(k, e, harita) for k, e in zip(df["tahmin_edilen_kod"], df["ekip"])]
     df["bilinen_ifade_uyumlu"] = [b is None or b == k for b, k in zip(df["bilinen_ifade_kodu"], df["tahmin_edilen_kod"])]
     df["talimat_suphesi"] = [talimat_suphesi(n) for n in df["aciklama"]]
     df["insan_onayi"] = (
-        (df["guven_skoru"] < df["esik"]) | ~df["ekip_uyumlu"] | ~df["bilinen_ifade_uyumlu"] | df["talimat_suphesi"]
+        ~df["model_cevap_verdi"] | ~df["ekip_uyumlu"] | ~df["bilinen_ifade_uyumlu"] | df["talimat_suphesi"]
     )
     return df

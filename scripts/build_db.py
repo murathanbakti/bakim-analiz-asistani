@@ -37,10 +37,11 @@ def load_predictions(conn: sqlite3.Connection) -> int:
                 r["tahmin_edilen_kod"],
                 float(r["guven_skoru"]) if r.get("guven_skoru") else None,
                 r.get("yontem") or None,
+                0 if str(r.get("insan_onayi", "True")).strip().lower() in ("false", "0") else 1,
             )
             for r in csv.DictReader(f)
         ]
-    conn.executemany("INSERT OR REPLACE INTO ariza_kodu_tahmin VALUES (?, ?, ?, ?)", rows)
+    conn.executemany("INSERT OR REPLACE INTO ariza_kodu_tahmin VALUES (?, ?, ?, ?, ?)", rows)
     return len(rows)
 
 

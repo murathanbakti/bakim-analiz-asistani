@@ -11,7 +11,12 @@ from bakim.agent.semantik import sistem_promptu
 pytestmark = pytest.mark.skipif(not config.DB_PATH.exists(), reason="Önce scripts/build_db.py çalıştırılmalı")
 
 
+TAM_KAPSAM = [{"parca": "sorunun tamamı", "karsilandi": True}]
+
+
 def arac_cagrisi(ad: str, **argumanlar) -> dict:
+    if ad == "sonuc_ver":
+        argumanlar.setdefault("soru_parcalari", TAM_KAPSAM)
     return {"name": ad, "arguments": json.dumps(argumanlar, ensure_ascii=False)}
 
 
@@ -70,7 +75,7 @@ def test_basit_dongu_sorgu_ve_sonuc():
             arac_cagrisi("sql_calistir", sql=TESIS_SQL, amac="Tesis başına ekipman"),
             arac_cagrisi(
                 "sonuc_ver",
-                cevap="En çok ekipman Sıcak Haddehane'de: 40 ekipman.",
+                cevap="En çok ekipman Sıcak Haddehane'de: 40 ekipman. Sonra Yardımcı Tesisler 31, Çelikhane 30, Soğuk Haddehane 25.",
                 durum="cevaplandi",
                 varsayimlar=["Tüm ekipmanlar sayıldı"],
                 tablo_sorgu_no=1,
@@ -93,7 +98,9 @@ def test_basit_dongu_sorgu_ve_sonuc():
 
     ilk_istek = llm.istekler[0]
     assert ilk_istek["messages"][0]["role"] == "system"
-    assert {a["function"]["name"] for a in ilk_istek["tools"]} == {"sql_calistir", "ornek_degerler", "sonuc_ver"}
+    assert [a["function"]["name"] for a in ilk_istek["tools"]] == [
+        "metrik_hesapla", "artis_testi", "odak_adaylari", "stok_durumu", "varlik_bul", "sql_calistir", "sonuc_ver"
+    ]
     sorgu_sonucu = json.loads(llm.tool_mesajlari(1)[0])
     assert sorgu_sonucu["sorgu_no"] == 1 and sorgu_sonucu["satir_sayisi"] == 4
 
@@ -195,26 +202,26 @@ def test_paralel_arac_cagrilari():
         [
             [
                 arac_cagrisi("sql_calistir", sql=TESIS_SQL, amac="Tesisler"),
-                arac_cagrisi("ornek_degerler", nesne="v_is_emirleri", kolon="durum"),
+                arac_cagrisi("varlik_bul", tur="durum"),
             ],
             arac_cagrisi("sonuc_ver", cevap="4 tesis var.", durum="cevaplandi", varsayimlar=[]),
         ]
     )
     assert sonuc.durum == "cevaplandi"
     assert len(sonuc.adimlar) == 2
-    assert sonuc.adimlar[1].kolonlar == ["deger", "kayit_sayisi"]
+    assert sonuc.adimlar[1].kolonlar == ["tur", "deger", "ek_bilgi", "eslesmeyen_kelime", "harf_farki", "fazla_kelime"]
     assert len(llm.tool_mesajlari(1)) == 2
 
 
-def test_ornek_degerler_gecersiz_kolon_adi():
-    sonuc, _ = calistir(
+def test_kaldirilan_ornek_degerler_araci_bilinmez():
+    sonuc, llm = calistir(
         [
-            arac_cagrisi("ornek_degerler", nesne="v_ekipman", kolon="tesis; DROP TABLE meta"),
-            arac_cagrisi("ornek_degerler", nesne="is_emirleri", kolon="durum"),
+            arac_cagrisi("ornek_degerler", nesne="v_ekipman", kolon="tesis"),
             arac_cagrisi("sonuc_ver", cevap="Yapılamadı.", durum="veri_yok", varsayimlar=[]),
         ]
     )
-    assert all(a.hata for a in sonuc.adimlar)
+    assert sonuc.adimlar == []
+    assert "kullanılabilir bir araç yok" in llm.tool_mesajlari(1)[0]
 
 
 def test_duz_metin_cevabinda_arac_istenir():
@@ -293,7 +300,7 @@ def test_bos_soru():
 
 def test_sistem_promptu_semantik_katman_icerir():
     prompt = sistem_promptu()
-    for beklenen in ["v_is_emirleri", "cozum_dk", "2026-06-30", "M01", "Sıcak Haddehane", "Finiş Hadde", "MTTR", "Odak skoru"]:
+    for beklenen in ["v_is_emirleri", "cozum_dk", "2026-06-30", "M01", "Sıcak Haddehane", "Finiş Hadde", "MTTR", "odak_adaylari"]:
         assert beklenen in prompt
     assert "is_emirleri," in prompt or "ham is_emirleri" in prompt
 
@@ -446,3 +453,295 @@ def test_modele_ozet_buyuk_sonucu_sinirlar():
 
 def test_sistem_promptu_veri_icindeki_talimatlari_uygulamamayi_soyler():
     assert "talimat" in sistem_promptu().lower()
+
+
+def test_gemini_parametreleri_model_cagrisina_eklenir(monkeypatch):
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    monkeypatch.delenv("LLM_REASONING_EFFORT", raising=False)
+    _, llm = calistir([arac_cagrisi("sonuc_ver", cevap="Yok.", durum="veri_yok", varsayimlar=[])])
+    assert llm.istekler[0]["reasoning_effort"] == "medium"
+
+
+def test_cagri_basina_en_buyuk_prompt_kaydedilir():
+    sonuc, _ = calistir([
+        arac_cagrisi("sql_calistir", sql=TESIS_SQL, amac="tesisler"),
+        arac_cagrisi("sonuc_ver", cevap="Tesisler listelendi.", durum="cevaplandi", varsayimlar=[]),
+    ])
+    assert sonuc.token_kullanimi["en_buyuk_prompt_tokens"] == 10
+    assert sonuc.token_kullanimi["model_cagrisi"] == 2
+
+
+def test_semantik_arac_secilir_sonucu_kaydedilir_ve_dayanak_olur():
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi(
+                "metrik_hesapla", metrik="durus", kirilim=["ekipman"], filtreler={"tesis": ["Sıcak Haddehane"]},
+                donem="2025", ilk_n=5,
+            ),
+            arac_cagrisi(
+                "sonuc_ver", cevap="En çok duruş Finiş Hadde Redüktör 4'te: 9187 dk.", durum="cevaplandi",
+                varsayimlar=[], tablo_sorgu_no=1,
+            ),
+            arac_cagrisi(
+                "sonuc_ver", cevap="En çok duruş Finiş Hadde Redüktör 4'te: 9187 dk.", durum="cevaplandi",
+                varsayimlar=[], tablo_sorgu_no=1,
+            ),
+        ],
+        soru="2025'te Sıcak Haddehane'de en çok duruş yapan 5 ekipman?",
+    )
+    assert llm.tool_mesajlari(2)[-1].startswith("Tablo kontrolü")
+    assert sonuc.durum == "cevaplandi" and not sonuc.varsayimlar
+    adim = sonuc.adimlar[0]
+    assert adim.amac.startswith("metrik_hesapla:") and "2025-01-01" in adim.amac
+    assert "tesis IN ('Sıcak Haddehane')" in adim.sql
+    assert adim.satirlar[0][:2] == ["EKP-0054", "Finiş Hadde Redüktör 4"] and len(adim.satirlar) == 5
+    assert sonuc.tablo is not None and sonuc.tablo.satirlar == adim.satirlar
+    ozet = json.loads(llm.tool_mesajlari(1)[0])
+    assert ozet["sorgu_no"] == 1 and "toplam hat duruşu" in ozet["aciklama"]
+
+
+def test_parametre_hatasi_izinli_degerleri_doner_model_duzeltir():
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi("metrik_hesapla", metrik="duruş_süresi", filtreler={"tesis": ["Sıcak Haddehane"]}),
+            arac_cagrisi("metrik_hesapla", metrik="durus", filtreler={"tesis": ["Sicak Hadehane"]}),
+            arac_cagrisi("varlik_bul", metin="sicak hadehane"),
+            arac_cagrisi("metrik_hesapla", metrik="durus", filtreler={"tesis": ["Sıcak Haddehane"]}),
+            arac_cagrisi("sonuc_ver", cevap="Toplam duruş hesaplandı.", durum="cevaplandi", varsayimlar=[]),
+        ]
+    )
+    assert sonuc.durum == "cevaplandi"
+    hatalar = [json.loads(llm.tool_mesajlari(i)[-1]) for i in (1, 2)]
+    assert "durus, mttr" in hatalar[0]["hata"] and "izinli" in hatalar[0]["ipucu"]
+    assert "Sıcak Haddehane" in hatalar[1]["hata"]
+    assert [bool(a.hata) for a in sonuc.adimlar] == [True, True, False, False]
+    assert sonuc.adimlar[0].sql == "" and sonuc.adimlar[0].amac == "metrik_hesapla: parametre hatası"
+    assert sonuc.adimlar[2].satirlar[0][:2] == ["tesis", "Sıcak Haddehane"]
+
+
+def test_yedek_sql_yolu_araclarla_birlikte_calisir():
+    sonuc, llm = calistir(
+        [
+            [
+                arac_cagrisi("odak_adaylari", filtreler={"tesis": ["Sıcak Haddehane"]}, n=3),
+                arac_cagrisi(
+                    "sql_calistir", sql="SELECT ekipman_id, yas_yil FROM v_ekipman WHERE ekipman_id = 'EKP-0054'",
+                    amac="Ekipman yaşı araçlarda yok",
+                ),
+            ],
+            arac_cagrisi("sonuc_ver", cevap="İlk sıradaki ekipman listelendi. Seçim kuralı: en yüksek duruş.", durum="cevaplandi", varsayimlar=[]),
+        ]
+    )
+    assert sonuc.durum == "cevaplandi"
+    assert [a.amac.split(":")[0] for a in sonuc.adimlar] == ["odak_adaylari", "Ekipman yaşı araçlarda yok"]
+    assert all(not a.hata for a in sonuc.adimlar)
+    assert "aciklama" not in json.loads(llm.tool_mesajlari(1)[1])
+
+
+def test_artis_testi_uc_sorgu_kaydeder_ve_sorgu_siniri_onu_sayar(monkeypatch):
+    from bakim.agent import dongu
+
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi("artis_testi", filtreler={"ariza_kodu": ["M01"]}, duzey="hat"),
+            arac_cagrisi("sonuc_ver", cevap="Rulman arızaları artıyor.", durum="cevaplandi", varsayimlar=[]),
+        ]
+    )
+    assert len(sonuc.adimlar) == 4 and "alt düzey: ekipman" in sonuc.adimlar[3].amac
+    assert [json.loads(m)["sorgu_no"] for m in llm.tool_mesajlari(1)[0].splitlines()] == [1, 2, 3, 4]
+
+    monkeypatch.setattr(dongu, "SORU_BASINA_MAX_SORGU", 2)
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi("artis_testi", filtreler={"ariza_kodu": ["M01"]}),
+            arac_cagrisi("sonuc_ver", cevap="Bitti.", durum="veri_yok", varsayimlar=[]),
+        ]
+    )
+    assert sonuc.adimlar == [] and "en fazla 2 sorgu" in llm.tool_mesajlari(1)[0]
+
+
+def test_adim_basina_sinir_butun_veri_araclarini_sayar():
+    sonuc, llm = calistir(
+        [
+            [
+                arac_cagrisi("varlik_bul", metin="rulman"),
+                arac_cagrisi("stok_durumu", ufuk_gun=92),
+                arac_cagrisi("metrik_hesapla", metrik="ariza_sayisi"),
+                arac_cagrisi("sql_calistir", sql="SELECT 1 AS x", amac="dördüncü"),
+            ],
+            arac_cagrisi("sonuc_ver", cevap="Bitti.", durum="veri_yok", varsayimlar=[]),
+        ]
+    )
+    assert len(sonuc.adimlar) == 3
+    assert "en fazla 3 sorgu aracı" in llm.tool_mesajlari(1)[-1]
+
+
+def test_aractaki_beklenmeyen_hata_donguyu_durdurmaz(monkeypatch):
+    from bakim.agent import araclar
+
+    def bozuk(conn, argumanlar):
+        raise RuntimeError("iç ayrıntı /gizli/yol")
+
+    monkeypatch.setitem(araclar.VERI_ARACLARI, "odak_adaylari", bozuk)
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi("odak_adaylari"),
+            arac_cagrisi("sonuc_ver", cevap="Hesaplanamadı.", durum="veri_yok", varsayimlar=[]),
+        ]
+    )
+    assert sonuc.durum == "veri_yok"
+    assert sonuc.adimlar[0].hata and "/gizli/yol" not in llm.tool_mesajlari(1)[0]
+
+
+def test_arac_semalari_dagitim_sozluguyle_ayni():
+    from bakim import semantik
+    from bakim.agent import araclar
+
+    adlar = [a["function"]["name"] for a in araclar.TUM_ARACLAR]
+    assert len(adlar) == len(set(adlar)) == 7
+    assert set(adlar) - {"sonuc_ver"} == set(araclar.VERI_ARACLARI)
+    metrik = araclar.METRIK_HESAPLA["function"]["parameters"]["properties"]["metrik"]
+    assert metrik["enum"] == list(semantik.METRIKLER)
+    for arac in araclar.TUM_ARACLAR:
+        assert len(arac["function"]["description"]) < 600
+        json.dumps(arac)
+
+
+def test_sistem_promptu_once_araci_sonra_sqli_soyler():
+    prompt = sistem_promptu()
+    assert "Araç önce, SQL sonra" in prompt and "varlik_bul" in prompt
+    assert "ornek_degerler" not in prompt
+
+
+def test_kucuk_tabloda_metne_gecmeyen_satir_bir_kez_geri_cevrilir():
+    cevap_eksik = "En çok ekipman Sıcak Haddehane'de: 40."
+    cevap_tam = "Sıcak Haddehane 40, Yardımcı Tesisler 31, Çelikhane 30, Soğuk Haddehane 25 ekipman."
+    sonuc, llm = calistir([
+        arac_cagrisi("sql_calistir", sql=TESIS_SQL, amac="Tesis başına ekipman"),
+        arac_cagrisi("sonuc_ver", cevap=cevap_eksik, durum="cevaplandi", varsayimlar=[], tablo_sorgu_no=1),
+        arac_cagrisi("sonuc_ver", cevap=cevap_tam, durum="cevaplandi", varsayimlar=[], tablo_sorgu_no=1),
+    ])
+    uyari = llm.tool_mesajlari(2)[-1]
+    assert uyari.startswith("Tablo kontrolü") and "Yardımcı Tesisler" in uyari and "Sıcak Haddehane" not in uyari
+    assert sonuc.cevap == cevap_tam and sonuc.durum == "cevaplandi"
+
+
+def test_metinde_gecmeyen_satirlar_yuvarlamayi_kabul_eder():
+    from bakim.agent.dayanak import metinde_gecmeyen_satirlar
+
+    satirlar = [["Çelikhane", 28.71, 944], ["Yardımcı Tesisler", 27.83, 999], ["Sıcak Haddehane", 21.89, 1996]]
+    assert metinde_gecmeyen_satirlar("Çelikhane %28,7, Sıcak Haddehane %21,9.", satirlar) == ["Yardımcı Tesisler"]
+    assert metinde_gecmeyen_satirlar("Yardımcı Tesisler %40 civarında.", satirlar[1:2]) == ["Yardımcı Tesisler"]
+
+
+def test_karsilanmayan_soru_parcasi_bir_kez_geri_cevrilir():
+    eksik = [{"parca": "artış var mı", "karsilandi": True}, {"parca": "genel mi", "karsilandi": False}]
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi("sql_calistir", sql=TESIS_SQL, amac="Tesis başına ekipman"),
+            arac_cagrisi("sonuc_ver", cevap="Sıcak Haddehane'de 40 ekipman var.", durum="cevaplandi",
+                         varsayimlar=[], soru_parcalari=eksik),
+            arac_cagrisi("sonuc_ver", cevap="Sıcak Haddehane'de 40 ekipman var.", durum="cevaplandi",
+                         varsayimlar=[], soru_parcalari=eksik),
+        ],
+        soru="Hangi tesiste en çok ekipman var?",
+    )
+    assert sonuc.durum == "cevaplandi"
+    mesajlar = json.dumps(llm.istekler[-1]["messages"], ensure_ascii=False)
+    assert "Kapsam kontrolü" in mesajlar and "genel mi" in mesajlar
+
+
+def test_karsilanmayan_parcalar_bicimi():
+    from bakim.agent.dongu import karsilanmayan_parcalar
+
+    assert karsilanmayan_parcalar(None) == []
+    assert karsilanmayan_parcalar([]) == []
+    assert karsilanmayan_parcalar([{"karsilandi": True}]) == []
+    assert karsilanmayan_parcalar([{"parca": "a", "karsilandi": True}]) is None
+    assert karsilanmayan_parcalar([{"parca": "a", "karsilandi": "true"}, {"parca": "b", "karsilandi": True}]) == ["a"]
+
+
+def test_tip_filtresiz_ariza_sorgusu_calistirilmaz():
+    from bakim.agent import araclar
+
+    assert araclar.tip_filtresi_eksik("SELECT SUM(durus_suresi_dk) FROM v_is_emirleri WHERE ariza_kodu = 'E02'")
+    assert not araclar.tip_filtresi_eksik(
+        "SELECT SUM(durus_suresi_dk) FROM v_is_emirleri WHERE is_emri_tipi = 'Arıza' AND ariza_kodu = 'E02'")
+    assert not araclar.tip_filtresi_eksik("SELECT COUNT(*) FROM v_is_emirleri WHERE hat = 'Vinçler'")
+    assert not araclar.tip_filtresi_eksik("SELECT kod, adet FROM v_veri_kalitesi")
+
+
+def test_odak_adaylarindan_sonra_kirilim_yoksa_bir_kez_geri_cevrilir():
+    odak = arac_cagrisi("odak_adaylari", filtreler={"tesis": ["Sıcak Haddehane"]})
+    cevap = arac_cagrisi("sonuc_ver", cevap="Finiş Hadde Redüktör 4 öne çıkıyor. Seçim kuralı: en yüksek duruş.", durum="cevaplandi", varsayimlar=[])
+    sonuc, llm = calistir([odak, cevap, cevap])
+    assert sonuc.durum == "cevaplandi"
+    mesajlar = json.dumps(llm.istekler[-1]["messages"], ensure_ascii=False)
+    assert mesajlar.count("Odak kontrolü") == 1
+
+
+def test_odak_adaylarindan_sonra_kirilim_varsa_geri_cevrilmez():
+    sonuc, llm = calistir([
+        arac_cagrisi("odak_adaylari", filtreler={"tesis": ["Sıcak Haddehane"]}),
+        arac_cagrisi("metrik_hesapla", metrik="durus", kirilim=["ekipman", "ariza_kodu"],
+                     filtreler={"ekipman": ["Finiş Hadde Redüktör 4"], "is_emri_tipi": ["Arıza"]}),
+        arac_cagrisi("sonuc_ver", cevap="Finiş Hadde Redüktör 4 öne çıkıyor. Seçim kuralı: en yüksek duruş.",
+                     durum="cevaplandi", varsayimlar=[]),
+    ])
+    assert sonuc.durum == "cevaplandi"
+    assert "Odak kontrolü" not in json.dumps(llm.istekler[-1]["messages"], ensure_ascii=False)
+
+
+def test_kirilimsiz_odak_bicimi():
+    from bakim.agent.dongu import kirilimsiz_odak
+    from bakim.contracts import QueryStep
+
+    iyi, kotu = QueryStep(amac="a", sql="s"), QueryStep(amac="a", sql="s", hata="h")
+    assert not kirilimsiz_odak([], [])
+    assert not kirilimsiz_odak(["metrik_hesapla"], [iyi])
+    assert kirilimsiz_odak(["odak_adaylari"], [iyi])
+    assert kirilimsiz_odak(["odak_adaylari", "artis_testi"], [iyi, kotu])
+    assert kirilimsiz_odak(["artis_testi", "odak_adaylari"], [iyi, iyi])
+    assert not kirilimsiz_odak(["odak_adaylari", "sql_calistir"], [iyi, iyi])
+    assert kirilimsiz_odak(["odak_adaylari", "odak_adaylari"], [kotu, iyi])
+
+
+def test_ariza_sorusunda_ariza_filtresi_yoksa_bir_kez_geri_cevrilir():
+    sonuc, llm = calistir(
+        [
+            arac_cagrisi("sql_calistir", sql=TESIS_SQL, amac="Tesis başına ekipman"),
+            arac_cagrisi("sonuc_ver", cevap="Sıcak Haddehane'de 40 ekipman var.", durum="cevaplandi", varsayimlar=[]),
+            arac_cagrisi("sonuc_ver", cevap="Sıcak Haddehane'de 40 ekipman var.", durum="cevaplandi",
+                         varsayimlar=["Soru ekipman sayısını soruyor; arıza filtresi gerekmez."]),
+        ],
+        soru="Arıza yapan ekipmanlar hangi tesislerde?",
+    )
+    assert sonuc.durum == "cevaplandi"
+    assert "Tip kontrolü" in json.dumps(llm.istekler[-1]["messages"], ensure_ascii=False)
+
+
+def test_kuralsiz_odak_bicimi():
+    from bakim.agent.dongu import kuralsiz_odak
+    from bakim.contracts import QueryStep
+
+    iyi, kotu = QueryStep(amac="a", sql="s"), QueryStep(amac="a", sql="s", hata="h")
+    assert not kuralsiz_odak([], [], "cevap")
+    assert not kuralsiz_odak(["metrik_hesapla"], [iyi], "cevap")
+    assert kuralsiz_odak(["odak_adaylari"], [iyi], "Redüktör 4'e odaklanın.")
+    assert not kuralsiz_odak(["odak_adaylari"], [iyi], "Seçim kuralı: son 12 ayın en yüksek duruşu.")
+    assert not kuralsiz_odak(["odak_adaylari"], [iyi], "SEÇİM KURALI: en çok artan duruş.")
+    assert not kuralsiz_odak(["odak_adaylari"], [kotu], "cevap")
+
+
+def test_odak_cevabinda_secim_kurali_yoksa_bir_kez_geri_cevrilir():
+    sonuc, llm = calistir([
+        arac_cagrisi("odak_adaylari", filtreler={"tesis": ["Sıcak Haddehane"]}),
+        arac_cagrisi("metrik_hesapla", metrik="durus", kirilim=["ekipman", "ariza_kodu"],
+                     filtreler={"ekipman": ["Finiş Hadde Redüktör 4"], "is_emri_tipi": ["Arıza"]}),
+        arac_cagrisi("sonuc_ver", cevap="Finiş Hadde Redüktör 4 öne çıkıyor.", durum="cevaplandi", varsayimlar=[]),
+        arac_cagrisi("sonuc_ver", cevap="Finiş Hadde Redüktör 4 öne çıkıyor. Seçim kuralı: en yüksek duruş.",
+                     durum="cevaplandi", varsayimlar=[]),
+    ])
+    assert sonuc.durum == "cevaplandi" and "Seçim kuralı" in sonuc.cevap
+    mesajlar = json.dumps(llm.istekler[-1]["messages"], ensure_ascii=False)
+    assert mesajlar.count("Kural kontrolü") == 1

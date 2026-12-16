@@ -73,10 +73,16 @@ def _sayi_cozumle(parca: str) -> list[tuple[float, int | None]]:
     return [(float(parca), 0)]
 
 
+SURE_DESENI = re.compile(r"(\d+)\s*saat\s*(\d+)\s*(?:dakika|dk)", re.IGNORECASE)
+
+
 def sayilari_cikar(metin: str) -> list[tuple[float, int | None]]:
     adaylar: list[tuple[float, int | None]] = []
     for eslesme in SAYI_DESENI.finditer(metin or ""):
         adaylar.extend(_sayi_cozumle(eslesme.group(1)))
+    for eslesme in SURE_DESENI.finditer(metin or ""):
+        saat, dakika = int(eslesme.group(1)), int(eslesme.group(2))
+        adaylar += [(float(saat * 60 + dakika), 0), (round(saat + dakika / 60, 2), 2)]
     return adaylar
 
 
@@ -334,7 +340,8 @@ def puanla_sayisal(beklenen: dict, sonuc: AgentResult) -> Puan:
     )
 
 
-OLUMSUZLAMA = re.compile(r"^\S*\s*(?:\S+\s+){0,3}?(degil|yok|gorulmuyor|gorulmemekte|bulunmuyor)\b")
+OLUMSUZLAMA = re.compile(r"^\S*\s*(?:\S+\s+){0,3}?(degil|yok|gorulmuyor|gorulmemekte|bulunmuyor|olmay\w*|olmad\w*|olmam\w*)\b")
+OLUMSUZ_EK = re.compile(r"^(?:m[ae](?:m[iu]s|m[ae]k|z|d[iu]|y[ae]c)|m[iu]yor)")
 
 
 def _cumle(metin_norm: str, bas: int, son: int) -> str:
@@ -355,17 +362,20 @@ def _ifade_var(
         bas = metin_norm.find(hedef)
         while bas != -1:
             sonrasi = metin_norm[bas + len(hedef):bas + len(hedef) + 40]
-            if not (olumsuzu_atla and OLUMSUZLAMA.match(sonrasi)):
+            if not (olumsuzu_atla and (OLUMSUZLAMA.match(sonrasi) or OLUMSUZ_EK.match(sonrasi))):
                 if dayanak is None or dayanak(_cumle(metin_norm, bas, bas + len(hedef))):
                     return ifade
             bas = metin_norm.find(hedef, bas + 1)
     return None
 
 
+KAYIT_NO_DESENI = re.compile(r"\b(?:ie|ekp|mlz)-\d+", re.IGNORECASE)
+
+
 def _cumle_dayanagi(sozluk: dict[str, list[re.Pattern]]) -> Callable[[str], bool]:
     """Cümlede bir sayı ya da bilinen bir varlık (ekipman, tesis, hat…) geçiyor mu?"""
     def kontrol(cumle: str) -> bool:
-        if SAYI_DESENI.search(cumle):
+        if SAYI_DESENI.search(cumle) or KAYIT_NO_DESENI.search(cumle):
             return True
         return any(desen.search(cumle) for desenler in sozluk.values() for desen in desenler)
 
