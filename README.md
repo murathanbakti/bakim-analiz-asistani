@@ -19,7 +19,7 @@ Canlı demo: https://kolac-analysis-test.streamlit.app/ (şifre `Admin123!`). Gi
 | Şirket içinde canlıya alma (açık model) | [docs/URETIME_ALMA.md](docs/URETIME_ALMA.md) |
 | Aylık veri için kalite kontrolü | [docs/VERI_KALITESI.md](docs/VERI_KALITESI.md) |
 | Kodun dosya dosya anlatımı | [docs/KOD_REHBERI.md](docs/KOD_REHBERI.md) |
-| Kararların ve alternatiflerin özeti | [docs/karar_dosyasi.html](docs/karar_dosyasi.html) (tarayıcıda açın, demoda da var) |
+| Kararların ve alternatiflerin özeti | [docs/karar_dosyasi.html](docs/karar_dosyasi.html) (tarayıcıda açın) |
 
 ## Sonuçlar
 
